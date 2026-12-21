@@ -1,6 +1,7 @@
 import React from 'react';
 import { SimpleTooltip } from '@blue-orange-ai/foundations-core';
 
+import { AgentRequestAnswer } from '../../interfaces/AgentProtocol';
 import { Attachment, ChatSession, Suggestion, WelcomeBranding } from '../../interfaces/ChatInterfaces';
 import { ComposerConfig } from '../../interfaces/ComposerInterfaces';
 import { MessageList } from '../messages/MessageList';
@@ -27,6 +28,8 @@ interface Props {
 
     feedback?: Record<string, 'up' | 'down'>;
     onFeedback?: (messageId: string, value: 'up' | 'down') => void;
+    /** Answers agent requests (questions / approvals) shown in the thread. */
+    onRespond?: (requestId: string, answer: AgentRequestAnswer | null) => void;
 }
 
 export const Thread: React.FC<Props> = ({
@@ -43,6 +46,7 @@ export const Thread: React.FC<Props> = ({
     onToggleSidebar,
     feedback,
     onFeedback,
+    onRespond,
 }) => {
     const isEmpty = session.messages.length === 0;
 
@@ -105,6 +109,7 @@ export const Thread: React.FC<Props> = ({
                 onRegenerate={onRegenerate}
                 onFeedback={onFeedback}
                 feedback={feedback}
+                onRespond={onRespond}
             />
             <div className="blue-orange-llm-thread-composer">
                 {!isRunning && followUps && followUps.length > 0 && (

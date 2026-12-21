@@ -1,0 +1,109 @@
+.blue-orange-llm-diff {
+    border: 1px solid var(--llm-border);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--llm-page-bg);
+}
+
+.blue-orange-llm-diff + .blue-orange-llm-diff {
+    margin-top: 8px;
+}
+
+.blue-orange-llm-diff-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    font-size: 0.8rem;
+    color: var(--llm-text);
+    border-bottom: 1px solid var(--llm-border);
+    background: var(--llm-card-bg);
+}
+
+.blue-orange-llm-diff-path {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+}
+
+.blue-orange-llm-diff-badge {
+    font-size: 0.7rem;
+    padding: 0 6px;
+    border-radius: 10px;
+    border: 1px solid var(--llm-border);
+    color: var(--llm-muted);
+}
+
+.blue-orange-llm-diff-added {
+    color: #1a7f37;
+    font-weight: 600;
+}
+
+.blue-orange-llm-diff-removed {
+    color: #cf222e;
+    font-weight: 600;
+}
+
+.blue-orange-llm-diff-body {
+    max-height: 420px;
+    overflow: auto;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.76rem;
+    line-height: 1.5;
+}
+
+.blue-orange-llm-diff-line {
+    display: grid;
+    grid-template-columns: 3.2em 3.2em 1.4em 1fr;
+    color: var(--llm-text);
+}
+
+.blue-orange-llm-diff-add {
+    background: rgba(46, 160, 67, 0.15);
+}
+
+.blue-orange-llm-diff-del {
+    background: rgba(248, 81, 73, 0.15);
+}
+
+.blue-orange-llm-diff-no {
+    text-align: right;
+    padding-right: 6px;
+    color: var(--llm-muted);
+    user-select: none;
+}
+
+.blue-orange-llm-diff-sign {
+    text-align: center;
+    color: var(--llm-muted);
+    user-select: none;
+}
+
+.blue-orange-llm-diff-text {
+    white-space: pre-wrap;
+    word-break: break-word;
+    padding-right: 8px;
+}
+
+.blue-orange-llm-diff-skip,
+.blue-orange-llm-diff-empty {
+    padding: 2px 10px;
+    color: var(--llm-muted);
+    background: var(--llm-hover);
+    font-size: 0.74rem;
+}
+
+.blue-orange-llm-diff-more {
+    display: block;
+    width: 100%;
+    padding: 6px;
+    border: none;
+    border-top: 1px solid var(--llm-border);
+    background: var(--llm-card-bg);
+    color: var(--llm-text);
+    cursor: pointer;
+    font-size: 0.78rem;
+}

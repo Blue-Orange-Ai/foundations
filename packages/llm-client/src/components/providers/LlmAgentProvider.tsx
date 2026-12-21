@@ -12,6 +12,7 @@ import React, { createContext, ReactNode, useContext, useEffect, useMemo, useSta
 import { BlueOrangeMedia, MediaPermission } from '@blue-orange-ai/foundations-clients';
 
 import { AgentClient } from '../../services/AgentClient';
+import { AgentTransport } from '../../services/AgentTransport';
 import { SessionStore } from '../../services/SessionStore';
 import { Suggestion, WelcomeBranding } from '../../interfaces/ChatInterfaces';
 import { ComposerConfig } from '../../interfaces/ComposerInterfaces';
@@ -30,8 +31,18 @@ export interface MediaConfig {
 }
 
 export interface LlmAgentConfig {
-    /** Base URL of the llm-agent service, e.g. "http://localhost:6012". */
-    uri: string;
+    /**
+     * Base URL of the llm-agent service, e.g. "http://localhost:6012". Required
+     * unless a `transport` is given.
+     */
+    uri?: string;
+    /**
+     * A custom transport used instead of the HTTP `AgentClient` — e.g. a
+     * `LocalAgentTransport` from `@blue-orange-ai/foundations-llm-local` that
+     * drives Codex / Claude Code / any ACP agent on the user's machine. When
+     * set, `uri`, `token` and `headers` are ignored.
+     */
+    transport?: AgentTransport;
     /** Bearer token for the Authorization header (passport auth). */
     token?: string;
     /** Extra headers merged into every agent request. */
@@ -63,7 +74,7 @@ export interface LlmAgentConfig {
 }
 
 interface LlmAgentContextValue {
-    client: AgentClient;
+    client: AgentTransport;
     media?: BlueOrangeMedia;
     sessionStore: SessionStore;
     config: LlmAgentConfig;
@@ -76,14 +87,17 @@ interface LlmAgentProviderProps extends LlmAgentConfig {
 }
 
 export const LlmAgentProvider: React.FC<LlmAgentProviderProps> = (props) => {
-    const { children, ...config } = props;
+    const { children, transport, ...config } = props;
 
-    const client = useMemo(
-        () => new AgentClient({ baseUrl: config.uri, token: config.token, headers: config.headers }),
+    const client = useMemo<AgentTransport>(() => {
+        if (transport) return transport;
+        if (!config.uri) {
+            throw new Error('<LlmAgentProvider> needs either a `uri` or a `transport`.');
+        }
+        return new AgentClient({ baseUrl: config.uri, token: config.token, headers: config.headers });
         // Recreate only when transport-relevant config changes.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [config.uri, config.token, JSON.stringify(config.headers || {})],
-    );
+    }, [transport, config.uri, config.token, JSON.stringify(config.headers || {})]);
 
     const media = useMemo(() => {
         if (!config.media?.uri) return undefined;
@@ -96,7 +110,7 @@ export const LlmAgentProvider: React.FC<LlmAgentProviderProps> = (props) => {
     );
 
     const value = useMemo<LlmAgentContextValue>(
-        () => ({ client, media, sessionStore, config }),
+        () => ({ client, media, sessionStore, config: { ...config, transport } }),
         // config is stable enough for our needs; stringify guards deep changes.
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [client, media, sessionStore, JSON.stringify(config)],
@@ -113,7 +127,9 @@ const useCtx = (): LlmAgentContextValue => {
     return ctx;
 };
 
-export const useAgentClient = (): AgentClient => useCtx().client;
+/** The active transport — the HTTP `AgentClient` unless a `transport` was given. */
+export const useAgentClient = (): AgentTransport => useCtx().client;
+export const useAgentTransport = useAgentClient;
 export const useMediaClient = (): BlueOrangeMedia | undefined => useCtx().media;
 export const useSessionStore = (): SessionStore => useCtx().sessionStore;
 export const useLlmConfig = (): LlmAgentConfig => useCtx().config;

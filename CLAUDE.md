@@ -46,15 +46,16 @@ All packages live under `packages/`. There is no root-level source code.
 - **graph** — Graph visualization (uses ELK layout, depends on primitives-graph)
 - **map** — Map components (depends on primitives-map)
 - **code-editors** — Monaco-based code editors
-- **llm-client** — LLM chat/interaction UI (depends on core)
+- **llm-client** — LLM chat/interaction UI (depends on core). Talks to agents through an `AgentTransport` (HTTP `AgentClient` by default)
 - **llm-graph** — Node-based LLM agent workflow (DAG) editor for the `llm-agent` (depends on core + graph)
 - **search-client** — Search UI (depends on core + clients)
 - **pipelines-client** — Pipeline graph editor (depends on core + graph)
 - **passport-client** — Auth/user management UI (depends on core + clients)
 - **deployment-manager** — Deployment management UI (depends on core, uses Monaco)
 
-**Non-UI package** (built with Vite, output ESM + CommonJS):
+**Non-UI packages** (built with Vite, output ESM + CommonJS):
 - **clients** — Shared API client utilities (STOMP/WebSocket, cookies, phone parsing, LRU cache)
+- **llm-local** — Runs the llm-client UI against local coding agents (Claude Code, Codex, ACP agents). Multiple entries: browser-safe transport (`.`), Node host + adapters (`/server`), Electron glue (`/electron/main`, `/electron/preload`). Peer-depends on llm-client
 
 ### Dependency graph (internal)
 
@@ -62,6 +63,7 @@ All packages live under `packages/`. There is no root-level source code.
 - `blocks` → `core`
 - `block-editor` → `core`
 - `llm-client` → `core`
+- `llm-local` → `llm-client` (peer)
 - `llm-graph` → `core`, `graph`
 - `deployment-manager` → `core`
 - `pipelines-client` → `core`, `graph`

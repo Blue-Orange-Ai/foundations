@@ -82,6 +82,53 @@ export const Chat = () => (
 
 Give the container a height — the assistant fills its parent.
 
+## Custom transports (local agents)
+
+All agent I/O goes through an `AgentTransport` with three methods: `getModels`,
+`getTools`, and a streaming `chat`. By default `LlmAgentProvider` builds the HTTP
+`AgentClient` from `uri`. Pass `transport` instead to run the same UI against
+something else:
+
+```tsx
+import { useLocalAgentTransport } from '@blue-orange-ai/foundations-llm-local';
+
+const transport = useLocalAgentTransport({ cwd: projectDir }); // Electron IPC or a ws:// url
+return transport && (
+    <LlmAgentProvider transport={transport}>
+        <Assistant />
+    </LlmAgentProvider>
+);
+```
+
+[`@blue-orange-ai/foundations-llm-local`](../llm-local) supplies a transport for
+Claude Code, Codex and ACP agents running on the user's machine, plus the
+Electron main/preload glue. Each turn now also carries `conversation_id` (the
+session id), so stateful transports can resume the agent's own thread. The
+stateless llm-agent service ignores it.
+
+**Agent questions and approvals.** A transport can emit `REQUEST` stream
+events (an `AgentRequest` with one or more questions and options). The thread
+renders them inline with core's `Questionnaire` (`RequestBlock`) and sends the
+answer back through the optional `AgentTransport.respond(requestId, answer)`.
+Once answered, a request collapses to a one-line summary. A request still
+pending when the turn ends is marked cancelled.
+
+**Diffs.** An action with `diffs` (`FileDiff`: `path`, `old_text` or null for
+a new file, `new_text`, optional `start_line`) opens by default and shows a
+unified diff (`DiffView`) with a +/− count, in place of its arguments.
+
+**Agent modes and slash commands.** A transport may implement
+`getSessionInfo({ model, conversation_id })`, returning `modes`,
+`current_mode` and `commands`. It can also update them mid-turn with `SESSION`
+stream events. The `Assistant` then shows:
+- a mode chip in the composer (when there is more than one mode). The choice is
+  stored on the session and sent as `request.mode`;
+- a command list when the message starts with `/`. Use ↑/↓ to move, Tab or
+  Enter to complete, Esc to close.
+
+You can also set both directly with `composer.agentMode` and `composer.commands`.
+The llm-agent service has neither, so nothing changes for it.
+
 ## Composer
 
 ```

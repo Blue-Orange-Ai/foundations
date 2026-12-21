@@ -96,4 +96,26 @@ describe('StreamAccumulator', () => {
         acc2.apply(ev({ type: 'ERROR', content: 'boom' }));
         expect(acc2.getError()).toBe('boom');
     });
+
+    it('tracks agent requests by id and cancels unanswered ones at the end', () => {
+        const acc = new StreamAccumulator();
+        const request = {
+            id: 'r1',
+            kind: 'PERMISSION' as const,
+            title: 'Edit a.txt',
+            status: 'PENDING' as const,
+            questions: [{ id: 'decision', prompt: 'Edit a.txt', options: [{ id: 'y', label: 'Allow' }] }],
+        };
+        acc.apply({ type: 'TEXT', content: 'Before. ' });
+        acc.apply({ type: 'REQUEST', request });
+        acc.apply({ type: 'REQUEST', request: { ...request, id: 'r2' } });
+        acc.apply({ type: 'REQUEST', request: { ...request, status: 'ANSWERED', answer: { answers: { decision: { choices: ['y'] } } }, questions: [] } });
+        const parts = acc.apply({ type: 'TEXT', content: 'After.' });
+        expect(parts.map((p) => p.type)).toEqual(['text', 'request', 'request', 'text']);
+        expect((parts[1] as any).request).toMatchObject({ status: 'ANSWERED', title: 'Edit a.txt' });
+        // An update without questions keeps the original ones.
+        expect((parts[1] as any).request.questions).toHaveLength(1);
+        const final = acc.finalise();
+        expect((final[2] as any).request.status).toBe('CANCELLED');
+    });
 });

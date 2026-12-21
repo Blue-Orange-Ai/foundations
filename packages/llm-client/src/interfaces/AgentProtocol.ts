@@ -17,7 +17,9 @@ export type StreamEventType =
     | 'MEDIA'
     | 'USAGE'
     | 'ERROR'
-    | 'COMPLETE';
+    | 'COMPLETE'
+    | 'REQUEST'
+    | 'SESSION';
 
 /** The category of a display action surfaced in the chat stream. */
 export type DisplayActionType =
@@ -34,6 +36,19 @@ export type DisplayActionType =
 
 export type ActionStatus = 'RUNNING' | 'COMPLETE' | 'ERROR';
 
+/**
+ * A change to one file made (or proposed) by a tool call. `old_text` is null
+ * for a new file. For agents that only report the edited snippet (Claude
+ * Code's Edit), the texts are that snippet rather than the whole file.
+ */
+export interface FileDiff {
+    path: string;
+    old_text?: string | null;
+    new_text: string;
+    /** Line in the file where `old_text` starts, when the diff covers only part of it (default 1). */
+    start_line?: number | null;
+}
+
 /** A single user-facing action (tool call) rendered within the response stream. */
 export interface DisplayAction {
     id: string;
@@ -43,6 +58,8 @@ export interface DisplayAction {
     status: ActionStatus;
     tool_name?: string | null;
     metadata?: Record<string, any>;
+    /** File changes this action makes, rendered as diffs. */
+    diffs?: FileDiff[] | null;
     created_at?: string;
 }
 
@@ -63,11 +80,109 @@ export interface Usage {
     total_tokens?: number | null;
 }
 
+// -- Agent requests (questions / approvals) ----------------------------------
+//
+// Some agents stop mid-turn to ask the user something: approve a tool call, or
+// answer a question ("which framework should I use?"). The agent emits a
+// REQUEST event with status PENDING; the UI renders it as a questionnaire and
+// sends the answer back through `AgentTransport.respond`. The transport then
+// re-emits the same request (same id) as ANSWERED or CANCELLED. The stateless
+// llm-agent service never sends these; local agents (llm-local) do.
+
+export type AgentRequestKind = 'PERMISSION' | 'QUESTION';
+export type AgentRequestStatus = 'PENDING' | 'ANSWERED' | 'CANCELLED';
+
+export interface AgentRequestOption {
+    id: string;
+    label: string;
+    description?: string | null;
+    /**
+     * For permission options, ACP's option kind: "allow_once",
+     * "allow_always", "reject_once" or "reject_always". Used to style the row.
+     */
+    kind?: string | null;
+}
+
+export interface AgentRequestQuestion {
+    id: string;
+    prompt: string;
+    /** Short label for the question (e.g. "Framework"). */
+    header?: string | null;
+    description?: string | null;
+    options: AgentRequestOption[];
+    /** More than one option may be picked. */
+    multiple?: boolean;
+    /** Offer a free-text answer alongside the options. */
+    freeform?: boolean;
+    optional?: boolean;
+}
+
+export interface AgentRequestAnswerValue {
+    /** Ids of the options picked. */
+    choices: string[];
+    /** The free-text answer, if one was written. */
+    text?: string;
+}
+
+export interface AgentRequestAnswer {
+    /** Keyed by question id. */
+    answers: Record<string, AgentRequestAnswerValue>;
+}
+
+export interface AgentRequest {
+    id: string;
+    kind: AgentRequestKind;
+    /** One line describing what is being asked, e.g. "Run npm install?". */
+    title: string;
+    /** Supporting detail, e.g. the command or the file being edited. */
+    detail?: string | null;
+    questions: AgentRequestQuestion[];
+    status: AgentRequestStatus;
+    answer?: AgentRequestAnswer | null;
+    /** The tool call this request is about, when it is about one. */
+    tool_call_id?: string | null;
+    /** Which agent asked. */
+    provider?: string | null;
+}
+
+// -- Agent session state (modes, slash commands) ----------------------------
+//
+// Coding agents carry state per session: an operating *mode* (e.g. "plan" or
+// "code") the user can switch, and *slash commands* the user can type
+// ("/review", "/compact"). A transport reports them up front through
+// `AgentTransport.getSessionInfo` and updates them mid-turn with SESSION
+// events. The llm-agent service has neither.
+
+export interface AgentMode {
+    id: string;
+    name: string;
+    description?: string | null;
+}
+
+export interface AgentCommand {
+    /** Without the leading slash. */
+    name: string;
+    description?: string | null;
+    /** What to type after the command, e.g. "<file>". */
+    hint?: string | null;
+}
+
+/** Fields that are present replace what the UI knows; absent ones are kept. */
+export interface AgentSessionInfo {
+    modes?: AgentMode[] | null;
+    current_mode?: string | null;
+    commands?: AgentCommand[] | null;
+}
+
 /** A single newline-delimited-JSON event in the chat response stream. */
 export interface StreamEvent {
     type: StreamEventType;
     content?: string | null;
     action?: DisplayAction | null;
+    /** Set on REQUEST events. */
+    request?: AgentRequest | null;
+    /** Set on SESSION events. */
+    session?: AgentSessionInfo | null;
     media?: MediaReference | null;
     usage?: Usage | null;
     provider?: string | null;
@@ -115,6 +230,14 @@ export interface ChatRequest {
     effort?: string;
     /** UI-selected modes (e.g. "research") forwarded verbatim, same caveat. */
     modes?: string[];
+    /**
+     * Id of the client-side session this turn belongs to. The stateless
+     * llm-agent service ignores it; stateful transports (local coding agents)
+     * use it to resume the same agent thread instead of replaying `history`.
+     */
+    conversation_id?: string;
+    /** The agent mode selected for the session (see AgentSessionInfo). */
+    mode?: string;
 }
 
 /** `GET /config/models` item. */

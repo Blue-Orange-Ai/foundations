@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 
 import { DisplayActionType } from '../../interfaces/AgentProtocol';
 import { ActionPart } from '../../interfaces/ChatInterfaces';
+import { diffLines, diffStats } from '../../services/LineDiff';
+import { DiffView } from './DiffView';
 import './ActionBlock.css';
 
 interface Props {
@@ -23,7 +25,7 @@ const ACTION_ICON: Record<DisplayActionType, string> = {
 };
 
 const hasContent = (part: ActionPart): boolean =>
-    Boolean((part.arguments && Object.keys(part.arguments).length) || part.detail);
+    Boolean((part.arguments && Object.keys(part.arguments).length) || part.detail || part.diffs?.length);
 
 // The status comes from the agent's stream, and becomes part of a class name,
 // so only the known values are used.
@@ -36,8 +38,16 @@ const statusClass = (status: unknown): string =>
  * arguments and returned result (the assistant-ui tool-call treatment).
  */
 export const ActionBlock: React.FC<Props> = ({ part }) => {
-    const [open, setOpen] = useState(false);
+    const hasDiffs = Boolean(part.diffs && part.diffs.length);
+    // Edits open on their diff straight away; other calls start collapsed.
+    const [open, setOpen] = useState(hasDiffs);
     const expandable = hasContent(part);
+    const stats = useMemo(() => {
+        if (!part.diffs?.length) return null;
+        return part.diffs
+            .map((d) => diffStats(diffLines(d.old_text, d.new_text)))
+            .reduce((acc, s) => ({ added: acc.added + s.added, removed: acc.removed + s.removed }), { added: 0, removed: 0 });
+    }, [part.diffs]);
     const icon = ACTION_ICON[part.actionType] || ACTION_ICON.CUSTOM;
 
     const statusIcon =
@@ -57,6 +67,12 @@ export const ActionBlock: React.FC<Props> = ({ part }) => {
             >
                 <i className={`${icon} blue-orange-llm-action-icon`} />
                 <span className="blue-orange-llm-action-title">{part.title}</span>
+                {stats && (
+                    <span className="blue-orange-llm-action-diffstat">
+                        <span className="blue-orange-llm-diff-added">+{stats.added}</span>{' '}
+                        <span className="blue-orange-llm-diff-removed">−{stats.removed}</span>
+                    </span>
+                )}
                 <i className={statusIcon} />
                 {expandable && (
                     <i
@@ -68,7 +84,14 @@ export const ActionBlock: React.FC<Props> = ({ part }) => {
             </button>
             {open && expandable && (
                 <div className="blue-orange-llm-action-detail">
-                    {part.arguments && Object.keys(part.arguments).length > 0 && (
+                    {hasDiffs && (
+                        <div className="blue-orange-llm-action-section">
+                            {part.diffs!.map((diff, i) => (
+                                <DiffView key={`${diff.path}-${i}`} diff={diff} />
+                            ))}
+                        </div>
+                    )}
+                    {!hasDiffs && part.arguments && Object.keys(part.arguments).length > 0 && (
                         <div className="blue-orange-llm-action-section">
                             <div className="blue-orange-llm-action-label">Arguments</div>
                             <pre className="blue-orange-llm-action-pre">

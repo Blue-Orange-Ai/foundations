@@ -174,3 +174,86 @@ describe('Composer', () => {
         expect(container.querySelector('.blue-orange-llm-composer-controls')).not.toBeInTheDocument();
     });
 });
+
+describe('Composer slash commands and modes', () => {
+    const COMMANDS = [
+        { name: 'review', description: 'Review a pull request', hint: '<pr>' },
+        { name: 'compact', description: 'Summarise the conversation' },
+        { name: 'preview', description: 'Preview it' },
+    ];
+
+    it('lists matching commands after "/" and picks one with the keyboard', () => {
+        const onSelect = vi.fn();
+        const { onSend } = renderComposer({ commands: { items: COMMANDS, onSelect } });
+        type('/rev');
+        const options = screen.getAllByRole('option');
+        // Prefix matches come before substring matches.
+        expect(options.map((o) => o.textContent)).toEqual([
+            expect.stringContaining('/review'),
+            expect.stringContaining('/preview'),
+        ]);
+        expect(options[0]).toHaveAttribute('aria-selected', 'true');
+
+        const box = screen.getByRole('textbox');
+        fireEvent.keyDown(box, { key: 'ArrowDown' });
+        expect(screen.getAllByRole('option')[1]).toHaveAttribute('aria-selected', 'true');
+        fireEvent.keyDown(box, { key: 'Enter' });
+
+        // Enter completes the command instead of sending.
+        expect(onSend).not.toHaveBeenCalled();
+        expect(box).toHaveValue('/preview ');
+        expect(onSelect).toHaveBeenCalledWith(COMMANDS[2]);
+        expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    });
+
+    it('closes the list on Escape and sends normally afterwards', () => {
+        const { onSend } = renderComposer({ commands: { items: COMMANDS } });
+        type('/c');
+        expect(screen.getByRole('listbox')).toBeInTheDocument();
+        const box = screen.getByRole('textbox');
+        fireEvent.keyDown(box, { key: 'Escape' });
+        expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+        fireEvent.keyDown(box, { key: 'Enter' });
+        expect(onSend).toHaveBeenCalledWith('/c', []);
+    });
+
+    it('picks a command with the mouse', () => {
+        renderComposer({ commands: { items: COMMANDS } });
+        type('/');
+        expect(screen.getAllByRole('option')).toHaveLength(3);
+        fireEvent.mouseDown(screen.getByText('Summarise the conversation'));
+        expect(screen.getByRole('textbox')).toHaveValue('/compact ');
+    });
+
+    it('shows no list when there are no commands or no slash', () => {
+        renderComposer({ commands: { items: COMMANDS } });
+        type('review');
+        expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+        type('/review now');
+        expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    });
+
+    it('shows a mode chip when the agent has more than one mode, and changes mode from it', async () => {
+        const onChange = vi.fn();
+        renderComposer({
+            agentMode: {
+                modes: [
+                    { id: 'default', name: 'Default' },
+                    { id: 'plan', name: 'Plan', description: 'Plan first' },
+                ],
+                value: 'default',
+                onChange,
+            },
+        });
+        const chip = screen.getByLabelText('Mode: Default');
+        await settleMenu();
+        fireEvent.click(chip);
+        fireEvent.click(await screen.findByText('Plan'));
+        expect(onChange).toHaveBeenCalledWith('plan');
+    });
+
+    it('hides the mode chip for a single mode', () => {
+        renderComposer({ agentMode: { modes: [{ id: 'only', name: 'Only' }] } });
+        expect(screen.queryByLabelText(/^Mode:/)).not.toBeInTheDocument();
+    });
+});

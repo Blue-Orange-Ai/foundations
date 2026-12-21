@@ -2,7 +2,13 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 
 import { ConfigAgentDto, ToolDefinition } from '../../interfaces/AgentProtocol';
-import { Attachment, ChatSession, Suggestion, WelcomeBranding } from '../../interfaces/ChatInterfaces';
+import {
+    Attachment,
+    ChatSession,
+    mergeAgentInfo,
+    Suggestion,
+    WelcomeBranding,
+} from '../../interfaces/ChatInterfaces';
 import {
     ComposerConfig,
     ComposerMenuItem,
@@ -152,6 +158,36 @@ export const Assistant: React.FC<AssistantProps> = ({
         };
     }, [client, config.autoLoadTools]);
 
+    // Ask the transport for the session's modes and slash commands (local coding
+    // agents report them; the HTTP service has none). Refetched when the chat or
+    // its model changes; mid-turn changes arrive as SESSION events via useChat.
+    const sessionModel = currentSession.model || defaultModel;
+    useEffect(() => {
+        if (!client.getSessionInfo) return;
+        let cancelled = false;
+        const sessionId = currentSession.id;
+        client
+            .getSessionInfo({ model: sessionModel, conversation_id: sessionId })
+            .then((info) => {
+                if (cancelled) return;
+                setCurrentSession((s) =>
+                    s.id !== sessionId
+                        ? s
+                        : {
+                              ...s,
+                              agent: mergeAgentInfo(s.agent, info),
+                              mode: s.mode ?? info.current_mode ?? undefined,
+                          },
+                );
+            })
+            .catch(() => {
+                /* best-effort: the mode chip and command menu just stay hidden */
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [client, currentSession.id, sessionModel]);
+
     // Once a default model is known, apply it to a pristine session.
     useEffect(() => {
         if (defaultModel && currentSession.messages.length === 0 && !currentSession.model) {
@@ -203,7 +239,7 @@ export const Assistant: React.FC<AssistantProps> = ({
         thinking,
     ]);
 
-    const { isRunning, send, stop, regenerate } = useChat({
+    const { isRunning, send, stop, regenerate, respond } = useChat({
         client,
         session: currentSession,
         onSessionChange: handleSessionChange,
@@ -251,8 +287,20 @@ export const Assistant: React.FC<AssistantProps> = ({
     );
 
     const handleModelChange = useCallback((model: string) => {
-        setCurrentSession((s) => ({ ...s, model }));
+        // Modes and commands belong to the agent behind the model.
+        setCurrentSession((s) => ({ ...s, model, agent: undefined, mode: undefined }));
     }, []);
+
+    const handleModeChange = useCallback(
+        (mode: string) => {
+            setCurrentSession((s) => {
+                const next = { ...s, mode };
+                if (next.messages.length > 0) setSessions(store.upsert(next));
+                return next;
+            });
+        },
+        [store],
+    );
 
     const handleSend = useCallback(
         (text: string, attachments: Attachment[]) => {
@@ -348,9 +396,23 @@ export const Assistant: React.FC<AssistantProps> = ({
                 values: settingValues,
                 onChange: handleSettingsChange,
             },
+            agentMode: {
+                modes: currentSession.agent?.modes || [],
+                value: currentSession.mode ?? currentSession.agent?.current_mode ?? undefined,
+                onChange: handleModeChange,
+                disabled: isRunning,
+                ...composerConfig.agentMode,
+            },
+            commands: {
+                items: currentSession.agent?.commands || [],
+                ...composerConfig.commands,
+            },
             onQuickAction: handleQuickAction,
         };
     }, [
+        currentSession.agent,
+        currentSession.mode,
+        handleModeChange,
         composerConfig,
         currentSession.model,
         defaultModel,
@@ -406,6 +468,7 @@ export const Assistant: React.FC<AssistantProps> = ({
                 onToggleSidebar={() => setOpen((o) => !o)}
                 feedback={feedback}
                 onFeedback={handleFeedback}
+                onRespond={respond}
             />
         </div>
     );

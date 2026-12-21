@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { SimpleTooltip } from '@blue-orange-ai/foundations-core';
 import { logoMarkup } from '../../services/LogoMarkup';
 
+import { AgentRequestAnswer } from '../../interfaces/AgentProtocol';
 import { ChatMessage, messageText } from '../../interfaces/ChatInterfaces';
 import { MessageParts } from './MessageParts';
 import './Message.css';
@@ -14,6 +15,7 @@ interface Props {
     onRegenerate?: (messageId: string) => void;
     onFeedback?: (messageId: string, value: 'up' | 'down') => void;
     feedback?: 'up' | 'down';
+    onRespond?: (requestId: string, answer: AgentRequestAnswer | null) => void;
 }
 
 /** A "typing" placeholder shown before the first delta of a streaming turn. */
@@ -33,6 +35,7 @@ export const AssistantMessage: React.FC<Props> = ({
     onRegenerate,
     onFeedback,
     feedback,
+    onRespond,
 }) => {
     const [copied, setCopied] = useState(false);
     // Prepared once per logo, not on every render (messages re-render while streaming).
@@ -72,7 +75,7 @@ export const AssistantMessage: React.FC<Props> = ({
 
             <div className="blue-orange-llm-message-body">
                 <div className="blue-orange-llm-message-content">
-                    {isEmpty && streaming ? <TypingDots /> : <MessageParts parts={message.parts} />}
+                    {isEmpty && streaming ? <TypingDots /> : <MessageParts parts={message.parts} onRespond={streaming ? onRespond : undefined} />}
                     {message.status === 'cancelled' && (
                         <div className="blue-orange-llm-message-note">
                             <i className="ri-stop-circle-line" /> Generation stopped.

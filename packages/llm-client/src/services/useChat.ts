@@ -11,14 +11,15 @@
 import { useCallback, useRef, useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 
-import { ChatMessageDto, ChatRequest } from '../interfaces/AgentProtocol';
+import { AgentRequestAnswer, ChatMessageDto, ChatRequest } from '../interfaces/AgentProtocol';
 import {
     Attachment,
     ChatMessage,
     ChatSession,
+    mergeAgentInfo,
     messageText,
 } from '../interfaces/ChatInterfaces';
-import { AgentClient } from './AgentClient';
+import { AgentTransport } from './AgentTransport';
 import { StreamAccumulator } from './StreamAccumulator';
 import { deriveTitle } from './SessionStore';
 
@@ -33,6 +34,8 @@ export interface SendOptions {
     effort?: string;
     /** Highlighted modes selected in the composer, e.g. ["research"]. */
     modes?: string[];
+    /** Agent mode for the turn (defaults to the session's `mode`). */
+    mode?: string;
     /** Any further fields to merge into the request body verbatim. */
     extra?: Record<string, any>;
 }
@@ -49,6 +52,7 @@ const buildRequest = (
     history: ChatMessageDto[],
     model: string | undefined,
     opts: SendOptions,
+    conversationId?: string,
 ): ChatRequest => ({
     ...(opts.extra || {}),
     prompt,
@@ -61,6 +65,8 @@ const buildRequest = (
     temperature: opts.temperature,
     effort: opts.effort,
     modes: opts.modes && opts.modes.length > 0 ? opts.modes : undefined,
+    conversation_id: conversationId,
+    mode: opts.mode,
 });
 
 /** Project the completed messages of a session into the server `history` shape. */
@@ -77,7 +83,8 @@ export const buildHistory = (messages: ChatMessage[]): ChatMessageDto[] =>
         }));
 
 interface UseChatArgs {
-    client: AgentClient;
+    /** Any AgentTransport — the HTTP AgentClient or a local transport. */
+    client: AgentTransport;
     session: ChatSession;
     /**
      * Receives every session update. `persist` is false for the high-frequency
@@ -94,11 +101,17 @@ export interface UseChatResult {
     send: (text: string, attachments?: Attachment[], options?: SendOptions) => void;
     stop: () => void;
     regenerate: (assistantMessageId: string, options?: SendOptions) => void;
+    /**
+     * Answer (or with `null`, dismiss) a request the agent is waiting on.
+     * Undefined when the transport cannot take answers.
+     */
+    respond?: (requestId: string, answer: AgentRequestAnswer | null) => void;
 }
 
 export const useChat = ({ client, session, onSessionChange, defaults }: UseChatArgs): UseChatResult => {
     const [isRunning, setIsRunning] = useState(false);
     const abortRef = useRef<(() => void) | null>(null);
+    const accumulatorRef = useRef<{ accumulator: StreamAccumulator; assistantId: string } | null>(null);
     // Always read the freshest session inside async callbacks.
     const sessionRef = useRef(session);
     sessionRef.current = session;
@@ -115,11 +128,13 @@ export const useChat = ({ client, session, onSessionChange, defaults }: UseChatA
     const runTurn = useCallback(
         (priorMessages: ChatMessage[], request: ChatRequest, assistantId: string) => {
             const accumulator = new StreamAccumulator();
+            accumulatorRef.current = { accumulator, assistantId };
             setIsRunning(true);
 
             const finish = (status: ChatMessage['status']) => {
                 setIsRunning(false);
                 abortRef.current = null;
+                if (accumulatorRef.current?.accumulator === accumulator) accumulatorRef.current = null;
                 patchSession((s) => ({
                     ...s,
                     updatedAt: now(),
@@ -141,6 +156,17 @@ export const useChat = ({ client, session, onSessionChange, defaults }: UseChatA
 
             const handle = client.chat(request, {
                 onEvent: (event) => {
+                    if (event.type === 'SESSION') {
+                        // The agent's modes / commands changed (e.g. it left plan mode).
+                        patchSession(
+                            (s) => {
+                                const agent = mergeAgentInfo(s.agent, event.session);
+                                return { ...s, agent, mode: event.session?.current_mode ?? s.mode };
+                            },
+                            true,
+                        );
+                        return;
+                    }
                     const parts = accumulator.apply(event);
                     patchSession((s) => ({
                         ...s,
@@ -175,6 +201,7 @@ export const useChat = ({ client, session, onSessionChange, defaults }: UseChatA
             if ((!trimmed && readyAttachments.length === 0) || isRunning) return;
 
             const opts = { ...defaults, ...options };
+            opts.mode = opts.mode ?? sessionRef.current.mode;
             const model = opts.model || sessionRef.current.model;
             const userMessage: ChatMessage = {
                 id: uuidv4(),
@@ -212,6 +239,7 @@ export const useChat = ({ client, session, onSessionChange, defaults }: UseChatA
                 buildHistory(priorMessages),
                 model,
                 opts,
+                sessionRef.current.id,
             );
             runTurn(priorMessages, request, assistantMessage.id);
         },
@@ -246,6 +274,7 @@ export const useChat = ({ client, session, onSessionChange, defaults }: UseChatA
             if (!userMessage || userMessage.role !== 'user') return;
 
             const opts = { ...defaults, ...options };
+            opts.mode = opts.mode ?? sessionRef.current.mode;
             const model = opts.model || sessionRef.current.model;
 
             // Reset the assistant message to a fresh streaming placeholder and
@@ -269,11 +298,40 @@ export const useChat = ({ client, session, onSessionChange, defaults }: UseChatA
                 buildHistory(priorMessages),
                 model,
                 opts,
+                sessionRef.current.id,
             );
             runTurn(priorMessages, request, assistantMessageId);
         },
         [defaults, isRunning, patchSession, runTurn],
     );
 
-    return { isRunning, send, stop, regenerate };
+    const respondToRequest = useCallback(
+        (requestId: string, answer: AgentRequestAnswer | null) => {
+            if (!client.respond) return;
+            const status = answer ? 'ANSWERED' : 'CANCELLED';
+            const active = accumulatorRef.current;
+            if (active) {
+                // Keep the accumulator in step so later deltas don't revert it.
+                const parts = active.accumulator.markRequest(requestId, status, answer);
+                patchSession((s) => ({
+                    ...s,
+                    messages: s.messages.map((m) => (m.id === active.assistantId ? { ...m, parts } : m)),
+                }));
+            }
+            client.respond(requestId, answer).catch((err: Error) => {
+                // The agent never got the answer: offer the question again.
+                const current = accumulatorRef.current;
+                if (!current) return;
+                const parts = current.accumulator.markRequest(requestId, 'PENDING', null);
+                patchSession((s) => ({
+                    ...s,
+                    messages: s.messages.map((m) => (m.id === current.assistantId ? { ...m, parts } : m)),
+                }));
+                console.error('Failed to answer the agent request', err);
+            });
+        },
+        [client, patchSession],
+    );
+
+    return { isRunning, send, stop, regenerate, respond: client.respond ? respondToRequest : undefined };
 };

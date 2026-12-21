@@ -1,5 +1,6 @@
 // ---------------------------------------------------------------------------
-// AgentClient — the single transport to the llm-agent FastAPI service.
+// AgentClient — the HTTP transport to the llm-agent FastAPI service (the
+// default `AgentTransport`; see AgentTransport.ts for the local alternative).
 //
 // Everything the UI needs from the server goes through here: the streaming
 // `POST /chat` turn, model/tool/workflow discovery and the streaming workflow
@@ -17,6 +18,7 @@ import {
     WorkflowDefinition,
     WorkflowState,
 } from '../interfaces/AgentProtocol';
+import { AgentTransport, ChatStreamHandlers } from './AgentTransport';
 
 export interface AgentClientConfig {
     /** Base URL of the llm-agent service, e.g. "http://localhost:6012". */
@@ -31,15 +33,9 @@ export interface AgentClientConfig {
     headers?: Record<string, string>;
 }
 
-export interface ChatStreamHandlers {
-    onEvent: (event: StreamEvent) => void;
-    onError?: (error: Error) => void;
-    onDone?: () => void;
-}
-
 const trimSlash = (s: string) => s.replace(/\/+$/, '');
 
-export class AgentClient {
+export class AgentClient implements AgentTransport {
     private baseUrl: string;
     private token?: string;
     private extraHeaders: Record<string, string>;

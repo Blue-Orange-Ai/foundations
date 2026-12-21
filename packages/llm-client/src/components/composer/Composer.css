@@ -1,6 +1,7 @@
 /* Surfaces follow core's input treatment: a 1px border in the input border
    colour, the input background, a 4px radius, and a 1.5px focus outline. */
 .blue-orange-llm-composer {
+    position: relative;
     width: 100%;
     max-width: 780px;
     margin: 0 auto;
@@ -506,4 +507,60 @@
     .blue-orange-llm-composer-chip-label {
         max-width: 90px;
     }
+}
+
+/* -- Agent mode chip -------------------------------------------------------- */
+
+.blue-orange-llm-composer-mode {
+    gap: 4px;
+}
+
+/* -- Slash-command menu ----------------------------------------------------- */
+
+.blue-orange-llm-composer-commands {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% + 6px);
+    max-height: 280px;
+    overflow-y: auto;
+    background: var(--llm-input-bg);
+    border: 1px solid var(--llm-input-border);
+    border-radius: 6px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+    padding: 4px;
+    z-index: 20;
+}
+
+.blue-orange-llm-composer-command {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 6px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    color: var(--llm-text);
+}
+
+.blue-orange-llm-composer-command-active {
+    background: var(--llm-hover);
+}
+
+.blue-orange-llm-composer-command-name {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.blue-orange-llm-composer-command-hint {
+    font-weight: 400;
+    color: var(--llm-muted);
+}
+
+.blue-orange-llm-composer-command-description {
+    font-size: 0.78rem;
+    color: var(--llm-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
