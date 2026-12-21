@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { StreamAccumulator } from '../../llm-client/src/services/StreamAccumulator';
 import { createInProcessConnection } from '../src/server/inProcess';
 import { LocalAgentHost } from '../src/server/LocalAgentHost';
-import { ClaudeCodeAdapter, ClaudeStreamMapper } from '../src/server/adapters/ClaudeCodeAdapter';
+import { ClaudeCodeAdapter, ClaudeStreamMapper, claudeToolDiffs } from '../src/server/adapters/ClaudeCodeAdapter';
 import { LocalAgentTransport } from '../src/client/LocalAgentTransport';
 import { echoOf, fake, fixture, runChat } from './helpers';
 
@@ -36,6 +36,26 @@ describe('ClaudeStreamMapper (recorded Claude Code output)', () => {
         const mapper = new ClaudeStreamMapper();
         mapper.map({ type: 'result', subtype: 'error_max_turns', is_error: true, session_id: 's' });
         expect(mapper.error).toMatch(/error_max_turns/);
+    });
+
+    it('derives diffs from Edit, MultiEdit and Write inputs', () => {
+        expect(claudeToolDiffs('Edit', { file_path: 'a.ts', old_string: 'x', new_string: 'y' })).toEqual([
+            { path: 'a.ts', old_text: 'x', new_text: 'y' },
+        ]);
+        expect(
+            claudeToolDiffs('MultiEdit', { file_path: 'a.ts', edits: [{ old_string: 'a', new_string: 'b' }, { old_string: 'c', new_string: 'd' }] }),
+        ).toHaveLength(2);
+        expect(claudeToolDiffs('Write', { file_path: 'new.ts', content: 'z' }, () => null)).toEqual([
+            { path: 'new.ts', old_text: null, new_text: 'z' },
+        ]);
+        expect(claudeToolDiffs('Write', { file_path: 'old.ts', content: 'z' }, () => 'before')).toEqual([
+            { path: 'old.ts', old_text: 'before', new_text: 'z' },
+        ]);
+        // Placed in the file when the snippet can be found there.
+        expect(claudeToolDiffs('Edit', { file_path: 'a.ts', old_string: 'beta', new_string: 'BETA' }, () => 'alpha\nbeta\ngamma\n')).toEqual([
+            { path: 'a.ts', old_text: 'beta', new_text: 'BETA', start_line: 2 },
+        ]);
+        expect(claudeToolDiffs('Read', { file_path: 'a.ts' })).toBeNull();
     });
 
     it('ignores subagent traffic', () => {
@@ -167,6 +187,71 @@ describe('ClaudeCodeAdapter through the host', () => {
         const out = await runChat(transport, { prompt: 'WRITE it' });
         expect(out.events.some((e) => e.type === 'REQUEST')).toBe(false);
         expect(echoOf(out.text).control.response.behavior).toBe('allow');
+    });
+
+    it('attaches diffs to edit tool calls', async () => {
+        const { transport } = setup({ access: 'workspace-write' });
+        const out = await runChat(transport, { prompt: 'EDIT it' });
+        const actions = out.events.filter((e) => e.type === 'ACTION').map((e) => e.action!);
+        const diff = [{ path: '/work/a.txt', old_text: 'one\ntwo', new_text: 'one\n2' }];
+        expect(actions[0]).toMatchObject({ tool_name: 'Edit', status: 'RUNNING', diffs: diff });
+        expect(actions.at(-1)).toMatchObject({ status: 'COMPLETE', diffs: diff });
+    });
+
+    it('describes its modes and slash commands, caching the commands per folder', async () => {
+        const adapter = new ClaudeCodeAdapter(fake('fake-claude.mjs'));
+        const host = new LocalAgentHost({ adapters: [adapter], cwd: process.cwd() });
+        const transport = new LocalAgentTransport(createInProcessConnection(host));
+        const info = await transport.getSessionInfo({ model: 'claude-code/default' });
+        expect(info.modes!.map((m) => m.id)).toEqual(['default', 'plan']);
+        expect(info.current_mode).toBe('default');
+        expect(info.commands).toEqual([
+            { name: 'review', description: 'Review a pull request', hint: '<pr>' },
+            { name: 'compact', description: 'Summarise the conversation', hint: null },
+        ]);
+        const cached = (adapter as any).commandCache.get(process.cwd()).commands;
+        await transport.getSessionInfo({ model: 'claude-code/default' });
+        expect((adapter as any).commandCache.get(process.cwd()).commands).toBe(cached);
+    });
+
+    it('sends the commands it reports during a turn as a SESSION event', async () => {
+        const { transport } = setup();
+        const out = await runChat(transport, { prompt: 'hello' });
+        const session = out.events.find((e) => e.type === 'SESSION')!.session!;
+        expect(session.current_mode).toBe('default');
+        expect(session.commands!.map((c) => c.name)).toEqual(['review', 'compact']);
+    });
+
+    it('runs plan mode and switches to the access mode when the plan is approved', async () => {
+        const { transport } = setup({ access: 'workspace-write' });
+        const out = await runChat(transport, { prompt: 'PLAN it', mode: 'plan' } as any, async (event) => {
+            if (event.type === 'REQUEST' && event.request?.status === 'PENDING') {
+                expect(event.request).toMatchObject({ kind: 'PERMISSION', detail: '1. Do the thing\n2. Check it', tool_call_id: 'tu-plan' });
+                expect(event.request.questions[0].options.map((o) => o.id)).toEqual(['approve', 'keep']);
+                await transport.respond(event.request.id, { answers: { decision: { choices: ['approve'] } } });
+            }
+        });
+        expect(out.error).toBeUndefined();
+        const { args, control } = echoOf(out.text);
+        expect(args).toEqual(expect.arrayContaining(['--permission-mode', 'plan']));
+        expect(control.response).toMatchObject({
+            behavior: 'allow',
+            updatedPermissions: [{ type: 'setMode', mode: 'acceptEdits', destination: 'session' }],
+        });
+        const modes = out.events.filter((e) => e.type === 'SESSION').map((e) => e.session!.current_mode);
+        expect(modes).toEqual(['plan', 'default']);
+        expect(out.events.some((e) => e.type === 'ACTION' && e.action?.tool_name === 'ExitPlanMode')).toBe(false);
+    });
+
+    it('keeps planning when the plan is not approved', async () => {
+        const { transport } = setup({ access: 'workspace-write' });
+        const out = await runChat(transport, { prompt: 'PLAN it', mode: 'plan' } as any, async (event) => {
+            if (event.type === 'REQUEST' && event.request?.status === 'PENDING') {
+                await transport.respond(event.request.id, { answers: { decision: { choices: ['keep'] } } });
+            }
+        });
+        expect(echoOf(out.text).control.response).toMatchObject({ behavior: 'deny', message: expect.stringMatching(/keep planning/) });
+        expect(out.events.filter((e) => e.type === 'SESSION').map((e) => e.session!.current_mode)).toEqual(['plan']);
     });
 
     it('surfaces a failed turn as an error', async () => {

@@ -18,6 +18,7 @@ import {
     AccessMode,
     AgentRequest,
     AgentRequestAnswer,
+    AgentSessionInfo,
     ClientMessage,
     ConfigAgentDto,
     HostMessage,
@@ -322,6 +323,7 @@ export class LocalAgentHost {
                     access,
                     threadId,
                     transcript: formatTranscript(request.history),
+                    mode: request.mode,
                     request,
                     signal: controller.signal,
                 },
@@ -438,6 +440,29 @@ export class LocalAgentHost {
         return [...this.requests.values()].map((p) => p.request);
     }
 
+    /** Modes and slash commands for a conversation (empty when the agent has none). */
+    async getSessionInfo(params: { model?: string; conversation_id?: string; cwd?: string }): Promise<AgentSessionInfo> {
+        const { adapter, model } = await this.resolveAdapter(params.model);
+        if (!adapter.describeSession) return {};
+        if (!(await this.checkAvailability(adapter)).available) return {};
+        const conversationId = params.conversation_id;
+        const key = conversationId ? `${adapter.id}:${conversationId}` : undefined;
+        const threadId = key ? await this.threadStore.get(key) : undefined;
+        const fakeRequest = { prompt: '', cwd: params.cwd } as LocalTurnRequest;
+        const cwd = this.options.resolveCwd
+            ? this.options.resolveCwd(params.cwd, fakeRequest)
+            : params.cwd || this.options.cwd || process.cwd();
+        const { info, threadId: opened } = await adapter.describeSession({
+            conversationId,
+            threadId,
+            model,
+            cwd,
+            access: this.options.access || 'workspace-write',
+        });
+        if (key && opened && opened !== threadId) await this.threadStore.set(key, opened);
+        return info;
+    }
+
     interruptTurn(turnId: string): boolean {
         const turn = this.turns.get(turnId);
         if (!turn) return false;
@@ -507,6 +532,8 @@ export class LocalAgentHost {
                     }
                     case 'interruptTurn':
                         return respond(id, async () => ({ interrupted: this.interruptTurn(params?.turnId) }));
+                    case 'getSessionInfo':
+                        return respond(id, () => this.getSessionInfo(params || {}));
                     case 'respondToRequest':
                         return respond(id, async () => ({
                             accepted: this.respondToRequest(params?.requestId, params?.answer ?? null),

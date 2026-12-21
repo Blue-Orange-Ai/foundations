@@ -13,7 +13,7 @@
 
 import { ReactNode } from 'react';
 
-import { ConfigAgentDto } from './AgentProtocol';
+import { AgentCommand, AgentMode, ConfigAgentDto } from './AgentProtocol';
 
 /**
  * One row in the "+" menu. Nest `items` for a submenu (a tool or skill list),
@@ -157,6 +157,23 @@ export interface ComposerAttachmentConfig {
 }
 
 /** Everything about how the composer presents itself. */
+/** The agent-mode chip (e.g. Plan / Default). Hidden when there are no modes. */
+export interface ComposerAgentModeConfig {
+    enabled?: boolean;
+    modes?: AgentMode[];
+    value?: string;
+    onChange?: (modeId: string) => void;
+    disabled?: boolean;
+}
+
+/** Slash commands offered when the message starts with "/". */
+export interface ComposerCommandsConfig {
+    enabled?: boolean;
+    items?: AgentCommand[];
+    /** Called when a command is picked from the menu (the text is filled in either way). */
+    onSelect?: (command: AgentCommand) => void;
+}
+
 export interface ComposerConfig {
     placeholder?: string;
     /** Controls on their own row under the message (default) or inline with it. */
@@ -166,6 +183,10 @@ export interface ComposerConfig {
     onQuickAction?: (action: ComposerQuickAction, active: boolean) => void;
     model?: ComposerModelConfig;
     settings?: ComposerSettingsConfig;
+    /** Agent modes (coding agents); wired up by `Assistant` from the transport. */
+    agentMode?: ComposerAgentModeConfig;
+    /** Slash commands (coding agents); wired up by `Assistant` from the transport. */
+    commands?: ComposerCommandsConfig;
     voice?: ComposerVoiceConfig;
     attachments?: ComposerAttachmentConfig;
     /** Extra nodes at the end of the left control group. */

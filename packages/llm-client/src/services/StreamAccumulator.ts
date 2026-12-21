@@ -131,6 +131,7 @@ export class StreamAccumulator {
                 ...incoming,
                 title: incoming.title || prev.title,
                 arguments: incoming.arguments || prev.arguments,
+                diffs: incoming.diffs || prev.diffs,
                 detail: incoming.detail ?? prev.detail,
             };
         } else {

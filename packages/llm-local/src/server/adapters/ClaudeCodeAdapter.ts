@@ -12,9 +12,16 @@
 //     user in the chat and whose answers go back in `updatedInput.answers`.
 // The session id from `system/init` binds the conversation, so the next turn
 // resumes the same Claude Code session.
+//
+// Modes: "default" follows the host's access level; "plan" runs Claude Code's
+// plan mode, and approving its ExitPlanMode request switches back. Slash
+// commands come from the CLI's `initialize` response, which costs no tokens.
 // ---------------------------------------------------------------------------
 
-import type { StreamEvent } from '@blue-orange-ai/foundations-llm-client';
+import { readFileSync, statSync } from 'node:fs';
+import { isAbsolute, resolve } from 'node:path';
+
+import type { AgentCommand, AgentMode, AgentSessionInfo, FileDiff, StreamEvent } from '@blue-orange-ai/foundations-llm-client';
 
 import { AccessMode } from '../../protocol';
 import { actionEvent, describeClaudeTool, toDisplayText, truncate } from '../actions';
@@ -28,7 +35,7 @@ import {
     terminate,
     waitForExit,
 } from '../process';
-import { LocalModel, ProviderAdapter, TurnContext, TurnInput } from '../ProviderAdapter';
+import { DescribeSessionInput, LocalModel, ProviderAdapter, TurnContext, TurnInput } from '../ProviderAdapter';
 import type { AgentRequestQuestion } from '../../protocol';
 
 export type ClaudePermissionMode = 'acceptEdits' | 'auto' | 'bypassPermissions' | 'manual' | 'dontAsk' | 'plan';
@@ -85,6 +92,70 @@ export const claudeToolKind = (name: string): string => {
 };
 
 const ASK_USER_TOOL = 'AskUserQuestion';
+const EXIT_PLAN_TOOL = 'ExitPlanMode';
+/** Tools shown as a request card instead of a tool call. */
+const REQUEST_TOOLS = new Set([ASK_USER_TOOL, EXIT_PLAN_TOOL]);
+
+export const CLAUDE_MODES: AgentMode[] = [
+    { id: 'default', name: 'Default', description: 'Works within the access level the app allows.' },
+    { id: 'plan', name: 'Plan', description: 'Researches and proposes a plan before changing anything.' },
+];
+
+/** Claude Code's `initialize` command list → AgentCommand. */
+export const claudeCommands = (list: any[] | undefined): AgentCommand[] =>
+    (list || [])
+        .filter((c) => c && typeof c.name === 'string')
+        .map((c) => ({ name: c.name, description: c.description || null, hint: c.argumentHint || null }));
+
+/** Largest file read to show what a Write replaces. */
+const MAX_DIFF_SOURCE_BYTES = 512 * 1024;
+
+/** Line where `snippet` first occurs in `content` (undefined when it does not). */
+const lineOf = (content: string | null | undefined, snippet: string): number | undefined => {
+    if (!content || !snippet) return undefined;
+    const at = content.indexOf(snippet);
+    return at < 0 ? undefined : content.slice(0, at).split('\n').length;
+};
+
+/**
+ * The change an edit tool is about to make, from its input. Edit and MultiEdit
+ * give the replaced snippets, placed in the file when `readFile` can find them;
+ * Write gives the whole file, compared with what `readFile` returns for it
+ * (null when it does not exist yet). Call before the tool runs.
+ */
+export const claudeToolDiffs = (name: string, input: any, readFile?: (path: string) => string | null): FileDiff[] | null => {
+    const path = input?.file_path;
+    if (typeof path !== 'string') return null;
+    switch (name) {
+        case 'Edit':
+        case 'MultiEdit': {
+            const edits: any[] = name === 'Edit' ? [input] : Array.isArray(input.edits) ? input.edits : [];
+            const valid = edits.filter((e) => typeof e?.new_string === 'string');
+            if (!valid.length) return null;
+            const current = readFile ? readFile(path) : null;
+            return valid.map((e) => {
+                const start = lineOf(current, e.old_string ?? '');
+                return { path, old_text: e.old_string ?? '', new_text: e.new_string, ...(start ? { start_line: start } : {}) };
+            });
+        }
+        case 'Write':
+            return typeof input.content === 'string'
+                ? [{ path, old_text: readFile ? readFile(path) : null, new_text: input.content }]
+                : null;
+        default:
+            return null;
+    }
+};
+
+const readTextFile = (cwd: string) => (path: string): string | null => {
+    try {
+        const full = isAbsolute(path) ? path : resolve(cwd, path);
+        if (statSync(full).size > MAX_DIFF_SOURCE_BYTES) return null;
+        return readFileSync(full, 'utf8');
+    } catch {
+        return null;
+    }
+};
 
 /** AskUserQuestion's input → questionnaire questions (with a free-text "Other"). */
 export const askUserQuestions = (input: any): AgentRequestQuestion[] =>
@@ -113,6 +184,9 @@ export class ClaudeStreamMapper {
     model?: string;
     error?: string;
     finished = false;
+
+    /** `readFile` gives the current text of a file a Write replaces, for its diff. */
+    constructor(private readFile?: (path: string) => string | null) {}
 
     map(line: any): StreamEvent[] {
         if (!line || typeof line !== 'object') return [];
@@ -170,9 +244,10 @@ export class ClaudeStreamMapper {
             } else if (block.type === 'thinking' && !alreadyStreamed && block.thinking) {
                 events.push({ type: 'THINKING', content: block.thinking, ...this.meta() });
             } else if (block.type === 'tool_use') {
-                this.toolInputs.set(block.id, { name: block.name, input: block.input });
-                // Shown as the questionnaire itself, not as a tool call.
-                if (block.name === ASK_USER_TOOL) continue;
+                const diffs = claudeToolDiffs(block.name, block.input, this.readFile);
+                this.toolInputs.set(block.id, { name: block.name, input: block.input, diffs });
+                // Shown as a request card, not as a tool call.
+                if (REQUEST_TOOLS.has(block.name)) continue;
                 const { type, title } = describeClaudeTool(block.name, block.input);
                 events.push(
                     actionEvent({
@@ -182,6 +257,7 @@ export class ClaudeStreamMapper {
                         status: 'RUNNING',
                         tool_name: block.name,
                         metadata: { arguments: block.input },
+                        diffs,
                     }),
                 );
             }
@@ -196,7 +272,7 @@ export class ClaudeStreamMapper {
         for (const block of content) {
             if (block.type !== 'tool_result') continue;
             const call = this.toolInputs.get(block.tool_use_id);
-            if (call?.name === ASK_USER_TOOL) continue;
+            if (call && REQUEST_TOOLS.has(call.name)) continue;
             const { type, title } = describeClaudeTool(call?.name || 'Tool', call?.input);
             events.push(
                 actionEvent({
@@ -207,6 +283,7 @@ export class ClaudeStreamMapper {
                     tool_name: call?.name,
                     detail: truncate(toDisplayText(block.content)),
                     metadata: call ? { arguments: call.input } : undefined,
+                    diffs: call?.diffs,
                 }),
             );
         }
@@ -237,10 +314,14 @@ export class ClaudeStreamMapper {
     }
 }
 
+/** How long an `initialize` command list is reused for a folder. */
+const COMMANDS_TTL_MS = 10 * 60 * 1000;
+
 export class ClaudeCodeAdapter implements ProviderAdapter {
     readonly id: string;
     readonly displayName: string;
     private spec: CommandSpec;
+    private commandCache = new Map<string, { at: number; commands: Promise<AgentCommand[]> }>();
 
     constructor(private options: ClaudeCodeAdapterOptions = {}) {
         this.id = options.id ?? 'claude-code';
@@ -254,6 +335,56 @@ export class ClaudeCodeAdapter implements ProviderAdapter {
 
     async listModels() {
         return this.options.models ?? DEFAULT_CLAUDE_MODELS;
+    }
+
+    private accessMode(access: AccessMode): ClaudePermissionMode {
+        return this.options.permissionMode ?? ACCESS_TO_PERMISSION_MODE[access];
+    }
+
+    /** The slash commands Claude Code offers in a folder (skills and custom commands vary by folder). */
+    listCommands(cwd: string): Promise<AgentCommand[]> {
+        const cached = this.commandCache.get(cwd);
+        if (cached && Date.now() - cached.at < COMMANDS_TTL_MS) return cached.commands;
+        const commands = this.probeCommands(cwd);
+        this.commandCache.set(cwd, { at: Date.now(), commands });
+        commands.catch(() => this.commandCache.delete(cwd));
+        return commands;
+    }
+
+    private probeCommands(cwd: string): Promise<AgentCommand[]> {
+        return new Promise((resolvePromise, reject) => {
+            const child = spawnAgent(
+                this.spec,
+                ['-p', '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose', '--permission-prompt-tool', 'stdio'],
+                { cwd },
+            );
+            const stderr = collectTail(child.stderr);
+            let done = false;
+            const finish = (err: Error | null, commands?: AgentCommand[]) => {
+                if (done) return;
+                done = true;
+                clearTimeout(timer);
+                terminate(child);
+                if (err) reject(err);
+                else resolvePromise(commands!);
+            };
+            const timer = setTimeout(() => finish(new Error('Claude Code did not list its commands in time.')), 15000);
+            child.stdin!.on('error', () => undefined);
+            child.once('error', (err) => finish(err));
+            child.once('close', (code) => finish(new Error(`Claude Code exited (code ${code}) before listing its commands.${stderr() ? `\n${stderr()}` : ''}`)));
+            readLines(child.stdout!, (raw) => {
+                const line = parseJsonLine(raw);
+                if (line?.type === 'control_response' && line.response?.request_id === 'commands') {
+                    finish(null, claudeCommands(line.response.response?.commands));
+                }
+            });
+            child.stdin!.write(`${JSON.stringify({ type: 'control_request', request_id: 'commands', request: { subtype: 'initialize' } })}\n`);
+        });
+    }
+
+    async describeSession(input: DescribeSessionInput): Promise<{ info: AgentSessionInfo }> {
+        const commands = await this.listCommands(input.cwd).catch(() => null);
+        return { info: { modes: CLAUDE_MODES, current_mode: 'default', commands } };
     }
 
     buildArgs(input: TurnInput): string[] {
@@ -270,7 +401,7 @@ export class ClaudeCodeAdapter implements ProviderAdapter {
         ];
         if (input.model && input.model !== 'default') args.push('--model', input.model);
         if (input.threadId) args.push('--resume', input.threadId);
-        args.push('--permission-mode', this.options.permissionMode ?? ACCESS_TO_PERMISSION_MODE[input.access]);
+        args.push('--permission-mode', input.mode === 'plan' ? 'plan' : this.accessMode(input.access));
         if (input.request.system_prompt) args.push('--append-system-prompt', input.request.system_prompt);
         if (input.request.effort) args.push('--effort', input.request.effort);
         args.push(...(this.options.extraArgs || []));
@@ -280,7 +411,8 @@ export class ClaudeCodeAdapter implements ProviderAdapter {
     async runTurn(input: TurnInput, ctx: TurnContext): Promise<void> {
         const child = spawnAgent(this.spec, this.buildArgs(input), { cwd: input.cwd });
         const stderr = collectTail(child.stderr);
-        const mapper = new ClaudeStreamMapper();
+        const mapper = new ClaudeStreamMapper(readTextFile(input.cwd));
+        const mode = input.mode === 'plan' ? 'plan' : 'default';
         let boundSession: string | undefined;
         let stdinOpen = true;
         const write = (message: unknown) => {
@@ -292,14 +424,23 @@ export class ClaudeCodeAdapter implements ProviderAdapter {
             const line = parseJsonLine(raw);
             if (!line) return;
             if (line.type === 'control_request') {
-                this.handleControlRequest(line, ctx).then(
+                this.handleControlRequest(line, ctx, input).then(
                     (response) => write({ type: 'control_response', response: { subtype: 'success', request_id: line.request_id, response } }),
                     (err: Error) =>
                         write({ type: 'control_response', response: { subtype: 'error', request_id: line.request_id, error: err.message } }),
                 );
                 return;
             }
-            if (line.type === 'control_response' || line.type === 'control_cancel_request') return;
+            if (line.type === 'control_response') {
+                const commands = line.response?.request_id === 'init' ? line.response.response?.commands : undefined;
+                if (Array.isArray(commands)) {
+                    const list = claudeCommands(commands);
+                    this.commandCache.set(input.cwd, { at: Date.now(), commands: Promise.resolve(list) });
+                    ctx.emit({ type: 'SESSION', session: { modes: CLAUDE_MODES, current_mode: mode, commands: list }, provider: this.id });
+                }
+                return;
+            }
+            if (line.type === 'control_cancel_request') return;
             for (const event of mapper.map(line)) ctx.emit(event);
             if (mapper.sessionId && mapper.sessionId !== boundSession) {
                 boundSession = mapper.sessionId;
@@ -335,7 +476,7 @@ export class ClaudeCodeAdapter implements ProviderAdapter {
     }
 
     /** Answer one of Claude Code's control requests (tool permission or question). */
-    private async handleControlRequest(line: any, ctx: TurnContext): Promise<unknown> {
+    private async handleControlRequest(line: any, ctx: TurnContext, input: TurnInput): Promise<unknown> {
         const request = line.request || {};
         if (request.subtype !== 'can_use_tool') {
             throw new Error(`Unsupported control request: ${request.subtype}`);
@@ -359,6 +500,35 @@ export class ClaudeCodeAdapter implements ProviderAdapter {
                 answers[toolInput.questions[i].question] = labels.join(', ');
             });
             return { behavior: 'allow', updatedInput: { ...toolInput, answers } };
+        }
+
+        if (name === EXIT_PLAN_TOOL) {
+            const decision = await ctx.requestPermission({
+                title: 'Claude has a plan. Start working on it?',
+                kind: 'other',
+                input: toolInput,
+                detail: typeof toolInput.plan === 'string' ? toolInput.plan : undefined,
+                toolCallId: request.tool_use_id,
+                options: [
+                    { id: 'approve', name: 'Approve and start', kind: 'allow_once' },
+                    { id: 'keep', name: 'Keep planning', kind: 'reject_once' },
+                ],
+            });
+            if (decision !== 'approve') {
+                return {
+                    behavior: 'deny',
+                    message: decision
+                        ? 'The user wants to keep planning. Ask what they would like changed, or refine the plan.'
+                        : 'The plan was not approved.',
+                };
+            }
+            // Leave plan mode for the app's access level (Claude Code would otherwise drop to "default").
+            ctx.emit({ type: 'SESSION', session: { current_mode: 'default' }, provider: this.id });
+            return {
+                behavior: 'allow',
+                updatedInput: toolInput,
+                updatedPermissions: [{ type: 'setMode', mode: this.accessMode(input.access), destination: 'session' }],
+            };
         }
 
         const { title } = describeClaudeTool(name, toolInput);

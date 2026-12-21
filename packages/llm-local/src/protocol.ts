@@ -14,6 +14,9 @@
 // ---------------------------------------------------------------------------
 
 import type {
+    AgentCommand,
+    AgentMode,
+    AgentSessionInfo,
     AgentRequest,
     AgentRequestAnswer,
     AgentRequestQuestion,
@@ -23,7 +26,7 @@ import type {
     ToolDefinition,
 } from '@blue-orange-ai/foundations-llm-client';
 
-export type { AgentRequest, AgentRequestAnswer, AgentRequestQuestion, ChatRequest, ConfigAgentDto, StreamEvent, ToolDefinition };
+export type { AgentCommand, AgentMode, AgentSessionInfo, AgentRequest, AgentRequestAnswer, AgentRequestQuestion, ChatRequest, ConfigAgentDto, StreamEvent, ToolDefinition };
 
 export const LOCAL_AGENT_PROTOCOL_VERSION = 1;
 
@@ -68,6 +71,14 @@ export interface RpcMethods {
      * `accepted` is false when nothing was waiting (already answered, the turn
      * ended, or another window answered first).
      */
+    /**
+     * Modes and slash commands for a conversation before its first turn. May
+     * open the agent's session early (ACP), which the first turn then reuses.
+     */
+    getSessionInfo: {
+        params: { model?: string; conversation_id?: string; cwd?: string };
+        result: AgentSessionInfo;
+    };
     respondToRequest: { params: { requestId: string; answer: AgentRequestAnswer | null }; result: { accepted: boolean } };
 }
 

@@ -13,6 +13,7 @@ import type { AgentTransport, ChatHandle, ChatStreamHandlers } from '@blue-orang
 import {
     AccessMode,
     AgentRequestAnswer,
+    AgentSessionInfo,
     ChatRequest,
     ConfigAgentDto,
     HostMessage,
@@ -114,6 +115,10 @@ export class LocalAgentTransport implements AgentTransport {
     async respond(requestId: string, answer: AgentRequestAnswer | null): Promise<void> {
         const { accepted } = await this.call('respondToRequest', { requestId, answer });
         if (!accepted) throw new Error('The agent is no longer waiting for this answer.');
+    }
+
+    getSessionInfo(params: { model?: string; conversation_id?: string }): Promise<AgentSessionInfo> {
+        return this.call('getSessionInfo', { ...params, cwd: this.options.cwd });
     }
 
     // -- Local extras -----------------------------------------------------

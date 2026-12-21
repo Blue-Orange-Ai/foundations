@@ -18,7 +18,8 @@ export type StreamEventType =
     | 'USAGE'
     | 'ERROR'
     | 'COMPLETE'
-    | 'REQUEST';
+    | 'REQUEST'
+    | 'SESSION';
 
 /** The category of a display action surfaced in the chat stream. */
 export type DisplayActionType =
@@ -35,6 +36,19 @@ export type DisplayActionType =
 
 export type ActionStatus = 'RUNNING' | 'COMPLETE' | 'ERROR';
 
+/**
+ * A change to one file made (or proposed) by a tool call. `old_text` is null
+ * for a new file. For agents that only report the edited snippet (Claude
+ * Code's Edit), the texts are that snippet rather than the whole file.
+ */
+export interface FileDiff {
+    path: string;
+    old_text?: string | null;
+    new_text: string;
+    /** Line in the file where `old_text` starts, when the diff covers only part of it (default 1). */
+    start_line?: number | null;
+}
+
 /** A single user-facing action (tool call) rendered within the response stream. */
 export interface DisplayAction {
     id: string;
@@ -44,6 +58,8 @@ export interface DisplayAction {
     status: ActionStatus;
     tool_name?: string | null;
     metadata?: Record<string, any>;
+    /** File changes this action makes, rendered as diffs. */
+    diffs?: FileDiff[] | null;
     created_at?: string;
 }
 
@@ -129,6 +145,35 @@ export interface AgentRequest {
     provider?: string | null;
 }
 
+// -- Agent session state (modes, slash commands) ----------------------------
+//
+// Coding agents carry state per session: an operating *mode* (e.g. "plan" or
+// "code") the user can switch, and *slash commands* the user can type
+// ("/review", "/compact"). A transport reports them up front through
+// `AgentTransport.getSessionInfo` and updates them mid-turn with SESSION
+// events. The llm-agent service has neither.
+
+export interface AgentMode {
+    id: string;
+    name: string;
+    description?: string | null;
+}
+
+export interface AgentCommand {
+    /** Without the leading slash. */
+    name: string;
+    description?: string | null;
+    /** What to type after the command, e.g. "<file>". */
+    hint?: string | null;
+}
+
+/** Fields that are present replace what the UI knows; absent ones are kept. */
+export interface AgentSessionInfo {
+    modes?: AgentMode[] | null;
+    current_mode?: string | null;
+    commands?: AgentCommand[] | null;
+}
+
 /** A single newline-delimited-JSON event in the chat response stream. */
 export interface StreamEvent {
     type: StreamEventType;
@@ -136,6 +181,8 @@ export interface StreamEvent {
     action?: DisplayAction | null;
     /** Set on REQUEST events. */
     request?: AgentRequest | null;
+    /** Set on SESSION events. */
+    session?: AgentSessionInfo | null;
     media?: MediaReference | null;
     usage?: Usage | null;
     provider?: string | null;
@@ -189,6 +236,8 @@ export interface ChatRequest {
      * use it to resume the same agent thread instead of replaying `history`.
      */
     conversation_id?: string;
+    /** The agent mode selected for the session (see AgentSessionInfo). */
+    mode?: string;
 }
 
 /** `GET /config/models` item. */

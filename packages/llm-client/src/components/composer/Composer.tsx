@@ -15,6 +15,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { v4 as uuidv4 } from 'uuid';
 import { SimpleTooltip } from '@blue-orange-ai/foundations-core';
 
+import { AgentCommand } from '../../interfaces/AgentProtocol';
 import { Attachment } from '../../interfaces/ChatInterfaces';
 import {
     ComposerConfig,
@@ -29,6 +30,8 @@ import { useSpeechRecognition } from '../../services/useSpeechRecognition';
 import { useLlmConfig, useMediaClient } from '../providers/LlmAgentProvider';
 import { AttachmentPreview } from './AttachmentPreview';
 import { ComposerAddMenu } from './ComposerAddMenu';
+import { ComposerCommandMenu, matchCommands, slashQuery } from './ComposerCommandMenu';
+import { ComposerModeMenu } from './ComposerModeMenu';
 import { ComposerModelMenu } from './ComposerModelMenu';
 import { ComposerSettingsMenu } from './ComposerSettingsMenu';
 import './Composer.css';
@@ -71,6 +74,8 @@ export const Composer: React.FC<ComposerProps> = ({
     onQuickAction,
     model,
     settings,
+    agentMode,
+    commands,
     voice,
     attachments: attachmentConfig,
     leftSlot,
@@ -88,6 +93,8 @@ export const Composer: React.FC<ComposerProps> = ({
         (quickActions || []).filter((action) => action.active).map((action) => action.id),
     );
     const textareaRef = useRef<HTMLTextAreaElement>(null);
+    const [commandIndex, setCommandIndex] = useState(0);
+    const [commandsDismissed, setCommandsDismissed] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
     /** Text present when dictation started, so results can be appended to it. */
     const voiceBaseRef = useRef('');
@@ -275,7 +282,49 @@ export const Composer: React.FC<ComposerProps> = ({
         voiceBaseRef.current = '';
     };
 
+    // -- Slash commands ----------------------------------------------------
+
+    const query = slashQuery(text);
+    const commandMatches =
+        (commands?.enabled ?? true) && commands?.items?.length && query !== null && !commandsDismissed
+            ? matchCommands(commands.items, query)
+            : [];
+    const commandsOpen = commandMatches.length > 0;
+    const activeCommand = Math.min(commandIndex, Math.max(0, commandMatches.length - 1));
+
+    const pickCommand = (command: AgentCommand) => {
+        setText(`/${command.name} `);
+        setCommandsDismissed(true);
+        commands?.onSelect?.(command);
+        textareaRef.current?.focus();
+    };
+
+    const handleTextChange = (value: string) => {
+        setText(value);
+        setCommandIndex(0);
+        // Typing a fresh "/" reopens a menu that was closed with Escape.
+        if (slashQuery(value) === null || value === '/') setCommandsDismissed(false);
+    };
+
     const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+        if (commandsOpen) {
+            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                event.preventDefault();
+                const step = event.key === 'ArrowDown' ? 1 : -1;
+                setCommandIndex((activeCommand + step + commandMatches.length) % commandMatches.length);
+                return;
+            }
+            if (event.key === 'Tab' || (event.key === 'Enter' && !event.shiftKey)) {
+                event.preventDefault();
+                pickCommand(commandMatches[activeCommand]);
+                return;
+            }
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                setCommandsDismissed(true);
+                return;
+            }
+        }
         if (event.key === 'Enter' && !event.shiftKey) {
             event.preventDefault();
             submit();
@@ -348,6 +397,14 @@ export const Composer: React.FC<ComposerProps> = ({
                     </button>
                 </SimpleTooltip>
             ))}
+            {(agentMode?.enabled ?? Boolean(agentMode?.modes && agentMode.modes.length > 1)) && (
+                <ComposerModeMenu
+                    modes={agentMode!.modes || []}
+                    value={agentMode?.value}
+                    onChange={(id) => agentMode?.onChange?.(id)}
+                    disabled={agentMode?.disabled || disabled}
+                />
+            )}
             {leftSlot}
         </div>
     );
@@ -409,7 +466,9 @@ export const Composer: React.FC<ComposerProps> = ({
             placeholder={speech.listening ? 'Listening…' : placeholder}
             rows={1}
             disabled={disabled}
-            onChange={(e) => setText(e.target.value)}
+            onChange={(e) => handleTextChange(e.target.value)}
+            aria-expanded={commandsOpen}
+            aria-autocomplete={commands?.items?.length ? 'list' : undefined}
             onKeyDown={handleKeyDown}
         />
     );
@@ -420,6 +479,14 @@ export const Composer: React.FC<ComposerProps> = ({
                 className ? ` ${className}` : ''
             }`}
         >
+            {commandsOpen && (
+                <ComposerCommandMenu
+                    commands={commandMatches}
+                    activeIndex={activeCommand}
+                    onHover={setCommandIndex}
+                    onSelect={pickCommand}
+                />
+            )}
             {attachments.length > 0 && (
                 <div className="blue-orange-llm-composer-attachments">
                     {attachments.map((a) => (

@@ -127,6 +127,45 @@ describe('AcpAdapter', () => {
         expect((host as any).turns.size).toBe(0);
     });
 
+    it('shows the diffs of edits', async () => {
+        const { transport } = setup('workspace-write');
+        const out = await runChat(transport, { prompt: 'edit it', conversation_id: 'd' });
+        const last = out.events.filter((e) => e.type === 'ACTION').at(-1)!.action!;
+        expect(last).toMatchObject({ status: 'COMPLETE', detail: 'edited' });
+        expect(last.diffs).toEqual([{ path: 'a.txt', old_text: 'one\ntwo\n', new_text: 'one\n2\n' }]);
+    });
+
+    it('describes modes and commands before the first turn, and the turn reuses that session', async () => {
+        const { transport } = setup('workspace-write');
+        const info = await transport.getSessionInfo({ model: 'fake-acp/default', conversation_id: 'm' });
+        expect(info.modes).toEqual([
+            { id: 'ask', name: 'Ask', description: 'Answers without editing' },
+            { id: 'code', name: 'Code', description: null },
+        ]);
+        expect(info.current_mode).toBe('code');
+        expect(info.commands).toEqual([
+            { name: 'review', description: 'Review the changes', hint: null },
+            { name: 'test', description: 'Run the tests', hint: 'test name' },
+        ]);
+        const out = await runChat(transport, { prompt: 'hi', model: 'fake-acp/default', conversation_id: 'm' });
+        expect(out.text).toContain('session=acp-session-1 mode=code');
+        const session = out.events.find((e) => e.type === 'SESSION')!.session!;
+        expect(session).toMatchObject({ current_mode: 'code', commands: info.commands });
+    });
+
+    it('switches the session mode the request asks for', async () => {
+        const { transport } = setup('workspace-write');
+        const out = await runChat(transport, { prompt: 'hi', conversation_id: 's', mode: 'ask' } as any);
+        expect(out.error).toBeUndefined();
+        expect(out.text).toContain('mode=ask');
+        const sessions = out.events.filter((e) => e.type === 'SESSION').map((e) => e.session!);
+        expect(sessions.some((s) => s.current_mode === 'ask')).toBe(true);
+        // Unknown modes are ignored rather than failing the turn.
+        const again = await runChat(transport, { prompt: 'hi', conversation_id: 's', mode: 'nope' } as any);
+        expect(again.error).toBeUndefined();
+        expect(again.text).toContain('mode=ask');
+    });
+
     it('can forget a conversation', async () => {
         const { transport } = setup('workspace-write');
         await runChat(transport, { prompt: 'one', conversation_id: 'f' });

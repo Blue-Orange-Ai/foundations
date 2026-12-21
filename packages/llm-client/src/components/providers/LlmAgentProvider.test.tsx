@@ -99,4 +99,55 @@ describe('LlmAgentProvider transport', () => {
         handlers.onDone();
         await waitFor(() => expect(document.body.textContent).toContain('Tests pass.'));
     });
+
+    it('offers the agent\'s modes and commands, sends the mode, and follows mode changes from the agent', async () => {
+        let handlers: any;
+        const chat = vi.fn<AgentTransport['chat']>((_request, h) => {
+            handlers = h;
+            return { abort: () => undefined };
+        });
+        const transport: AgentTransport = {
+            getModels: vi.fn(async () => [
+                { name: 'local/default', provider: 'local', display_name: 'Local', description: '', text: true, images: false, default: true },
+            ]),
+            getTools: vi.fn(async () => []),
+            chat,
+            getSessionInfo: vi.fn(async () => ({
+                modes: [
+                    { id: 'default', name: 'Default' },
+                    { id: 'plan', name: 'Plan' },
+                ],
+                current_mode: 'default',
+                commands: [{ name: 'review', description: 'Review the changes' }],
+            })),
+        };
+        render(
+            <LlmAgentProvider transport={transport}>
+                <Assistant />
+            </LlmAgentProvider>,
+        );
+
+        await waitFor(() => expect(transport.getSessionInfo).toHaveBeenCalledWith(expect.objectContaining({ model: 'local/default' })));
+        const chip = await screen.findByLabelText('Mode: Default');
+        // Core's ContextMenu ignores clicks for its first 500ms.
+        await new Promise((r) => setTimeout(r, 550));
+        fireEvent.click(chip);
+        fireEvent.click(await screen.findByText('Plan'));
+        await screen.findByLabelText('Mode: Plan');
+
+        const box = screen.getByPlaceholderText(/message/i);
+        fireEvent.change(box, { target: { value: '/' } });
+        expect(screen.getByRole('option')).toHaveTextContent('/review');
+        fireEvent.change(box, { target: { value: 'make a plan' } });
+        fireEvent.keyDown(box, { key: 'Enter' });
+
+        await waitFor(() => expect(chat).toHaveBeenCalledTimes(1));
+        expect(chat.mock.calls[0][0]).toMatchObject({ prompt: 'make a plan', mode: 'plan' });
+
+        // The agent leaves plan mode (e.g. the plan was approved).
+        handlers.onEvent({ type: 'SESSION', session: { current_mode: 'default' } });
+        handlers.onEvent({ type: 'TEXT', content: 'Done.' });
+        handlers.onDone();
+        await screen.findByLabelText('Mode: Default');
+    });
 });

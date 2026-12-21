@@ -12,6 +12,7 @@
 
 import {
     AgentRequestAnswer,
+    AgentSessionInfo,
     ChatRequest,
     ConfigAgentDto,
     StreamEvent,
@@ -46,4 +47,9 @@ export interface AgentTransport {
      * leave it out, and the UI then shows requests read-only.
      */
     respond?(requestId: string, answer: AgentRequestAnswer | null): Promise<void>;
+    /**
+     * The modes and slash commands available for a session, before its first
+     * turn (later changes arrive as SESSION events). Optional.
+     */
+    getSessionInfo?(params: { model?: string; conversation_id?: string }): Promise<AgentSessionInfo>;
 }

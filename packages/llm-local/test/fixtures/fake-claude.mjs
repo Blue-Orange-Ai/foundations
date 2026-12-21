@@ -3,6 +3,8 @@
 // - Takes the prompt from the first stream-json user message.
 // - "ASK" prompts: sends an AskUserQuestion can_use_tool request.
 // - "WRITE" prompts: sends a Write can_use_tool request.
+// - "PLAN" prompts: sends an ExitPlanMode can_use_tool request.
+// - "EDIT" prompts: an Edit tool call, run without asking.
 // - "FAIL" / "HANG" as before; anything else replays the recorded turn.
 // Every completed turn ends with an ECHO of {args, stdin, control} so tests
 // can check the arguments, the prompt and what the host answered.
@@ -45,7 +47,20 @@ createInterface({ input: process.stdin }).on('line', async (line) => {
         return;
     }
     if (msg.type === 'control_request' && msg.request.subtype === 'initialize') {
-        out({ type: 'control_response', response: { subtype: 'success', request_id: msg.request_id, response: { commands: [] } } });
+        out({
+            type: 'control_response',
+            response: {
+                subtype: 'success',
+                request_id: msg.request_id,
+                response: {
+                    commands: [
+                        { name: 'review', description: 'Review a pull request', argumentHint: '<pr>', builtin: true },
+                        { name: 'compact', description: 'Summarise the conversation', argumentHint: '' },
+                    ],
+                    current_permission_mode: flag('--permission-mode') || 'default',
+                },
+            },
+        });
         return;
     }
     if (msg.type !== 'user' || started) return;
@@ -69,6 +84,23 @@ createInterface({ input: process.stdin }).on('line', async (line) => {
         const control = await ask({ subtype: 'can_use_tool', tool_name: 'AskUserQuestion', input, tool_use_id: 'tu-ask', requires_user_interaction: true });
         out({ type: 'user', session_id: session, parent_tool_use_id: null, message: { content: [{ type: 'tool_result', tool_use_id: 'tu-ask', content: 'answered' }] } });
         echo(stdin, control);
+        result();
+        return;
+    }
+    if (stdin.includes('PLAN')) {
+        const input = { plan: '1. Do the thing\n2. Check it', planFilePath: '/plans/p.md' };
+        out({ type: 'assistant', session_id: session, parent_tool_use_id: null, message: { id: 'm1', content: [{ type: 'tool_use', id: 'tu-plan', name: 'ExitPlanMode', input }] } });
+        const control = await ask({ subtype: 'can_use_tool', tool_name: 'ExitPlanMode', input, tool_use_id: 'tu-plan', requires_user_interaction: true });
+        out({ type: 'user', session_id: session, parent_tool_use_id: null, message: { content: [{ type: 'tool_result', tool_use_id: 'tu-plan', content: 'ok' }] } });
+        echo(stdin, control);
+        result();
+        return;
+    }
+    if (stdin.includes('EDIT')) {
+        const input = { file_path: '/work/a.txt', old_string: 'one\ntwo', new_string: 'one\n2' };
+        out({ type: 'assistant', session_id: session, parent_tool_use_id: null, message: { id: 'm1', content: [{ type: 'tool_use', id: 'tu-e', name: 'Edit', input }] } });
+        out({ type: 'user', session_id: session, parent_tool_use_id: null, message: { content: [{ type: 'tool_result', tool_use_id: 'tu-e', content: 'edited' }] } });
+        echo(stdin, null);
         result();
         return;
     }

@@ -18,6 +18,11 @@ const request = (method, params) =>
 const update = (sessionId, u) => send({ method: 'session/update', params: { sessionId, update: u } });
 let sessions = 0;
 const cancelled = new Set();
+const modes = new Map();
+const MODES = [
+    { id: 'ask', name: 'Ask', description: 'Answers without editing' },
+    { id: 'code', name: 'Code' },
+];
 
 createInterface({ input: process.stdin }).on('line', async (line) => {
     const msg = JSON.parse(line);
@@ -29,8 +34,29 @@ createInterface({ input: process.stdin }).on('line', async (line) => {
     switch (method) {
         case 'initialize':
             return send({ id, result: { protocolVersion: 1, agentCapabilities: { loadSession: false } } });
-        case 'session/new':
-            return send({ id, result: { sessionId: `acp-session-${++sessions}` } });
+        case 'session/new': {
+            const sessionId = `acp-session-${++sessions}`;
+            modes.set(sessionId, 'code');
+            send({ id, result: { sessionId, modes: { currentModeId: 'code', availableModes: MODES } } });
+            // Agents announce their commands just after the session opens.
+            setTimeout(
+                () =>
+                    update(sessionId, {
+                        sessionUpdate: 'available_commands_update',
+                        availableCommands: [
+                            { name: 'review', description: 'Review the changes' },
+                            { name: 'test', description: 'Run the tests', input: { hint: 'test name' } },
+                        ],
+                    }),
+                20,
+            );
+            return;
+        }
+        case 'session/set_mode':
+            if (!MODES.some((m) => m.id === params.modeId)) return send({ id, error: { code: -32602, message: 'unknown mode' } });
+            modes.set(params.sessionId, params.modeId);
+            update(params.sessionId, { sessionUpdate: 'current_mode_update', currentModeId: params.modeId });
+            return send({ id, result: {} });
         case 'session/cancel':
             cancelled.add(params.sessionId);
             return;
@@ -61,9 +87,12 @@ createInterface({ input: process.stdin }).on('line', async (line) => {
                 sessionUpdate: 'tool_call_update',
                 toolCallId: 't1',
                 status: allowed ? 'completed' : 'failed',
-                content: [{ type: 'content', content: { type: 'text', text: allowed ? 'edited' : 'denied' } }],
+                content: [
+                    { type: 'content', content: { type: 'text', text: allowed ? 'edited' : 'denied' } },
+                    ...(allowed ? [{ type: 'diff', path: 'a.txt', oldText: 'one\ntwo\n', newText: 'one\n2\n' }] : []),
+                ],
             });
-            update(sid, { sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: `session=${sid} ` } });
+            update(sid, { sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: `session=${sid} mode=${modes.get(sid)} ` } });
             update(sid, { sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: `prompt=${JSON.stringify(text)}` } });
             return send({ id, result: { stopReason: 'end_turn' } });
         }

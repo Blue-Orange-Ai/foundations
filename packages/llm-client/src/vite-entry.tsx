@@ -17,6 +17,8 @@ export * from './components/sidebar/SessionSidebar';
 export * from './components/composer/Composer';
 export * from './components/composer/ComposerAddMenu';
 export * from './components/composer/ComposerModelMenu';
+export * from './components/composer/ComposerModeMenu';
+export * from './components/composer/ComposerCommandMenu';
 export * from './components/composer/ComposerSettingsMenu';
 export * from './components/composer/ComposerPopover';
 export * from './components/composer/AttachmentPreview';
@@ -32,6 +34,7 @@ export * from './components/messages/MarkdownMessage';
 export * from './components/messages/ReasoningBlock';
 export * from './components/messages/ActionBlock';
 export * from './components/messages/RequestBlock';
+export * from './components/messages/DiffView';
 export * from './components/messages/MediaView';
 
 // Services -------------------------------------------------------------------
@@ -39,6 +42,7 @@ export * from './services/AgentTransport';
 export * from './services/AgentClient';
 export * from './services/SessionStore';
 export * from './services/StreamAccumulator';
+export * from './services/LineDiff';
 export * from './services/useChat';
 export * from './services/useSpeechRecognition';
 

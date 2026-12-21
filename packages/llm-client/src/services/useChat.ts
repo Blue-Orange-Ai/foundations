@@ -16,6 +16,7 @@ import {
     Attachment,
     ChatMessage,
     ChatSession,
+    mergeAgentInfo,
     messageText,
 } from '../interfaces/ChatInterfaces';
 import { AgentTransport } from './AgentTransport';
@@ -33,6 +34,8 @@ export interface SendOptions {
     effort?: string;
     /** Highlighted modes selected in the composer, e.g. ["research"]. */
     modes?: string[];
+    /** Agent mode for the turn (defaults to the session's `mode`). */
+    mode?: string;
     /** Any further fields to merge into the request body verbatim. */
     extra?: Record<string, any>;
 }
@@ -63,6 +66,7 @@ const buildRequest = (
     effort: opts.effort,
     modes: opts.modes && opts.modes.length > 0 ? opts.modes : undefined,
     conversation_id: conversationId,
+    mode: opts.mode,
 });
 
 /** Project the completed messages of a session into the server `history` shape. */
@@ -152,6 +156,17 @@ export const useChat = ({ client, session, onSessionChange, defaults }: UseChatA
 
             const handle = client.chat(request, {
                 onEvent: (event) => {
+                    if (event.type === 'SESSION') {
+                        // The agent's modes / commands changed (e.g. it left plan mode).
+                        patchSession(
+                            (s) => {
+                                const agent = mergeAgentInfo(s.agent, event.session);
+                                return { ...s, agent, mode: event.session?.current_mode ?? s.mode };
+                            },
+                            true,
+                        );
+                        return;
+                    }
                     const parts = accumulator.apply(event);
                     patchSession((s) => ({
                         ...s,
@@ -186,6 +201,7 @@ export const useChat = ({ client, session, onSessionChange, defaults }: UseChatA
             if ((!trimmed && readyAttachments.length === 0) || isRunning) return;
 
             const opts = { ...defaults, ...options };
+            opts.mode = opts.mode ?? sessionRef.current.mode;
             const model = opts.model || sessionRef.current.model;
             const userMessage: ChatMessage = {
                 id: uuidv4(),
@@ -258,6 +274,7 @@ export const useChat = ({ client, session, onSessionChange, defaults }: UseChatA
             if (!userMessage || userMessage.role !== 'user') return;
 
             const opts = { ...defaults, ...options };
+            opts.mode = opts.mode ?? sessionRef.current.mode;
             const model = opts.model || sessionRef.current.model;
 
             // Reset the assistant message to a fresh streaming placeholder and

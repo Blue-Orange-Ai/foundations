@@ -9,7 +9,14 @@
 // conversation keeps talking to the same agent thread across turns.
 // ---------------------------------------------------------------------------
 
-import type { AccessMode, AgentRequestAnswer, AgentRequestQuestion, ChatRequest, StreamEvent } from '../protocol';
+import type {
+    AccessMode,
+    AgentRequestAnswer,
+    AgentRequestQuestion,
+    AgentSessionInfo,
+    ChatRequest,
+    StreamEvent,
+} from '../protocol';
 
 export interface LocalModel {
     /** Native model id passed to the agent (e.g. "sonnet", "gpt-5-codex"). */
@@ -68,8 +75,18 @@ export interface TurnInput {
      * context the user sees in the UI.
      */
     transcript?: string;
+    /** The agent mode the user selected (an id from `describeSession`'s modes). */
+    mode?: string;
     request: ChatRequest;
     signal: AbortSignal;
+}
+
+export interface DescribeSessionInput {
+    conversationId?: string;
+    threadId?: string;
+    model?: string;
+    cwd: string;
+    access: AccessMode;
 }
 
 export interface TurnContext {
@@ -102,6 +119,13 @@ export interface ProviderAdapter {
      * and resolve.
      */
     runTurn(input: TurnInput, context: TurnContext): Promise<void>;
+    /**
+     * Modes and slash commands for a conversation, before its first turn.
+     * Return `threadId` when this opened the agent's session early, so the
+     * host binds it and the first turn reuses it. Mid-turn changes are emitted
+     * as SESSION events instead. Optional.
+     */
+    describeSession?(input: DescribeSessionInput): Promise<{ info: AgentSessionInfo; threadId?: string }>;
     /** Forget any per-conversation state (optional). */
     forgetThread?(threadId: string): void;
     dispose?(): Promise<void> | void;

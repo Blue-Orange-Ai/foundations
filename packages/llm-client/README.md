@@ -113,6 +113,22 @@ answer back through the optional `AgentTransport.respond(requestId, answer)`.
 Once answered, a request collapses to a one-line summary. A request still
 pending when the turn ends is marked cancelled.
 
+**Diffs.** An action with `diffs` (`FileDiff`: `path`, `old_text` or null for
+a new file, `new_text`, optional `start_line`) opens by default and shows a
+unified diff (`DiffView`) with a +/− count, in place of its arguments.
+
+**Agent modes and slash commands.** A transport may implement
+`getSessionInfo({ model, conversation_id })`, returning `modes`,
+`current_mode` and `commands`. It can also update them mid-turn with `SESSION`
+stream events. The `Assistant` then shows:
+- a mode chip in the composer (when there is more than one mode). The choice is
+  stored on the session and sent as `request.mode`;
+- a command list when the message starts with `/`. Use ↑/↓ to move, Tab or
+  Enter to complete, Esc to close.
+
+You can also set both directly with `composer.agentMode` and `composer.commands`.
+The llm-agent service has neither, so nothing changes for it.
+
 ## Composer
 
 ```

@@ -22,6 +22,11 @@ The design follows [T3 Code](https://github.com/pingdotgg/t3code):
   mode, an ACP `session/request_permission`), the host sends a `REQUEST` event.
   The thread renders it with core's `Questionnaire`, and the answer goes back
   through `transport.respond()`.
+- **Diffs, modes and slash commands.** Edit tool calls carry the change
+  (`action.diffs`), which the thread shows as a unified diff. Agents with
+  modes (Claude Code's Default / Plan, an ACP agent's own) get a mode chip in
+  the composer. Typing `/` lists the agent's slash commands. See
+  [Modes and commands](#modes-and-commands).
 - **Host** (Node only) owns the agent processes. Each agent sits behind a
   `ProviderAdapter` that turns its native protocol into llm-client
   `StreamEvent`s: text, thinking, tool actions, usage and errors. The host
@@ -117,6 +122,23 @@ The agents can run commands, so any web page could otherwise connect to the port
 | `CodexAdapter` | `codex` | `codex exec --json` per turn | `codex exec … resume <thread_id>` | `--sandbox` (`read-only` / `workspace-write` / `danger-full-access`). `codex exec` never asks. |
 | `AcpAdapter` | you choose | one long-lived ACP agent (JSON-RPC over stdio) | one ACP session per conversation (`session/load` when supported) | `session/request_permission` goes to the host. |
 
+### Modes and commands
+
+`transport.getSessionInfo({ model, conversation_id })` returns an
+`AgentSessionInfo` (`modes`, `current_mode`, `commands`) before the first turn.
+The `Assistant` calls it whenever the session or model changes. During a turn,
+adapters send `SESSION` events when either changes. The chosen mode travels on
+each turn as `request.mode`.
+
+| Adapter | Modes | Slash commands | Diffs |
+| --- | --- | --- | --- |
+| Claude Code | `default` (the host's access level) and `plan` (`--permission-mode plan`). Its `ExitPlanMode` call becomes an "Approve and start / Keep planning" card. Approving it moves the session to the access level's mode, and the chip back to Default. | From the CLI's `initialize` response (built-ins, skills, custom commands). No model call; cached per folder for 10 minutes and refreshed on every turn. | From `Edit` / `MultiEdit` / `Write` inputs. A `Write` is compared with the file on disk, and edits are placed at their line in the file. |
+| ACP | The agent's `modes` from `session/new` / `session/load`. `session/set_mode` is called before a turn when the user picked another one; an unknown or refused mode keeps the agent's. | `available_commands_update`. `getSessionInfo` opens the ACP session early, and the first turn reuses it. | Tool-call `diff` content. |
+| Codex | — | — | — (`codex exec` reports which files changed, not how) |
+
+Slash commands are sent as the message text (`/review 42`), as the agent
+expects them.
+
 ### How permission requests are decided
 
 1. If you passed `onPermissionRequest`, it decides. Pass `accessPolicy` to never ask.
@@ -147,7 +169,8 @@ the earlier messages as a transcript.
 
 Writing an adapter for another agent means implementing `ProviderAdapter`:
 `checkAvailability`, `listModels`, and `runTurn(input, ctx)`. In `runTurn`, emit
-`StreamEvent`s and call `ctx.setThreadId()`.
+`StreamEvent`s and call `ctx.setThreadId()`. Implement `describeSession` too
+if the agent has modes or slash commands.
 
 ## Develop
 

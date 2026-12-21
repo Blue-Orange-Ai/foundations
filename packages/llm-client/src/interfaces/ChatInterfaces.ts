@@ -11,6 +11,8 @@
 import {
     ActionStatus,
     AgentRequest,
+    AgentSessionInfo,
+    FileDiff,
     DisplayAction,
     DisplayActionType,
     MediaReference,
@@ -45,6 +47,8 @@ export interface ActionPart {
     status: ActionStatus;
     toolName?: string | null;
     arguments?: Record<string, any>;
+    /** File changes, shown as diffs. */
+    diffs?: FileDiff[];
 }
 
 /** A media reference emitted by the assistant (generated artefact). */
@@ -107,6 +111,10 @@ export interface ChatSession {
     model?: string;
     /** Tool ids enabled for this session. */
     toolIds?: string[];
+    /** Agent mode selected for this session (e.g. "plan"). */
+    mode?: string;
+    /** Modes and slash commands the agent reported for this session. */
+    agent?: AgentSessionInfo;
 }
 
 /** A starter prompt shown on the empty-state welcome screen. */
@@ -144,7 +152,21 @@ export const actionToPart = (action: DisplayAction): ActionPart => ({
     status: action.status,
     toolName: action.tool_name ?? null,
     arguments: (action.metadata && action.metadata.arguments) || undefined,
+    ...(action.diffs && action.diffs.length ? { diffs: action.diffs } : {}),
 });
+
+/** Merge a session-info update over what is known (present fields win). */
+export const mergeAgentInfo = (
+    known: AgentSessionInfo | undefined,
+    update: AgentSessionInfo | null | undefined,
+): AgentSessionInfo => {
+    const next: AgentSessionInfo = { ...(known || {}) };
+    if (!update) return next;
+    if (update.modes !== undefined) next.modes = update.modes;
+    if (update.current_mode !== undefined) next.current_mode = update.current_mode;
+    if (update.commands !== undefined) next.commands = update.commands;
+    return next;
+};
 
 /** Concatenate all text parts of a message (used for history + titles). */
 export const messageText = (message: ChatMessage): string =>
