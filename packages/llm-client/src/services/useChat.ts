@@ -18,7 +18,7 @@ import {
     ChatSession,
     messageText,
 } from '../interfaces/ChatInterfaces';
-import { AgentClient } from './AgentClient';
+import { AgentTransport } from './AgentTransport';
 import { StreamAccumulator } from './StreamAccumulator';
 import { deriveTitle } from './SessionStore';
 
@@ -49,6 +49,7 @@ const buildRequest = (
     history: ChatMessageDto[],
     model: string | undefined,
     opts: SendOptions,
+    conversationId?: string,
 ): ChatRequest => ({
     ...(opts.extra || {}),
     prompt,
@@ -61,6 +62,7 @@ const buildRequest = (
     temperature: opts.temperature,
     effort: opts.effort,
     modes: opts.modes && opts.modes.length > 0 ? opts.modes : undefined,
+    conversation_id: conversationId,
 });
 
 /** Project the completed messages of a session into the server `history` shape. */
@@ -77,7 +79,8 @@ export const buildHistory = (messages: ChatMessage[]): ChatMessageDto[] =>
         }));
 
 interface UseChatArgs {
-    client: AgentClient;
+    /** Any AgentTransport — the HTTP AgentClient or a local transport. */
+    client: AgentTransport;
     session: ChatSession;
     /**
      * Receives every session update. `persist` is false for the high-frequency
@@ -212,6 +215,7 @@ export const useChat = ({ client, session, onSessionChange, defaults }: UseChatA
                 buildHistory(priorMessages),
                 model,
                 opts,
+                sessionRef.current.id,
             );
             runTurn(priorMessages, request, assistantMessage.id);
         },
@@ -269,6 +273,7 @@ export const useChat = ({ client, session, onSessionChange, defaults }: UseChatA
                 buildHistory(priorMessages),
                 model,
                 opts,
+                sessionRef.current.id,
             );
             runTurn(priorMessages, request, assistantMessageId);
         },

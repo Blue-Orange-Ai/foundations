@@ -34,6 +34,7 @@ export * from './components/messages/ActionBlock';
 export * from './components/messages/MediaView';
 
 // Services -------------------------------------------------------------------
+export * from './services/AgentTransport';
 export * from './services/AgentClient';
 export * from './services/SessionStore';
 export * from './services/StreamAccumulator';

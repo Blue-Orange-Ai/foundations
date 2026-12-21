@@ -1,0 +1,164 @@
+import { readFileSync } from 'node:fs';
+
+import { describe, expect, it } from 'vitest';
+
+// The real UI reducer, so these tests check what the chat would render.
+import { StreamAccumulator } from '../../llm-client/src/services/StreamAccumulator';
+import { createInProcessConnection } from '../src/server/inProcess';
+import { LocalAgentHost } from '../src/server/LocalAgentHost';
+import { ClaudeCodeAdapter, ClaudeStreamMapper } from '../src/server/adapters/ClaudeCodeAdapter';
+import { LocalAgentTransport } from '../src/client/LocalAgentTransport';
+import { echoOf, fake, fixture, runChat } from './helpers';
+
+describe('ClaudeStreamMapper (recorded Claude Code output)', () => {
+    const lines = readFileSync(fixture('claude-tool-turn.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+
+    it('turns a tool-use turn into one action, streamed text and usage', () => {
+        const mapper = new ClaudeStreamMapper();
+        const events = lines.flatMap((l) => mapper.map(l));
+        const acc = new StreamAccumulator();
+        events.forEach((e) => acc.apply(e));
+        const parts = acc.finalise();
+
+        expect(parts.map((p) => p.type)).toEqual(['action', 'text']);
+        const action = parts[0] as any;
+        expect(action).toMatchObject({ actionType: 'READ_FILE', status: 'COMPLETE', toolName: 'Read', title: 'Read /work/note.txt' });
+        expect(action.detail).toContain('pineapple');
+        // Deltas only: the full `assistant` message must not double the text.
+        expect((parts[1] as any).text).toBe('The secret word in note.txt is "pineapple."');
+        expect(acc.getUsage()?.response_tokens).toBeGreaterThan(0);
+        expect(mapper.sessionId).toBe('208337b6-6131-426d-8575-8cc6461c04ef');
+        expect(mapper.error).toBeUndefined();
+        expect(mapper.finished).toBe(true);
+    });
+
+    it('reports an error result', () => {
+        const mapper = new ClaudeStreamMapper();
+        mapper.map({ type: 'result', subtype: 'error_max_turns', is_error: true, session_id: 's' });
+        expect(mapper.error).toMatch(/error_max_turns/);
+    });
+
+    it('ignores subagent traffic', () => {
+        const mapper = new ClaudeStreamMapper();
+        expect(
+            mapper.map({ type: 'stream_event', parent_tool_use_id: 'x', event: { type: 'content_block_delta', delta: { type: 'text_delta', text: 'hi' } } }),
+        ).toEqual([]);
+    });
+});
+
+describe('ClaudeCodeAdapter through the host', () => {
+    const setup = (opts: ConstructorParameters<typeof LocalAgentHost>[0] = {}) => {
+        const host = new LocalAgentHost({ adapters: [new ClaudeCodeAdapter(fake('fake-claude.mjs'))], cwd: process.cwd(), ...opts });
+        const transport = new LocalAgentTransport(createInProcessConnection(host));
+        return { host, transport };
+    };
+
+    it('lists namespaced models with one default', async () => {
+        const { transport } = setup();
+        const models = await transport.getModels();
+        expect(models.map((m) => m.name)).toEqual(['claude-code/default', 'claude-code/opus', 'claude-code/sonnet', 'claude-code/haiku']);
+        expect(models.filter((m) => m.default)).toHaveLength(1);
+        expect(await transport.getTools()).toEqual([]);
+    });
+
+    it('binds the conversation to the Claude session and resumes it', async () => {
+        const { transport } = setup();
+        const first = await runChat(transport, { prompt: 'hello', conversation_id: 'c1', model: 'claude-code/opus' });
+        expect(first.error).toBeUndefined();
+        const echo1 = echoOf(first.text);
+        expect(echo1.stdin).toBe('hello');
+        expect(echo1.args).toEqual(expect.arrayContaining(['-p', '--output-format', 'stream-json', '--model', 'opus', '--permission-mode', 'acceptEdits']));
+        expect(echo1.args).not.toContain('--resume');
+        expect(first.events.some((e) => e.type === 'ACTION')).toBe(true);
+
+        const second = await runChat(transport, {
+            prompt: 'again',
+            conversation_id: 'c1',
+            history: [{ content: 'hello', message_type: 'PROMPT', created_at: '' }],
+        });
+        const echo2 = echoOf(second.text);
+        expect(echo2.args).toEqual(expect.arrayContaining(['--resume', 'fake-session-1']));
+        // Resumed: the transcript is not replayed.
+        expect(echo2.stdin).toBe('again');
+    });
+
+    it('replays history as a transcript when there is no thread to resume', async () => {
+        const { transport } = setup();
+        const out = await runChat(transport, {
+            prompt: 'and now?',
+            conversation_id: 'c-new',
+            history: [
+                { content: 'first question', message_type: 'PROMPT', created_at: '' },
+                { content: 'first answer', message_type: 'RESPONSE', created_at: '' },
+            ],
+        });
+        const { stdin } = echoOf(out.text);
+        expect(stdin).toContain('User: first question');
+        expect(stdin).toContain('Assistant: first answer');
+        expect(stdin.endsWith('and now?')).toBe(true);
+    });
+
+    it('maps access modes, honouring the client only when allowed', async () => {
+        const locked = setup({ access: 'read-only' });
+        const a = echoOf((await runChat(locked.transport, { prompt: 'x', access: 'full-access' } as any)).text);
+        expect(a.args).toEqual(expect.arrayContaining(['--permission-mode', 'dontAsk']));
+
+        const open = setup({ allowClientAccess: true });
+        const b = echoOf((await runChat(open.transport, { prompt: 'x', access: 'full-access' } as any)).text);
+        expect(b.args).toEqual(expect.arrayContaining(['--permission-mode', 'bypassPermissions']));
+    });
+
+    it('surfaces a failed turn as an error', async () => {
+        const { transport } = setup();
+        const out = await runChat(transport, { prompt: 'FAIL please' });
+        expect(out.error?.message).toBe('boom');
+    });
+
+    it('interrupts a running turn and frees the conversation', async () => {
+        const { host, transport } = setup();
+        const done = new Promise<void>((resolve) => {
+            const handle = transport.chat({ prompt: 'HANG', conversation_id: 'c-hang' } as any, {
+                onEvent: () => undefined,
+                onDone: () => resolve(),
+                onError: (e) => {
+                    throw e;
+                },
+            });
+            setTimeout(() => handle.abort(), 300);
+        });
+        await done;
+        // The host finishes interrupting in the background.
+        await new Promise((r) => setTimeout(r, 300));
+        expect((host as any).turns.size).toBe(0);
+        const next = await runChat(transport, { prompt: 'hi', conversation_id: 'c-hang' });
+        expect(next.error).toBeUndefined();
+    });
+
+    it('rejects a second concurrent turn on the same conversation', async () => {
+        const { transport } = setup();
+        const hang = transport.chat({ prompt: 'HANG', conversation_id: 'busy' } as any, { onEvent: () => undefined });
+        await new Promise((r) => setTimeout(r, 200));
+        const out = await runChat(transport, { prompt: 'hi', conversation_id: 'busy' });
+        expect(out.error?.message).toMatch(/already has a turn running/);
+        hang.abort();
+    });
+});
+
+describe('availability', () => {
+    it('hides agents that are not installed and says why', async () => {
+        const host = new LocalAgentHost({
+            adapters: [new ClaudeCodeAdapter({ command: 'definitely-not-a-real-binary-xyz' }), new ClaudeCodeAdapter({ ...fake('fake-claude.mjs'), id: 'cc2' })],
+            log: () => undefined,
+        });
+        const transport = new LocalAgentTransport(createInProcessConnection(host));
+        const providers = await transport.getProviders();
+        expect(providers[0]).toMatchObject({ id: 'claude-code', available: false });
+        expect(providers[0].reason).toMatch(/not found/);
+        expect(providers[1]).toMatchObject({ id: 'cc2', available: true });
+        const models = await transport.getModels();
+        expect(models.every((m) => m.provider === 'cc2')).toBe(true);
+        // With no model given, the first available agent runs the turn.
+        const out = await runChat(transport, { prompt: 'hi' });
+        expect(out.error).toBeUndefined();
+    });
+});

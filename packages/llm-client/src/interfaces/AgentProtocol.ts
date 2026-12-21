@@ -115,6 +115,12 @@ export interface ChatRequest {
     effort?: string;
     /** UI-selected modes (e.g. "research") forwarded verbatim, same caveat. */
     modes?: string[];
+    /**
+     * Id of the client-side session this turn belongs to. The stateless
+     * llm-agent service ignores it; stateful transports (local coding agents)
+     * use it to resume the same agent thread instead of replaying `history`.
+     */
+    conversation_id?: string;
 }
 
 /** `GET /config/models` item. */

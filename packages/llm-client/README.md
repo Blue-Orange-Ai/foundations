@@ -82,6 +82,30 @@ export const Chat = () => (
 
 Give the container a height — the assistant fills its parent.
 
+## Custom transports (local agents)
+
+All agent I/O goes through an `AgentTransport` with three methods: `getModels`,
+`getTools`, and a streaming `chat`. By default `LlmAgentProvider` builds the HTTP
+`AgentClient` from `uri`. Pass `transport` instead to run the same UI against
+something else:
+
+```tsx
+import { useLocalAgentTransport } from '@blue-orange-ai/foundations-llm-local';
+
+const transport = useLocalAgentTransport({ cwd: projectDir }); // Electron IPC or a ws:// url
+return transport && (
+    <LlmAgentProvider transport={transport}>
+        <Assistant />
+    </LlmAgentProvider>
+);
+```
+
+[`@blue-orange-ai/foundations-llm-local`](../llm-local) supplies a transport for
+Claude Code, Codex and ACP agents running on the user's machine, plus the
+Electron main/preload glue. Each turn now also carries `conversation_id` (the
+session id), so stateful transports can resume the agent's own thread. The
+stateless llm-agent service ignores it.
+
 ## Composer
 
 ```
