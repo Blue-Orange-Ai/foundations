@@ -14,13 +14,16 @@
 // ---------------------------------------------------------------------------
 
 import type {
+    AgentRequest,
+    AgentRequestAnswer,
+    AgentRequestQuestion,
     ChatRequest,
     ConfigAgentDto,
     StreamEvent,
     ToolDefinition,
 } from '@blue-orange-ai/foundations-llm-client';
 
-export type { ChatRequest, ConfigAgentDto, StreamEvent, ToolDefinition };
+export type { AgentRequest, AgentRequestAnswer, AgentRequestQuestion, ChatRequest, ConfigAgentDto, StreamEvent, ToolDefinition };
 
 export const LOCAL_AGENT_PROTOCOL_VERSION = 1;
 
@@ -59,6 +62,13 @@ export interface RpcMethods {
     interruptTurn: { params: { turnId: string }; result: { interrupted: boolean } };
     /** Forget the agent thread bound to a conversation (e.g. the chat was deleted). */
     forgetConversation: { params: { conversationId: string }; result: { forgotten: boolean } };
+    /**
+     * Answer a request (question / approval) the agent is waiting on, which
+     * arrived as a REQUEST `turn.event`. `answer: null` dismisses it.
+     * `accepted` is false when nothing was waiting (already answered, the turn
+     * ended, or another window answered first).
+     */
+    respondToRequest: { params: { requestId: string; answer: AgentRequestAnswer | null }; result: { accepted: boolean } };
 }
 
 export type RpcMethod = keyof RpcMethods;

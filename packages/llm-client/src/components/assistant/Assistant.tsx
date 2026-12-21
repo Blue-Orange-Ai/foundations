@@ -203,7 +203,7 @@ export const Assistant: React.FC<AssistantProps> = ({
         thinking,
     ]);
 
-    const { isRunning, send, stop, regenerate } = useChat({
+    const { isRunning, send, stop, regenerate, respond } = useChat({
         client,
         session: currentSession,
         onSessionChange: handleSessionChange,
@@ -406,6 +406,7 @@ export const Assistant: React.FC<AssistantProps> = ({
                 onToggleSidebar={() => setOpen((o) => !o)}
                 feedback={feedback}
                 onFeedback={handleFeedback}
+                onRespond={respond}
             />
         </div>
     );

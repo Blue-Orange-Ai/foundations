@@ -9,7 +9,7 @@
 // conversation keeps talking to the same agent thread across turns.
 // ---------------------------------------------------------------------------
 
-import type { AccessMode, ChatRequest, StreamEvent } from '../protocol';
+import type { AccessMode, AgentRequestAnswer, AgentRequestQuestion, ChatRequest, StreamEvent } from '../protocol';
 
 export interface LocalModel {
     /** Native model id passed to the agent (e.g. "sonnet", "gpt-5-codex"). */
@@ -25,14 +25,28 @@ export interface PermissionRequest {
     conversationId?: string;
     /** Human-readable title of the tool call asking for permission. */
     title: string;
-    /** Native tool kind if the agent reports one (ACP: read, edit, execute, …). */
+    /**
+     * The tool's kind, in ACP's vocabulary: read, edit, delete, move, search,
+     * execute, think, fetch or other. The access policy decides on it.
+     */
     kind?: string;
     input?: unknown;
+    /** Extra context shown to the user (the command, the file, …). */
+    detail?: string;
+    toolCallId?: string;
     options: { id: string; name: string; kind: 'allow_once' | 'allow_always' | 'reject_once' | 'reject_always' | string }[];
 }
 
 /** The option id to answer with, or `null` to cancel the request. */
 export type PermissionDecision = string | null;
+
+/** A question for the user, as an adapter poses it (the host assigns the id). */
+export interface UserQuestion {
+    title: string;
+    detail?: string;
+    questions: AgentRequestQuestion[];
+    toolCallId?: string;
+}
 
 export interface TurnInput {
     conversationId?: string;
@@ -62,8 +76,17 @@ export interface TurnContext {
     emit(event: StreamEvent): void;
     /** Bind the conversation to the agent's native thread / session id. */
     setThreadId(threadId: string): void;
-    /** Ask the host (and through it, the app) whether a tool call may proceed. */
+    /**
+     * Ask whether a tool call may proceed. The host answers it from its access
+     * policy, from the app's `onPermissionRequest`, or by asking the user in the
+     * chat. Resolves to the chosen option id, or null when cancelled.
+     */
     requestPermission(request: Omit<PermissionRequest, 'providerId' | 'conversationId'>): Promise<PermissionDecision>;
+    /**
+     * Put questions to the user in the chat (shown as a questionnaire). Resolves
+     * with the answers, or null when the user dismissed them or the turn ended.
+     */
+    ask(question: UserQuestion): Promise<AgentRequestAnswer | null>;
 }
 
 export interface ProviderAdapter {

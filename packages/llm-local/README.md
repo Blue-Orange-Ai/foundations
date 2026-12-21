@@ -17,6 +17,11 @@ The design follows [T3 Code](https://github.com/pingdotgg/t3code):
 └──────────────────────────┘          └──────────────────────────────────────┘
 ```
 
+- **Questions and approvals** show up in the chat. When an agent needs a
+  decision (Claude Code's `AskUserQuestion`, a tool call outside the access
+  mode, an ACP `session/request_permission`), the host sends a `REQUEST` event.
+  The thread renders it with core's `Questionnaire`, and the answer goes back
+  through `transport.respond()`.
 - **Host** (Node only) owns the agent processes. Each agent sits behind a
   `ProviderAdapter` that turns its native protocol into llm-client
   `StreamEvent`s: text, thinking, tool actions, usage and errors. The host
@@ -53,8 +58,9 @@ import { attachLocalAgentToIpc } from '@blue-orange-ai/foundations-llm-local/ele
 const host = new LocalAgentHost({
     cwd: projectDir,                       // where the agents work
     access: 'workspace-write',             // 'read-only' | 'workspace-write' | 'full-access'
+    // whenOutsideAccess: 'ask',           // default: ask in the chat; 'deny' to refuse silently
     threadStore: createFileThreadStore(path.join(app.getPath('userData'), 'agent-threads.json')),
-    // onPermissionRequest: async (req) => /* show a dialog, return an option id or null */,
+    // onPermissionRequest: async (req) => /* decide yourself (e.g. a native dialog); skips the chat */,
 });
 attachLocalAgentToIpc(host, ipcMain);
 app.on('before-quit', () => host.dispose());
@@ -107,9 +113,22 @@ The agents can run commands, so any web page could otherwise connect to the port
 
 | Adapter | Default id | Process | Session continuity | Access control |
 | --- | --- | --- | --- | --- |
-| `ClaudeCodeAdapter` | `claude-code` | `claude -p --output-format stream-json --include-partial-messages` per turn | `--resume <session_id>` | `--permission-mode` (`dontAsk` / `acceptEdits` / `bypassPermissions`) |
-| `CodexAdapter` | `codex` | `codex exec --json` per turn | `codex exec … resume <thread_id>` | `--sandbox` (`read-only` / `workspace-write` / `danger-full-access`) |
-| `AcpAdapter` | you choose | one long-lived ACP agent (JSON-RPC over stdio) | one ACP session per conversation (`session/load` when supported) | `session/request_permission` → `onPermissionRequest` (default: allow what the access mode covers) |
+| `ClaudeCodeAdapter` | `claude-code` | `claude -p` with stream-json in and out, as an SDK host (`--permission-prompt-tool stdio`), one per turn | `--resume <session_id>` | `--permission-mode` (`manual` / `acceptEdits` / `bypassPermissions`). Its `can_use_tool` requests go to the host. `AskUserQuestion` is asked in the chat. |
+| `CodexAdapter` | `codex` | `codex exec --json` per turn | `codex exec … resume <thread_id>` | `--sandbox` (`read-only` / `workspace-write` / `danger-full-access`). `codex exec` never asks. |
+| `AcpAdapter` | you choose | one long-lived ACP agent (JSON-RPC over stdio) | one ACP session per conversation (`session/load` when supported) | `session/request_permission` goes to the host. |
+
+### How permission requests are decided
+
+1. If you passed `onPermissionRequest`, it decides. Pass `accessPolicy` to never ask.
+2. Otherwise, tool calls the access mode covers are allowed:
+   - `read-only`: read, search, think and fetch
+   - `workspace-write`: those, plus edit and move
+   - `full-access`: everything
+3. Anything else is put to the user in the chat (`whenOutsideAccess: 'ask'`,
+   the default), or refused (`'deny'`).
+
+Stopping the turn cancels any question still waiting.
+`host.pendingRequests()` lists the waiting ones, e.g. for a dock badge.
 
 ```ts
 new LocalAgentHost({
@@ -143,9 +162,8 @@ The dev page needs `core` and `llm-client` built first (`npx lerna run build`).
 
 ## Not yet covered
 
-- Interactive approvals in the chat UI. Claude Code and Codex in print/exec
-  mode cannot prompt, so access is set up front. For ACP agents,
-  `onPermissionRequest` lets the host app ask the user (e.g. an Electron dialog).
+- Codex approvals. `codex exec` never asks, so its sandbox is fixed up front.
+  Interactive Codex approvals need its `app-server` protocol.
 - Attachments. Local agents read files from `cwd`, and llm-client attachments
   are media-service UUIDs, which are not forwarded.
 - Codex's `app-server` protocol (streaming deltas, approvals). The adapter uses

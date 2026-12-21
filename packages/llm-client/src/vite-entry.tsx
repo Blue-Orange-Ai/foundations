@@ -31,6 +31,7 @@ export * from './components/messages/MessageParts';
 export * from './components/messages/MarkdownMessage';
 export * from './components/messages/ReasoningBlock';
 export * from './components/messages/ActionBlock';
+export * from './components/messages/RequestBlock';
 export * from './components/messages/MediaView';
 
 // Services -------------------------------------------------------------------

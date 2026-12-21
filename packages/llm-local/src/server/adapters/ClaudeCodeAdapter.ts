@@ -1,10 +1,17 @@
 // ---------------------------------------------------------------------------
-// ClaudeCodeAdapter — drives the `claude` CLI in print mode.
+// ClaudeCodeAdapter — drives the `claude` CLI in print mode, as an SDK host.
 //
-// One process per turn: `claude -p --output-format stream-json --verbose
-// --include-partial-messages [--resume <session>]`, prompt on stdin. The
-// session id from the `system/init` line binds the conversation, so the next
-// turn resumes the same Claude Code session (its own transcript, tools, cwd).
+// One process per turn: `claude -p --input-format stream-json --output-format
+// stream-json --verbose --include-partial-messages --permission-prompt-tool
+// stdio [--resume <session>]`. The prompt goes in as a stream-json user
+// message, and stdin stays open for the turn so Claude Code can ask us
+// things over its control protocol:
+//   - `can_use_tool` for a tool call its permission mode does not cover,
+//     which goes to the host's permission flow (policy or the user);
+//   - `can_use_tool` for `AskUserQuestion`, whose questions are put to the
+//     user in the chat and whose answers go back in `updatedInput.answers`.
+// The session id from `system/init` binds the conversation, so the next turn
+// resumes the same Claude Code session.
 // ---------------------------------------------------------------------------
 
 import type { StreamEvent } from '@blue-orange-ai/foundations-llm-client';
@@ -22,6 +29,7 @@ import {
     waitForExit,
 } from '../process';
 import { LocalModel, ProviderAdapter, TurnContext, TurnInput } from '../ProviderAdapter';
+import type { AgentRequestQuestion } from '../../protocol';
 
 export type ClaudePermissionMode = 'acceptEdits' | 'auto' | 'bypassPermissions' | 'manual' | 'dontAsk' | 'plan';
 
@@ -43,11 +51,55 @@ export const DEFAULT_CLAUDE_MODELS: LocalModel[] = [
 ];
 
 const ACCESS_TO_PERMISSION_MODE: Record<AccessMode, ClaudePermissionMode> = {
-    // Print mode cannot prompt, so anything not pre-approved is refused.
-    'read-only': 'dontAsk',
+    // Claude Code asks (through us) before any edit or non-trivial command.
+    'read-only': 'manual',
+    // Edits go ahead; commands and the like still ask.
     'workspace-write': 'acceptEdits',
     'full-access': 'bypassPermissions',
 };
+
+/** Claude Code tool → the ACP tool kind the host's access policy reasons about. */
+export const claudeToolKind = (name: string): string => {
+    switch (name) {
+        case 'Read':
+            return 'read';
+        case 'Write':
+        case 'Edit':
+        case 'MultiEdit':
+        case 'NotebookEdit':
+            return 'edit';
+        case 'Grep':
+        case 'Glob':
+            return 'search';
+        case 'Bash':
+        case 'PowerShell':
+            return 'execute';
+        case 'WebFetch':
+        case 'WebSearch':
+            return 'fetch';
+        case 'TodoWrite':
+            return 'think';
+        default:
+            return 'other';
+    }
+};
+
+const ASK_USER_TOOL = 'AskUserQuestion';
+
+/** AskUserQuestion's input → questionnaire questions (with a free-text "Other"). */
+export const askUserQuestions = (input: any): AgentRequestQuestion[] =>
+    (input?.questions || []).map((q: any, i: number) => ({
+        id: `q${i}`,
+        prompt: q.question,
+        header: q.header ?? null,
+        multiple: Boolean(q.multiSelect),
+        freeform: true,
+        options: (q.options || []).map((o: any, j: number) => ({
+            id: `o${j}`,
+            label: o.label,
+            description: o.description ?? null,
+        })),
+    }));
 
 /**
  * Pure translation of Claude Code's stream-json lines into StreamEvents. Kept
@@ -119,6 +171,8 @@ export class ClaudeStreamMapper {
                 events.push({ type: 'THINKING', content: block.thinking, ...this.meta() });
             } else if (block.type === 'tool_use') {
                 this.toolInputs.set(block.id, { name: block.name, input: block.input });
+                // Shown as the questionnaire itself, not as a tool call.
+                if (block.name === ASK_USER_TOOL) continue;
                 const { type, title } = describeClaudeTool(block.name, block.input);
                 events.push(
                     actionEvent({
@@ -142,6 +196,7 @@ export class ClaudeStreamMapper {
         for (const block of content) {
             if (block.type !== 'tool_result') continue;
             const call = this.toolInputs.get(block.tool_use_id);
+            if (call?.name === ASK_USER_TOOL) continue;
             const { type, title } = describeClaudeTool(call?.name || 'Tool', call?.input);
             events.push(
                 actionEvent({
@@ -202,7 +257,17 @@ export class ClaudeCodeAdapter implements ProviderAdapter {
     }
 
     buildArgs(input: TurnInput): string[] {
-        const args = ['-p', '--output-format', 'stream-json', '--verbose', '--include-partial-messages'];
+        const args = [
+            '-p',
+            '--input-format',
+            'stream-json',
+            '--output-format',
+            'stream-json',
+            '--verbose',
+            '--include-partial-messages',
+            '--permission-prompt-tool',
+            'stdio',
+        ];
         if (input.model && input.model !== 'default') args.push('--model', input.model);
         if (input.threadId) args.push('--resume', input.threadId);
         args.push('--permission-mode', this.options.permissionMode ?? ACCESS_TO_PERMISSION_MODE[input.access]);
@@ -217,20 +282,44 @@ export class ClaudeCodeAdapter implements ProviderAdapter {
         const stderr = collectTail(child.stderr);
         const mapper = new ClaudeStreamMapper();
         let boundSession: string | undefined;
+        let stdinOpen = true;
+        const write = (message: unknown) => {
+            if (stdinOpen && child.stdin!.writable) child.stdin!.write(`${JSON.stringify(message)}\n`);
+        };
+        child.stdin!.on('error', () => undefined);
 
         readLines(child.stdout!, (raw) => {
             const line = parseJsonLine(raw);
             if (!line) return;
+            if (line.type === 'control_request') {
+                this.handleControlRequest(line, ctx).then(
+                    (response) => write({ type: 'control_response', response: { subtype: 'success', request_id: line.request_id, response } }),
+                    (err: Error) =>
+                        write({ type: 'control_response', response: { subtype: 'error', request_id: line.request_id, error: err.message } }),
+                );
+                return;
+            }
+            if (line.type === 'control_response' || line.type === 'control_cancel_request') return;
             for (const event of mapper.map(line)) ctx.emit(event);
             if (mapper.sessionId && mapper.sessionId !== boundSession) {
                 boundSession = mapper.sessionId;
                 ctx.setThreadId(boundSession);
             }
+            if (line.type === 'result') {
+                // One turn per process: closing stdin lets Claude Code exit.
+                stdinOpen = false;
+                child.stdin!.end();
+            }
         });
 
         const prompt = !input.threadId && input.transcript ? `${input.transcript}\n\n${input.prompt}` : input.prompt;
-        child.stdin!.on('error', () => undefined);
-        child.stdin!.end(prompt);
+        write({ type: 'control_request', request_id: 'init', request: { subtype: 'initialize' } });
+        write({
+            type: 'user',
+            message: { role: 'user', content: [{ type: 'text', text: prompt }] },
+            parent_tool_use_id: null,
+            session_id: input.threadId ?? '',
+        });
 
         const onAbort = () => terminate(child);
         input.signal.addEventListener('abort', onAbort, { once: true });
@@ -243,5 +332,56 @@ export class ClaudeCodeAdapter implements ProviderAdapter {
         if (!mapper.finished) {
             throw new Error(`Claude Code exited (code ${exit.code}) before finishing the turn.${stderr() ? `\n${stderr()}` : ''}`);
         }
+    }
+
+    /** Answer one of Claude Code's control requests (tool permission or question). */
+    private async handleControlRequest(line: any, ctx: TurnContext): Promise<unknown> {
+        const request = line.request || {};
+        if (request.subtype !== 'can_use_tool') {
+            throw new Error(`Unsupported control request: ${request.subtype}`);
+        }
+        const name: string = request.tool_name;
+        const toolInput = request.input ?? {};
+
+        if (name === ASK_USER_TOOL) {
+            const questions = askUserQuestions(toolInput);
+            const answer = await ctx.ask({
+                title: questions.length === 1 ? questions[0].prompt : 'Claude has a few questions',
+                questions,
+                toolCallId: request.tool_use_id,
+            });
+            if (!answer) return { behavior: 'deny', message: 'The user dismissed the question without answering.' };
+            const answers: Record<string, string> = {};
+            questions.forEach((q, i) => {
+                const value = answer.answers[q.id];
+                const labels = (value?.choices || []).map((id) => q.options.find((o) => o.id === id)?.label ?? id);
+                if (value?.text) labels.push(value.text);
+                answers[toolInput.questions[i].question] = labels.join(', ');
+            });
+            return { behavior: 'allow', updatedInput: { ...toolInput, answers } };
+        }
+
+        const { title } = describeClaudeTool(name, toolInput);
+        const suggestions = Array.isArray(request.permission_suggestions) ? request.permission_suggestions : [];
+        const decision = await ctx.requestPermission({
+            title,
+            kind: claudeToolKind(name),
+            input: toolInput,
+            detail: name === 'Bash' ? toolInput.command : request.description || undefined,
+            toolCallId: request.tool_use_id,
+            options: [
+                { id: 'allow', name: 'Allow', kind: 'allow_once' },
+                ...(suggestions.length ? [{ id: 'always', name: 'Always allow in this session', kind: 'allow_always' }] : []),
+                { id: 'deny', name: 'Deny', kind: 'reject_once' },
+            ],
+        });
+        if (decision === 'allow' || decision === 'always') {
+            return {
+                behavior: 'allow',
+                updatedInput: toolInput,
+                ...(decision === 'always' ? { updatedPermissions: suggestions } : {}),
+            };
+        }
+        return { behavior: 'deny', message: decision ? 'The user denied this tool call.' : 'The permission request was cancelled.' };
     }
 }

@@ -10,6 +10,7 @@
 
 import {
     ActionStatus,
+    AgentRequest,
     DisplayAction,
     DisplayActionType,
     MediaReference,
@@ -18,7 +19,7 @@ import {
 
 export type MessageRole = 'user' | 'assistant';
 
-export type MessagePartType = 'text' | 'reasoning' | 'action' | 'media';
+export type MessagePartType = 'text' | 'reasoning' | 'action' | 'media' | 'request';
 
 /** Streamed answer text (accumulated from TEXT deltas). */
 export interface TextPart {
@@ -52,7 +53,16 @@ export interface MediaPart {
     media: MediaReference;
 }
 
-export type MessagePart = TextPart | ReasoningPart | ActionPart | MediaPart;
+/**
+ * A question or approval the agent is waiting on (from REQUEST events). Shown
+ * as a questionnaire while PENDING and as a summary of the answer afterwards.
+ */
+export interface RequestPart {
+    type: 'request';
+    request: AgentRequest;
+}
+
+export type MessagePart = TextPart | ReasoningPart | ActionPart | MediaPart | RequestPart;
 
 /** A user-supplied attachment (already uploaded through BlueOrangeMedia). */
 export interface Attachment {

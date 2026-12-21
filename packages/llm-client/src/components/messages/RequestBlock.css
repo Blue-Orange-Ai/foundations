@@ -1,0 +1,76 @@
+.blue-orange-llm-request {
+    margin: 6px 0;
+    border: 1px solid var(--llm-border);
+    border-radius: 8px;
+    background: var(--llm-card-bg);
+    overflow: hidden;
+}
+
+.blue-orange-llm-request-open {
+    border-color: var(--llm-primary);
+}
+
+.blue-orange-llm-request-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    color: var(--llm-text);
+    font-size: 0.85rem;
+}
+
+.blue-orange-llm-request-icon {
+    color: var(--llm-muted);
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.blue-orange-llm-request-pending .blue-orange-llm-request-icon {
+    color: var(--llm-primary);
+}
+
+.blue-orange-llm-request-answered .blue-orange-llm-request-icon {
+    color: #21a366;
+}
+
+.blue-orange-llm-request-title {
+    flex: 1;
+    font-weight: 500;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.blue-orange-llm-request-open .blue-orange-llm-request-title {
+    white-space: normal;
+}
+
+.blue-orange-llm-request-summary {
+    color: var(--llm-muted);
+    flex-shrink: 0;
+    max-width: 50%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.blue-orange-llm-request-detail {
+    margin: 0 12px 8px;
+    padding: 8px 10px;
+    background: var(--llm-page-bg);
+    border: 1px solid var(--llm-border);
+    border-radius: 6px;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--llm-text);
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 200px;
+    overflow: auto;
+}
+
+.blue-orange-llm-request .blue-orange-questionnaire {
+    padding: 0 12px 12px;
+}

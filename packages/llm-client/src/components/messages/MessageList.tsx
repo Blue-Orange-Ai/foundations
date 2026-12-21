@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
+import { AgentRequestAnswer } from '../../interfaces/AgentProtocol';
 import { ChatMessage } from '../../interfaces/ChatInterfaces';
 import { UserMessage } from './UserMessage';
 import { AssistantMessage } from './AssistantMessage';
@@ -13,6 +14,8 @@ interface Props {
     onRegenerate?: (messageId: string) => void;
     onFeedback?: (messageId: string, value: 'up' | 'down') => void;
     feedback?: Record<string, 'up' | 'down'>;
+    /** Answers agent requests (questions / approvals) in the streaming message. */
+    onRespond?: (requestId: string, answer: AgentRequestAnswer | null) => void;
 }
 
 /**
@@ -28,6 +31,7 @@ export const MessageList: React.FC<Props> = ({
     onRegenerate,
     onFeedback,
     feedback,
+    onRespond,
 }) => {
     const scrollRef = useRef<HTMLDivElement>(null);
     const bottomRef = useRef<HTMLDivElement>(null);
@@ -86,6 +90,7 @@ export const MessageList: React.FC<Props> = ({
                             }
                             onFeedback={onFeedback}
                             feedback={feedback?.[message.id]}
+                            onRespond={onRespond}
                         />
                     ),
                 )}

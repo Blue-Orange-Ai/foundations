@@ -175,6 +175,8 @@ export class AcpAdapter implements ProviderAdapter {
                     title: tool.title || 'Tool call',
                     kind: tool.kind,
                     input: tool.rawInput,
+                    toolCallId: tool.toolCallId,
+                    detail: toolCallDetail(tool) ?? (tool.rawInput !== undefined ? toDisplayText(tool.rawInput) : undefined),
                     options: (params.options || []).map((o: any) => ({ id: o.optionId, name: o.name, kind: o.kind })),
                 });
                 return decision == null

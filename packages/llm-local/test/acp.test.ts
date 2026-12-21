@@ -36,11 +36,59 @@ describe('AcpAdapter', () => {
         expect(out.text).toContain('session=acp-session-1');
     });
 
-    it('denies edits under read-only by default', async () => {
-        const { transport } = setup('read-only');
+    it('denies edits outside the access mode when configured to', async () => {
+        const { transport } = setup('read-only', { whenOutsideAccess: 'deny' });
         const out = await runChat(transport, { prompt: 'edit it' });
         const last = out.events.filter((e) => e.type === 'ACTION').at(-1)!.action!;
         expect(last).toMatchObject({ status: 'ERROR', detail: 'denied' });
+    });
+
+    it('asks the user in the chat about edits outside the access mode', async () => {
+        const { host, transport } = setup('read-only');
+        const out = await runChat(transport, { prompt: 'edit it', conversation_id: 'ask' }, async (event) => {
+            if (event.type === 'REQUEST' && event.request?.status === 'PENDING') {
+                expect(event.request).toMatchObject({
+                    kind: 'PERMISSION',
+                    title: 'Edit a.txt',
+                    tool_call_id: 't1',
+                    provider: 'fake-acp',
+                    questions: [{ id: 'decision', options: [{ id: 'yes', label: 'Allow', kind: 'allow_once' }, { id: 'no', label: 'Reject', kind: 'reject_once' }] }],
+                });
+                expect(host.pendingRequests()).toHaveLength(1);
+                await transport.respond(event.request.id, { answers: { decision: { choices: ['yes'] } } });
+            }
+        });
+        expect(out.error).toBeUndefined();
+        const requests = out.events.filter((e) => e.type === 'REQUEST').map((e) => e.request!);
+        expect(requests.map((r) => r.status)).toEqual(['PENDING', 'ANSWERED']);
+        expect(out.events.filter((e) => e.type === 'ACTION').at(-1)!.action!.status).toBe('COMPLETE');
+        expect(host.pendingRequests()).toHaveLength(0);
+    });
+
+    it('treats a dismissed question as a cancelled permission', async () => {
+        const { transport } = setup('read-only');
+        const out = await runChat(transport, { prompt: 'edit it' }, async (event) => {
+            if (event.type === 'REQUEST' && event.request?.status === 'PENDING') await transport.respond(event.request.id, null);
+        });
+        expect(out.events.filter((e) => e.type === 'REQUEST').at(-1)!.request!.status).toBe('CANCELLED');
+        expect(out.events.filter((e) => e.type === 'ACTION').at(-1)!.action!).toMatchObject({ status: 'ERROR', detail: 'denied' });
+        // Answering twice is refused.
+        const id = out.events.find((e) => e.type === 'REQUEST')!.request!.id;
+        await expect(transport.respond(id, null)).rejects.toThrow(/no longer waiting/);
+    });
+
+    it('cancels a waiting question when the turn is stopped', async () => {
+        const { host, transport } = setup('read-only');
+        await new Promise<void>((resolve) => {
+            const h = transport.chat({ prompt: 'edit it' } as any, {
+                onEvent: (e) => {
+                    if (e.type === 'REQUEST') setTimeout(() => h.abort(), 20);
+                },
+                onDone: resolve,
+            });
+        });
+        await new Promise((r) => setTimeout(r, 100));
+        expect(host.pendingRequests()).toHaveLength(0);
     });
 
     it('lets the app answer permission requests', async () => {

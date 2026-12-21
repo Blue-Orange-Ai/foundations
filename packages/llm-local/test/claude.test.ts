@@ -101,11 +101,72 @@ describe('ClaudeCodeAdapter through the host', () => {
     it('maps access modes, honouring the client only when allowed', async () => {
         const locked = setup({ access: 'read-only' });
         const a = echoOf((await runChat(locked.transport, { prompt: 'x', access: 'full-access' } as any)).text);
-        expect(a.args).toEqual(expect.arrayContaining(['--permission-mode', 'dontAsk']));
+        expect(a.args).toEqual(expect.arrayContaining(['--permission-mode', 'manual']));
 
         const open = setup({ allowClientAccess: true });
         const b = echoOf((await runChat(open.transport, { prompt: 'x', access: 'full-access' } as any)).text);
         expect(b.args).toEqual(expect.arrayContaining(['--permission-mode', 'bypassPermissions']));
+    });
+
+    it('puts AskUserQuestion to the user and returns the answers to Claude Code', async () => {
+        const { transport } = setup();
+        const out = await runChat(transport, { prompt: 'ASK me things' }, async (event) => {
+            if (event.type === 'REQUEST' && event.request?.status === 'PENDING') {
+                expect(event.request).toMatchObject({
+                    kind: 'QUESTION',
+                    title: 'Claude has a few questions',
+                    tool_call_id: 'tu-ask',
+                    questions: [
+                        { id: 'q0', prompt: 'Which colour?', header: 'Colour', multiple: false, freeform: true, options: [{ id: 'o0', label: 'Red', description: 'warm' }, { id: 'o1', label: 'Blue' }] },
+                        { id: 'q1', prompt: 'Which sizes?', multiple: true },
+                    ],
+                });
+                await transport.respond(event.request.id, {
+                    answers: { q0: { choices: ['o1'] }, q1: { choices: ['o0', 'o2'], text: 'XL too' } },
+                });
+            }
+        });
+        expect(out.error).toBeUndefined();
+        const { control } = echoOf(out.text);
+        expect(control.response).toEqual({
+            behavior: 'allow',
+            updatedInput: expect.objectContaining({ answers: { 'Which colour?': 'Blue', 'Which sizes?': 'S, L, XL too' } }),
+        });
+        // The questionnaire replaces the tool call in the transcript.
+        expect(out.events.some((e) => e.type === 'ACTION' && e.action?.tool_name === 'AskUserQuestion')).toBe(false);
+    });
+
+    it('denies AskUserQuestion when the user dismisses it', async () => {
+        const { transport } = setup();
+        const out = await runChat(transport, { prompt: 'ASK' }, async (event) => {
+            if (event.type === 'REQUEST' && event.request?.status === 'PENDING') await transport.respond(event.request.id, null);
+        });
+        expect(echoOf(out.text).control.response.behavior).toBe('deny');
+    });
+
+    it('asks the user before a write under read-only, and offers "always allow"', async () => {
+        const { transport } = setup({ access: 'read-only' });
+        const out = await runChat(transport, { prompt: 'WRITE it' }, async (event) => {
+            if (event.type === 'REQUEST' && event.request?.status === 'PENDING') {
+                expect(event.request).toMatchObject({ kind: 'PERMISSION', title: 'Write /work/a.txt', detail: 'a.txt' });
+                expect(event.request.questions[0].options.map((o) => o.id)).toEqual(['allow', 'always', 'deny']);
+                await transport.respond(event.request.id, { answers: { decision: { choices: ['always'] } } });
+            }
+        });
+        const { control } = echoOf(out.text);
+        expect(control.response).toMatchObject({
+            behavior: 'allow',
+            updatedInput: { file_path: '/work/a.txt', content: 'hi' },
+            updatedPermissions: [{ type: 'setMode', mode: 'acceptEdits', destination: 'session' }],
+        });
+        expect(out.events.filter((e) => e.type === 'ACTION').at(-1)!.action!.status).toBe('COMPLETE');
+    });
+
+    it('allows writes the access mode covers without asking', async () => {
+        const { transport } = setup({ access: 'workspace-write' });
+        const out = await runChat(transport, { prompt: 'WRITE it' });
+        expect(out.events.some((e) => e.type === 'REQUEST')).toBe(false);
+        expect(echoOf(out.text).control.response.behavior).toBe('allow');
     });
 
     it('surfaces a failed turn as an error', async () => {

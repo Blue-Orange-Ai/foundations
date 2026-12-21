@@ -106,6 +106,13 @@ Electron main/preload glue. Each turn now also carries `conversation_id` (the
 session id), so stateful transports can resume the agent's own thread. The
 stateless llm-agent service ignores it.
 
+**Agent questions and approvals.** A transport can emit `REQUEST` stream
+events (an `AgentRequest` with one or more questions and options). The thread
+renders them inline with core's `Questionnaire` (`RequestBlock`) and sends the
+answer back through the optional `AgentTransport.respond(requestId, answer)`.
+Once answered, a request collapses to a one-line summary. A request still
+pending when the turn ends is marked cancelled.
+
 ## Composer
 
 ```

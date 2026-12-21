@@ -17,19 +17,26 @@ export interface TurnOutcome {
 }
 
 /** Run one chat turn through a transport and wait for it to settle. */
-export const runChat = (transport: LocalAgentTransport, request: Partial<ChatRequest> & { prompt: string }) =>
+export const runChat = (
+    transport: LocalAgentTransport,
+    request: Partial<ChatRequest> & { prompt: string },
+    onEvent?: (event: StreamEvent) => void | Promise<void>,
+) =>
     new Promise<TurnOutcome>((resolve) => {
         const events: StreamEvent[] = [];
         const text = () => events.filter((e) => e.type === 'TEXT').map((e) => e.content).join('');
         transport.chat(request as ChatRequest, {
-            onEvent: (e) => events.push(e),
+            onEvent: (e) => {
+                events.push(e);
+                void onEvent?.(e);
+            },
             onDone: () => resolve({ events, text: text(), done: true }),
             onError: (error) => resolve({ events, text: text(), error, done: false }),
         });
     });
 
 /** Pull the {args, stdin} echo a fake CLI wrote into its answer. */
-export const echoOf = (text: string): { args: string[]; stdin: string } => {
+export const echoOf = (text: string): { args: string[]; stdin: string; control?: any } => {
     const m = text.match(/ECHO(\{.*\})\s*$/s) || text.match(/(\{"args".*\})/s);
     if (!m) throw new Error(`no echo in: ${text}`);
     return JSON.parse(m[1]);

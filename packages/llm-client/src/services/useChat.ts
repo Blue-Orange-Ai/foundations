@@ -11,7 +11,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 
-import { ChatMessageDto, ChatRequest } from '../interfaces/AgentProtocol';
+import { AgentRequestAnswer, ChatMessageDto, ChatRequest } from '../interfaces/AgentProtocol';
 import {
     Attachment,
     ChatMessage,
@@ -97,11 +97,17 @@ export interface UseChatResult {
     send: (text: string, attachments?: Attachment[], options?: SendOptions) => void;
     stop: () => void;
     regenerate: (assistantMessageId: string, options?: SendOptions) => void;
+    /**
+     * Answer (or with `null`, dismiss) a request the agent is waiting on.
+     * Undefined when the transport cannot take answers.
+     */
+    respond?: (requestId: string, answer: AgentRequestAnswer | null) => void;
 }
 
 export const useChat = ({ client, session, onSessionChange, defaults }: UseChatArgs): UseChatResult => {
     const [isRunning, setIsRunning] = useState(false);
     const abortRef = useRef<(() => void) | null>(null);
+    const accumulatorRef = useRef<{ accumulator: StreamAccumulator; assistantId: string } | null>(null);
     // Always read the freshest session inside async callbacks.
     const sessionRef = useRef(session);
     sessionRef.current = session;
@@ -118,11 +124,13 @@ export const useChat = ({ client, session, onSessionChange, defaults }: UseChatA
     const runTurn = useCallback(
         (priorMessages: ChatMessage[], request: ChatRequest, assistantId: string) => {
             const accumulator = new StreamAccumulator();
+            accumulatorRef.current = { accumulator, assistantId };
             setIsRunning(true);
 
             const finish = (status: ChatMessage['status']) => {
                 setIsRunning(false);
                 abortRef.current = null;
+                if (accumulatorRef.current?.accumulator === accumulator) accumulatorRef.current = null;
                 patchSession((s) => ({
                     ...s,
                     updatedAt: now(),
@@ -280,5 +288,33 @@ export const useChat = ({ client, session, onSessionChange, defaults }: UseChatA
         [defaults, isRunning, patchSession, runTurn],
     );
 
-    return { isRunning, send, stop, regenerate };
+    const respondToRequest = useCallback(
+        (requestId: string, answer: AgentRequestAnswer | null) => {
+            if (!client.respond) return;
+            const status = answer ? 'ANSWERED' : 'CANCELLED';
+            const active = accumulatorRef.current;
+            if (active) {
+                // Keep the accumulator in step so later deltas don't revert it.
+                const parts = active.accumulator.markRequest(requestId, status, answer);
+                patchSession((s) => ({
+                    ...s,
+                    messages: s.messages.map((m) => (m.id === active.assistantId ? { ...m, parts } : m)),
+                }));
+            }
+            client.respond(requestId, answer).catch((err: Error) => {
+                // The agent never got the answer: offer the question again.
+                const current = accumulatorRef.current;
+                if (!current) return;
+                const parts = current.accumulator.markRequest(requestId, 'PENDING', null);
+                patchSession((s) => ({
+                    ...s,
+                    messages: s.messages.map((m) => (m.id === current.assistantId ? { ...m, parts } : m)),
+                }));
+                console.error('Failed to answer the agent request', err);
+            });
+        },
+        [client, patchSession],
+    );
+
+    return { isRunning, send, stop, regenerate, respond: client.respond ? respondToRequest : undefined };
 };

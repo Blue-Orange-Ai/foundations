@@ -15,6 +15,7 @@ import {
     actionToPart,
     MessagePart,
     ReasoningPart,
+    RequestPart,
     TextPart,
 } from '../interfaces/ChatInterfaces';
 
@@ -46,6 +47,11 @@ export class StreamAccumulator {
                 // subsequent TEXT should start a fresh part after the action, and
                 // the reasoning that led here is finished (closeReasoning clears
                 // the open index, so later THINKING opens a new part).
+                this.openTextIndex = -1;
+                this.closeReasoning();
+                break;
+            case 'REQUEST':
+                this.applyRequest(event);
                 this.openTextIndex = -1;
                 this.closeReasoning();
                 break;
@@ -132,6 +138,40 @@ export class StreamAccumulator {
         }
     }
 
+    private applyRequest(event: StreamEvent) {
+        if (!event.request) return;
+        const incoming: RequestPart = { type: 'request', request: event.request };
+        const existingIndex = this.parts.findIndex(
+            (p) => p.type === 'request' && p.request.id === event.request!.id,
+        );
+        if (existingIndex >= 0) {
+            const prev = this.parts[existingIndex] as RequestPart;
+            // Updates (ANSWERED / CANCELLED) may carry only the changed fields.
+            this.parts[existingIndex] = {
+                type: 'request',
+                request: {
+                    ...prev.request,
+                    ...event.request,
+                    questions: event.request.questions?.length ? event.request.questions : prev.request.questions,
+                },
+            };
+        } else {
+            this.parts.push(incoming);
+        }
+    }
+
+    /** Mark a request answered locally (before the transport confirms it). */
+    markRequest(requestId: string, status: RequestPart['request']['status'], answer?: RequestPart['request']['answer']) {
+        const i = this.parts.findIndex((p) => p.type === 'request' && p.request.id === requestId);
+        if (i < 0) return this.snapshot();
+        const prev = this.parts[i] as RequestPart;
+        this.parts[i] = {
+            type: 'request',
+            request: { ...prev.request, status, answer: answer === undefined ? prev.request.answer : answer },
+        };
+        return this.snapshot();
+    }
+
     private snapshot(): MessagePart[] {
         return this.parts.slice();
     }
@@ -152,9 +192,17 @@ export class StreamAccumulator {
         return this.model;
     }
 
-    /** Called when the stream ends; finalises any open reasoning run. */
+    /**
+     * Called when the stream ends; finalises any open reasoning run, and any
+     * request still waiting for an answer can no longer be answered.
+     */
     finalise(): MessagePart[] {
         this.closeReasoning();
+        this.parts = this.parts.map((p) =>
+            p.type === 'request' && p.request.status === 'PENDING'
+                ? { type: 'request', request: { ...p.request, status: 'CANCELLED' } }
+                : p,
+        );
         return this.snapshot();
     }
 }

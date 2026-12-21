@@ -54,4 +54,49 @@ describe('LlmAgentProvider transport', () => {
         vi.spyOn(console, 'error').mockImplementation(() => undefined);
         expect(() => render(<LlmAgentProvider><div /></LlmAgentProvider>)).toThrow(/uri.*transport/);
     });
+
+    it('shows an agent question in the thread and sends the answer back', async () => {
+        const respond = vi.fn(async () => undefined);
+        let handlers: any;
+        const transport: AgentTransport = {
+            getModels: vi.fn(async () => []),
+            getTools: vi.fn(async () => []),
+            chat: vi.fn((_request, h) => {
+                handlers = h;
+                setTimeout(() =>
+                    h.onEvent({
+                        type: 'REQUEST',
+                        request: {
+                            id: 'req-1',
+                            kind: 'PERMISSION',
+                            title: 'Run the tests',
+                            status: 'PENDING',
+                            questions: [
+                                { id: 'decision', prompt: 'Run the tests', options: [{ id: 'yes', label: 'Allow' }, { id: 'no', label: 'Deny' }] },
+                            ],
+                        },
+                    }),
+                );
+                return { abort: () => undefined };
+            }),
+            respond,
+        };
+        render(
+            <LlmAgentProvider transport={transport}>
+                <Assistant />
+            </LlmAgentProvider>,
+        );
+        const box = screen.getByPlaceholderText(/message/i);
+        fireEvent.change(box, { target: { value: 'test it' } });
+        fireEvent.keyDown(box, { key: 'Enter' });
+
+        fireEvent.click(await screen.findByText('Allow'));
+        await waitFor(() => expect(respond).toHaveBeenCalledWith('req-1', { answers: { decision: { choices: ['yes'] } } }));
+        // Marked answered straight away, before the agent confirms.
+        await waitFor(() => expect(screen.getByText('Allow', { selector: '.blue-orange-llm-request-summary' })).toBeInTheDocument());
+
+        handlers.onEvent({ type: 'TEXT', content: 'Tests pass.' });
+        handlers.onDone();
+        await waitFor(() => expect(document.body.textContent).toContain('Tests pass.'));
+    });
 });

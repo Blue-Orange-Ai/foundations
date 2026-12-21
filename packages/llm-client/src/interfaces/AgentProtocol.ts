@@ -17,7 +17,8 @@ export type StreamEventType =
     | 'MEDIA'
     | 'USAGE'
     | 'ERROR'
-    | 'COMPLETE';
+    | 'COMPLETE'
+    | 'REQUEST';
 
 /** The category of a display action surfaced in the chat stream. */
 export type DisplayActionType =
@@ -63,11 +64,78 @@ export interface Usage {
     total_tokens?: number | null;
 }
 
+// -- Agent requests (questions / approvals) ----------------------------------
+//
+// Some agents stop mid-turn to ask the user something: approve a tool call, or
+// answer a question ("which framework should I use?"). The agent emits a
+// REQUEST event with status PENDING; the UI renders it as a questionnaire and
+// sends the answer back through `AgentTransport.respond`. The transport then
+// re-emits the same request (same id) as ANSWERED or CANCELLED. The stateless
+// llm-agent service never sends these; local agents (llm-local) do.
+
+export type AgentRequestKind = 'PERMISSION' | 'QUESTION';
+export type AgentRequestStatus = 'PENDING' | 'ANSWERED' | 'CANCELLED';
+
+export interface AgentRequestOption {
+    id: string;
+    label: string;
+    description?: string | null;
+    /**
+     * For permission options, ACP's option kind: "allow_once",
+     * "allow_always", "reject_once" or "reject_always". Used to style the row.
+     */
+    kind?: string | null;
+}
+
+export interface AgentRequestQuestion {
+    id: string;
+    prompt: string;
+    /** Short label for the question (e.g. "Framework"). */
+    header?: string | null;
+    description?: string | null;
+    options: AgentRequestOption[];
+    /** More than one option may be picked. */
+    multiple?: boolean;
+    /** Offer a free-text answer alongside the options. */
+    freeform?: boolean;
+    optional?: boolean;
+}
+
+export interface AgentRequestAnswerValue {
+    /** Ids of the options picked. */
+    choices: string[];
+    /** The free-text answer, if one was written. */
+    text?: string;
+}
+
+export interface AgentRequestAnswer {
+    /** Keyed by question id. */
+    answers: Record<string, AgentRequestAnswerValue>;
+}
+
+export interface AgentRequest {
+    id: string;
+    kind: AgentRequestKind;
+    /** One line describing what is being asked, e.g. "Run npm install?". */
+    title: string;
+    /** Supporting detail, e.g. the command or the file being edited. */
+    detail?: string | null;
+    questions: AgentRequestQuestion[];
+    status: AgentRequestStatus;
+    answer?: AgentRequestAnswer | null;
+    /** The tool call this request is about, when it is about one. */
+    tool_call_id?: string | null;
+    /** Which agent asked. */
+    provider?: string | null;
+}
+
 /** A single newline-delimited-JSON event in the chat response stream. */
 export interface StreamEvent {
     type: StreamEventType;
     content?: string | null;
     action?: DisplayAction | null;
+    /** Set on REQUEST events. */
+    request?: AgentRequest | null;
     media?: MediaReference | null;
     usage?: Usage | null;
     provider?: string | null;

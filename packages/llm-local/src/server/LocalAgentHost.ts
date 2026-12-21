@@ -8,6 +8,7 @@
 // the resulting StreamEvents out to whichever client started the turn.
 // ---------------------------------------------------------------------------
 
+import { randomUUID } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import { dirname } from 'node:path';
 
@@ -15,6 +16,8 @@ import type { ChatMessageDto } from '@blue-orange-ai/foundations-llm-client';
 
 import {
     AccessMode,
+    AgentRequest,
+    AgentRequestAnswer,
     ClientMessage,
     ConfigAgentDto,
     HostMessage,
@@ -29,7 +32,7 @@ import {
 } from '../protocol';
 import { ClaudeCodeAdapter } from './adapters/ClaudeCodeAdapter';
 import { CodexAdapter } from './adapters/CodexAdapter';
-import { PermissionDecision, PermissionRequest, ProviderAdapter } from './ProviderAdapter';
+import { PermissionDecision, PermissionRequest, ProviderAdapter, UserQuestion } from './ProviderAdapter';
 
 // -- Thread bindings --------------------------------------------------------
 
@@ -99,18 +102,21 @@ export type PermissionHandler = (
 const READ_KINDS = new Set(['read', 'search', 'think', 'fetch']);
 const WRITE_KINDS = new Set([...READ_KINDS, 'edit', 'move']);
 
+/** Whether the access mode covers a tool call of this kind without asking. */
+export const isWithinAccess = (request: Pick<PermissionRequest, 'kind'>, access: AccessMode) =>
+    access === 'full-access' || (access === 'workspace-write' ? WRITE_KINDS : READ_KINDS).has(request.kind ?? '');
+
+const pickOption = (request: PermissionRequest, kinds: string[]) =>
+    request.options.find((o) => kinds.includes(o.kind))?.id ?? null;
+
 /**
- * The default answer to an agent's permission request when the app supplies
- * none: allow what the access mode covers, refuse the rest. Apps that want to
- * ask the user (an Electron dialog, an in-app prompt) pass `onPermissionRequest`.
+ * A non-interactive policy: allow what the access mode covers, refuse the
+ * rest. Pass it as `onPermissionRequest` to never ask the user.
  */
-export const accessPolicy: PermissionHandler = (request, access) => {
-    const allowed =
-        access === 'full-access' ||
-        (access === 'workspace-write' ? WRITE_KINDS : READ_KINDS).has(request.kind ?? '');
-    const pick = (kinds: string[]) => request.options.find((o) => kinds.includes(o.kind))?.id;
-    return (allowed ? pick(['allow_once', 'allow_always']) : pick(['reject_once', 'reject_always'])) ?? null;
-};
+export const accessPolicy: PermissionHandler = (request, access) =>
+    isWithinAccess(request, access)
+        ? pickOption(request, ['allow_once', 'allow_always'])
+        : pickOption(request, ['reject_once', 'reject_always']);
 
 // -- Host -------------------------------------------------------------------
 
@@ -129,7 +135,17 @@ export interface LocalAgentHostOptions {
     access?: AccessMode;
     /** Let the client pick a turn's access mode (default false: host decides). */
     allowClientAccess?: boolean;
+    /**
+     * Decide every permission request yourself (e.g. an Electron dialog, or
+     * `accessPolicy` to never ask). When omitted, calls the access mode covers
+     * are allowed and the rest follow `whenOutsideAccess`.
+     */
     onPermissionRequest?: PermissionHandler;
+    /**
+     * What happens to a tool call the access mode does not cover, when there is
+     * no `onPermissionRequest`: "ask" the user in the chat (default) or "deny" it.
+     */
+    whenOutsideAccess?: 'ask' | 'deny';
     threadStore?: ThreadStore;
     /** Cache adapter availability probes for this long (default 60s). */
     availabilityTtlMs?: number;
@@ -146,6 +162,12 @@ interface RunningTurn {
     controller: AbortController;
     conversationId?: string;
     connection?: object;
+}
+
+interface PendingRequest {
+    turnId: string;
+    request: AgentRequest;
+    settle: (answer: AgentRequestAnswer | null) => void;
 }
 
 export interface HostConnection {
@@ -165,6 +187,7 @@ const formatTranscript = (history: ChatMessageDto[] | undefined): string | undef
 export class LocalAgentHost {
     readonly adapters: ProviderAdapter[];
     private turns = new Map<string, RunningTurn>();
+    private requests = new Map<string, PendingRequest>();
     private threadStore: ThreadStore;
     private availability = new Map<string, { at: number; value: { available: boolean; reason?: string } }>();
     private log: NonNullable<LocalAgentHostOptions['log']>;
@@ -279,8 +302,14 @@ export class LocalAgentHost {
             ? this.options.resolveCwd(request.cwd, request)
             : request.cwd || this.options.cwd || process.cwd();
 
+        const guardedEmit = (event: StreamEvent) => {
+            if (!controller.signal.aborted) emit(event);
+        };
+
         try {
             const { adapter, model } = await this.resolveAdapter(request.model);
+            const ask = (kind: AgentRequest['kind'], question: UserQuestion) =>
+                this.askUser(turnId, adapter.id, kind, question, guardedEmit, controller.signal);
             const key = conversationId ? `${adapter.id}:${conversationId}` : undefined;
             const threadId = key ? await this.threadStore.get(key) : undefined;
 
@@ -297,20 +326,15 @@ export class LocalAgentHost {
                     signal: controller.signal,
                 },
                 {
-                    emit: (event) => {
-                        if (!controller.signal.aborted) emit(event);
-                    },
+                    emit: guardedEmit,
                     setThreadId: (id) => {
                         if (key && id !== threadId) {
                             Promise.resolve(this.threadStore.set(key, id)).catch((e) => this.log('thread store write failed', e));
                         }
                     },
                     requestPermission: (req) =>
-                        this.requestPermission(
-                            { ...req, providerId: adapter.id, conversationId },
-                            access,
-                            controller.signal,
-                        ),
+                        this.requestPermission({ ...req, providerId: adapter.id, conversationId }, access, controller.signal, ask),
+                    ask: (question) => ask('QUESTION', question),
                 },
             );
             return { status: controller.signal.aborted ? 'interrupted' : 'completed' };
@@ -323,16 +347,95 @@ export class LocalAgentHost {
         }
     }
 
-    private async requestPermission(request: PermissionRequest, access: AccessMode, signal: AbortSignal) {
+    private async requestPermission(
+        request: PermissionRequest,
+        access: AccessMode,
+        signal: AbortSignal,
+        ask: (kind: AgentRequest['kind'], question: UserQuestion) => Promise<AgentRequestAnswer | null>,
+    ): Promise<PermissionDecision> {
         if (signal.aborted) return null;
-        const handler = this.options.onPermissionRequest ?? accessPolicy;
-        const aborted = new Promise<null>((resolve) => signal.addEventListener('abort', () => resolve(null), { once: true }));
-        try {
-            return await Promise.race([Promise.resolve(handler(request, access)), aborted]);
-        } catch (err) {
-            this.log('permission handler failed', err);
-            return null;
+        const handler = this.options.onPermissionRequest;
+        if (handler) {
+            const aborted = new Promise<null>((resolve) => signal.addEventListener('abort', () => resolve(null), { once: true }));
+            try {
+                return await Promise.race([Promise.resolve(handler(request, access)), aborted]);
+            } catch (err) {
+                this.log('permission handler failed', err);
+                return null;
+            }
         }
+        if (isWithinAccess(request, access)) return pickOption(request, ['allow_once', 'allow_always']);
+        if (this.options.whenOutsideAccess === 'deny') return pickOption(request, ['reject_once', 'reject_always']);
+
+        const answer = await ask('PERMISSION', {
+            title: request.title,
+            detail: request.detail,
+            toolCallId: request.toolCallId,
+            questions: [
+                {
+                    id: 'decision',
+                    prompt: request.title,
+                    options: request.options.map((o) => ({ id: o.id, label: o.name, kind: o.kind })),
+                },
+            ],
+        });
+        return answer?.answers.decision?.choices[0] ?? null;
+    }
+
+    /**
+     * Show questions in the chat and wait for the answer. The request goes out
+     * as a PENDING REQUEST event and is re-emitted as ANSWERED / CANCELLED, so
+     * every window showing the turn stays in step.
+     */
+    private askUser(
+        turnId: string,
+        providerId: string,
+        kind: AgentRequest['kind'],
+        question: UserQuestion,
+        emit: (event: StreamEvent) => void,
+        signal: AbortSignal,
+    ): Promise<AgentRequestAnswer | null> {
+        if (signal.aborted) return Promise.resolve(null);
+        const request: AgentRequest = {
+            id: `req-${randomUUID()}`,
+            kind,
+            title: question.title,
+            detail: question.detail ?? null,
+            questions: question.questions,
+            status: 'PENDING',
+            tool_call_id: question.toolCallId ?? null,
+            provider: providerId,
+        };
+        return new Promise((resolve) => {
+            const settle = (answer: AgentRequestAnswer | null) => {
+                if (!this.requests.has(request.id)) return;
+                this.requests.delete(request.id);
+                signal.removeEventListener('abort', onAbort);
+                emit({
+                    type: 'REQUEST',
+                    request: { ...request, status: answer ? 'ANSWERED' : 'CANCELLED', answer },
+                    provider: providerId,
+                });
+                resolve(answer);
+            };
+            const onAbort = () => settle(null);
+            signal.addEventListener('abort', onAbort, { once: true });
+            this.requests.set(request.id, { turnId, request, settle });
+            emit({ type: 'REQUEST', request, provider: providerId });
+        });
+    }
+
+    /** Answer a pending request. Returns false when nothing was waiting for it. */
+    respondToRequest(requestId: string, answer: AgentRequestAnswer | null): boolean {
+        const pending = this.requests.get(requestId);
+        if (!pending) return false;
+        pending.settle(answer);
+        return true;
+    }
+
+    /** Requests currently waiting for the user (e.g. to show a badge or notification). */
+    pendingRequests(): AgentRequest[] {
+        return [...this.requests.values()].map((p) => p.request);
     }
 
     interruptTurn(turnId: string): boolean {
@@ -404,6 +507,10 @@ export class LocalAgentHost {
                     }
                     case 'interruptTurn':
                         return respond(id, async () => ({ interrupted: this.interruptTurn(params?.turnId) }));
+                    case 'respondToRequest':
+                        return respond(id, async () => ({
+                            accepted: this.respondToRequest(params?.requestId, params?.answer ?? null),
+                        }));
                     case 'forgetConversation':
                         return respond(id, async () => ({ forgotten: await this.forgetConversation(params?.conversationId) }));
                     default:

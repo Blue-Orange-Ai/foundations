@@ -10,7 +10,13 @@
 // be handed to `<LlmAgentProvider transport={...}>` instead of a `uri`.
 // ---------------------------------------------------------------------------
 
-import { ChatRequest, ConfigAgentDto, StreamEvent, ToolDefinition } from '../interfaces/AgentProtocol';
+import {
+    AgentRequestAnswer,
+    ChatRequest,
+    ConfigAgentDto,
+    StreamEvent,
+    ToolDefinition,
+} from '../interfaces/AgentProtocol';
 
 export interface ChatStreamHandlers {
     onEvent: (event: StreamEvent) => void;
@@ -34,4 +40,10 @@ export interface AgentTransport {
      * `onDone` / `onError`.
      */
     chat(request: ChatRequest, handlers: ChatStreamHandlers): ChatHandle;
+    /**
+     * Answer a REQUEST event (a question or approval) the agent is waiting
+     * on. `null` dismisses it. Optional: transports whose agents never ask
+     * leave it out, and the UI then shows requests read-only.
+     */
+    respond?(requestId: string, answer: AgentRequestAnswer | null): Promise<void>;
 }
