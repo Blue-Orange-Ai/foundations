@@ -6,7 +6,7 @@
 // Values persist in localStorage so a refresh keeps the chosen setup.
 // ---------------------------------------------------------------------------
 
-export type ScenarioKey = 'auto' | 'rich' | 'tools' | 'media' | 'code' | 'long' | 'error';
+export type ScenarioKey = 'auto' | 'rich' | 'tools' | 'media' | 'code' | 'diagram' | 'long' | 'error';
 
 export type LatencyKey = 'instant' | 'normal' | 'slow';
 

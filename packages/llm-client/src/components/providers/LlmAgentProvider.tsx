@@ -55,6 +55,13 @@ export interface LlmAgentConfig {
     thinking?: boolean;
     /** System prompt override applied to every turn. */
     systemPrompt?: string;
+    /**
+     * Tell the model it may answer with Mermaid diagrams, by appending
+     * `MERMAID_SYSTEM_PROMPT` to `systemPrompt` (default false). Diagrams in a
+     * reply are drawn either way. Without a `systemPrompt` the guidance is sent
+     * as the whole system prompt, which replaces the agent's default one.
+     */
+    diagramPrompt?: boolean;
     /** Branding shown on the centred welcome screen. */
     welcome?: WelcomeBranding;
     /** Starter prompts shown on the welcome screen. */

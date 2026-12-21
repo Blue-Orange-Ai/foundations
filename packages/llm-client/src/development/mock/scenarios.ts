@@ -413,7 +413,68 @@ const ERROR: MockScenario = {
     ],
 };
 
-export const SCENARIOS: MockScenario[] = [RICH, TOOLS, MEDIA, CODE, LONG, ERROR];
+// -- diagram ---------------------------------------------------------------
+
+const DIAGRAM: MockScenario = {
+    key: 'diagram',
+    label: 'Mermaid diagrams',
+    steps: [
+        {
+            kind: 'thinking',
+            text:
+                'A login flow is easiest to follow as a sequence of calls, and the token ' +
+                'lifecycle is a state machine — two small diagrams beat a page of prose.',
+        },
+        {
+            kind: 'text',
+            text: `Here is how sign-in works, end to end:
+
+\`\`\`mermaid
+sequenceDiagram
+    autonumber
+    participant U as User
+    participant C as llm-client
+    participant P as Passport
+    participant A as llm-agent
+    U->>C: Enter email + password
+    C->>P: POST /auth/login
+    P-->>C: Session cookie + access token
+    C->>A: POST /chat (Bearer token)
+    A->>P: Verify token
+    P-->>A: Valid (user, scopes)
+    A-->>C: Streamed reply
+\`\`\`
+
+The access token moves through a few states before it is thrown away:
+
+\`\`\`mermaid
+stateDiagram-v2
+    [*] --> Issued
+    Issued --> Active: first request
+    Active --> Refreshing: expires in < 60s
+    Refreshing --> Active: refresh ok
+    Refreshing --> Revoked: refresh rejected
+    Active --> Revoked: user signs out
+    Revoked --> [*]
+\`\`\`
+
+And the services involved, at a glance:
+
+\`\`\`mermaid
+flowchart LR
+    browser([Browser]) --> client[llm-client]
+    client -->|cookie| passport[(Passport)]
+    client -->|bearer| agent[llm-agent]
+    agent --> passport
+    agent --> media[(Media store)]
+\`\`\`
+
+**In short:** the client never stores the password; it holds a short-lived token and refreshes it before expiry.`,
+        },
+    ],
+};
+
+export const SCENARIOS: MockScenario[] = [RICH, TOOLS, MEDIA, CODE, DIAGRAM, LONG, ERROR];
 
 const BY_KEY: Record<string, MockScenario> = SCENARIOS.reduce((acc, scenario) => {
     acc[scenario.key] = scenario;
@@ -423,6 +484,7 @@ const BY_KEY: Record<string, MockScenario> = SCENARIOS.reduce((acc, scenario) =>
 /** Keyword routing used when the scenario is left on "auto". */
 const KEYWORDS: Array<{ match: RegExp; key: MockScenario['key'] }> = [
     { match: /\b(error|fail|failure|break|529|overload)\b/i, key: 'error' },
+    { match: /\b(diagram|flow ?chart|sequence|mermaid|state machine|architecture)\b/i, key: 'diagram' },
     { match: /\b(image|chart|graph|plot|picture|visuali[sz]e|attach|file|csv)\b/i, key: 'media' },
     { match: /\b(code|bug|debug|typescript|python|test|hook|refactor)\b/i, key: 'code' },
     { match: /\b(tool|repo|repository|migration|database|search the|run |grep)\b/i, key: 'tools' },

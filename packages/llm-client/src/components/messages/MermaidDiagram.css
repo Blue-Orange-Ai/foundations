@@ -1,0 +1,85 @@
+.blue-orange-llm-mermaid {
+    margin: 0.8em 0;
+    border: 1px solid var(--llm-border);
+    border-radius: 8px;
+    background: var(--llm-card-bg);
+    overflow: hidden;
+}
+
+.blue-orange-llm-mermaid-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 4px 2px 12px;
+    border-bottom: 1px solid var(--llm-border);
+    background: var(--llm-accent-soft);
+}
+
+.blue-orange-llm-mermaid-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--llm-muted);
+}
+
+.blue-orange-llm-mermaid-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.blue-orange-llm-mermaid-canvas {
+    display: flex;
+    justify-content: center;
+    padding: 16px;
+    overflow-x: auto;
+}
+
+.blue-orange-llm-mermaid-canvas svg {
+    max-width: 100%;
+    height: auto;
+}
+
+.blue-orange-llm-mermaid-note {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px 0;
+    font-size: 0.82rem;
+    color: var(--llm-muted);
+}
+
+.blue-orange-llm-mermaid-error {
+    color: var(--llm-danger);
+}
+
+.blue-orange-llm-mermaid .blue-orange-llm-mermaid-source {
+    margin: 0;
+    padding: 12px;
+    max-height: 360px;
+    overflow: auto;
+    background: transparent;
+    font-size: 0.85em;
+    line-height: 1.5;
+    white-space: pre;
+}
+
+.blue-orange-llm-mermaid .blue-orange-llm-mermaid-source code {
+    background: none;
+    border: none;
+    padding: 0;
+}
+
+.blue-orange-llm-mermaid-spin {
+    display: inline-block;
+    animation: blue-orange-llm-mermaid-spin 1s linear infinite;
+}
+
+@keyframes blue-orange-llm-mermaid-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
