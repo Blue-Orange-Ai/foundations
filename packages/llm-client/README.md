@@ -19,6 +19,9 @@ It gives you a complete window out of the box:
   does:
   - **Answer text** as markdown (via core `MarkdownText` — GFM, math, code
     highlighting + copy).
+  - **Mermaid diagrams** — ```` ```mermaid ```` fences are drawn as diagrams,
+    with a toolbar to view the source, copy it or download the SVG. See
+    [Diagrams](#diagrams).
   - **Thinking / reasoning** in a collapsible panel that streams live and
     auto-collapses when the answer begins.
   - **Tool calls / display actions** with a per-type icon, a
@@ -196,6 +199,44 @@ Notes:
 - Surfaces follow core's input treatment — 4px radius, the input background and
   border, a 1.5px focus outline — and the menus are core's own `ContextMenu`, so
   the prompt box sits alongside the rest of the library rather than beside it.
+
+## Diagrams
+
+Any ```` ```mermaid ```` fence in a reply is drawn with
+[mermaid](https://mermaid.js.org) — flowcharts, sequence, class, state and ER
+diagrams, Gantt charts, pies, mind maps, timelines and the rest. The text
+around a diagram still renders as markdown, and a fence that is still streaming
+shows its source until the closing fence arrives. Source that is not a valid
+diagram falls back to the code with mermaid's error. The theme follows the core
+`.dark` class.
+
+mermaid is loaded the first time a diagram appears, so a conversation without
+one never downloads it (in the ESM build; the UMD build carries it inline).
+
+**Getting the model to draw.** A model only writes diagrams if it knows it may.
+Set `diagramPrompt` to append `MERMAID_SYSTEM_PROMPT` to your `systemPrompt`:
+
+```tsx
+<LlmAgentProvider uri={uri} systemPrompt="You are a helpful assistant." diagramPrompt>
+    <Assistant />
+</LlmAgentProvider>
+```
+
+Without a `systemPrompt` the guidance is sent as the whole system prompt, which
+replaces the agent's default one. To place the text yourself, import
+`MERMAID_SYSTEM_PROMPT` or `withDiagramPrompt(prompt)`.
+
+**Security.** A reply can be steered by whatever the model read, so diagrams are
+drawn with mermaid's `strict` security level (labels sanitized, no click
+handlers or links), the CSS options a diagram's `%%{init}%%` directive could set
+are locked, and anything in the finished SVG that would load from the network
+(a CSS `url()`, `@import`, an external `href`) is removed. External images stay
+out unless `allowImages` is set, as for markdown.
+
+**Using it directly.** `MarkdownMessage` takes `diagrams={false}` to render
+mermaid fences as plain code. `MermaidDiagram` draws a single diagram from
+source, and `splitMermaid` / `renderMermaid` expose the splitting and the
+rendering on their own.
 
 ## Local development (simulated backend)
 

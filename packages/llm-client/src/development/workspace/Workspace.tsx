@@ -49,6 +49,11 @@ const SUGGESTIONS: Suggestion[] = [
         icon: 'ri-code-s-slash-line',
     },
     {
+        label: 'Draw me a diagram',
+        prompt: 'Draw a sequence diagram of how sign-in works, and the token lifecycle.',
+        icon: 'ri-flow-chart',
+    },
+    {
         label: 'Chart something for me',
         prompt: 'Chart actual revenue against forecast for the last seven quarters.',
         icon: 'ri-line-chart-line',

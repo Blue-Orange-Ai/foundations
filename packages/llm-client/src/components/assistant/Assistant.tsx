@@ -25,6 +25,7 @@ import {
 import { useChat } from '../../services/useChat';
 import { SessionSidebar } from '../sidebar/SessionSidebar';
 import { Thread } from '../thread/Thread';
+import { withDiagramPrompt } from '../../services/DiagramPrompt';
 import '../llm-theme.css';
 import './Assistant.css';
 
@@ -225,12 +226,13 @@ export const Assistant: React.FC<AssistantProps> = ({
                 typeof settingValues.temperature === 'number' ? settingValues.temperature : undefined,
             modes,
             toolIds: selectedToolIds.length > 0 ? selectedToolIds : undefined,
-            systemPrompt: config.systemPrompt,
+            systemPrompt: config.diagramPrompt ? withDiagramPrompt(config.systemPrompt) : config.systemPrompt,
             model: currentSession.model || defaultModel,
             extra: Object.keys(extra).length > 0 ? extra : undefined,
         };
     }, [
         config.systemPrompt,
+        config.diagramPrompt,
         currentSession.model,
         defaultModel,
         modes,

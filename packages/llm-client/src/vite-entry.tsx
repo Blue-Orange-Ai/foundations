@@ -36,6 +36,7 @@ export * from './components/messages/ActionBlock';
 export * from './components/messages/RequestBlock';
 export * from './components/messages/DiffView';
 export * from './components/messages/MediaView';
+export * from './components/messages/MermaidDiagram';
 
 // Services -------------------------------------------------------------------
 export * from './services/AgentTransport';
@@ -43,6 +44,9 @@ export * from './services/AgentClient';
 export * from './services/SessionStore';
 export * from './services/StreamAccumulator';
 export * from './services/LineDiff';
+export * from './services/MermaidSegments';
+export * from './services/MermaidRenderer';
+export * from './services/DiagramPrompt';
 export * from './services/useChat';
 export * from './services/useSpeechRecognition';
 

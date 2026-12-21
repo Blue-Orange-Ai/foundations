@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { MarkdownText } from '@blue-orange-ai/foundations-core';
 
+import { splitMermaid } from '../../services/MermaidSegments';
+import { MermaidDiagram } from './MermaidDiagram';
 import './MarkdownMessage.css';
 
 interface Props {
@@ -13,6 +15,11 @@ interface Props {
      * out without anyone clicking. Turn it on only when the text is trusted.
      */
     allowImages?: boolean;
+    /**
+     * Draws ```mermaid fences as diagrams (default true). Off, they render as
+     * ordinary code blocks.
+     */
+    diagrams?: boolean;
 }
 
 /**
@@ -21,9 +28,33 @@ interface Props {
  * code fences, GFM tables and math all render consistently and we don't
  * duplicate the toolchain. MarkdownText sanitizes what it renders, so links to
  * `javascript:` and similar never reach the page.
+ *
+ * Top-level ```mermaid fences are lifted out and drawn by `MermaidDiagram`;
+ * the markdown around them still goes through `MarkdownText`.
  */
-export const MarkdownMessage: React.FC<Props> = ({ text, allowImages = false }) => (
-    <div className="blue-orange-llm-markdown">
-        <MarkdownText allowImages={allowImages}>{text}</MarkdownText>
-    </div>
-);
+export const MarkdownMessage: React.FC<Props> = ({ text, allowImages = false, diagrams = true }) => {
+    const segments = useMemo(() => (diagrams ? splitMermaid(text) : null), [text, diagrams]);
+
+    return (
+        <div className="blue-orange-llm-markdown">
+            {!segments || (segments.length === 1 && segments[0].kind === 'markdown') ? (
+                <MarkdownText allowImages={allowImages}>{text}</MarkdownText>
+            ) : (
+                segments.map((segment, index) =>
+                    segment.kind === 'mermaid' ? (
+                        <MermaidDiagram
+                            key={index}
+                            code={segment.code}
+                            complete={segment.complete}
+                            allowImages={allowImages}
+                        />
+                    ) : (
+                        <MarkdownText key={index} allowImages={allowImages}>
+                            {segment.text}
+                        </MarkdownText>
+                    ),
+                )
+            )}
+        </div>
+    );
+};
