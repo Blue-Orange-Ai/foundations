@@ -15,6 +15,7 @@ import { AgentClient } from '../../services/AgentClient';
 import { AgentTransport } from '../../services/AgentTransport';
 import { SessionStore } from '../../services/SessionStore';
 import { Suggestion, WelcomeBranding } from '../../interfaces/ChatInterfaces';
+import { AttachmentStore } from '../../interfaces/AttachmentStore';
 import { ComposerConfig } from '../../interfaces/ComposerInterfaces';
 
 export interface MediaConfig {
@@ -47,8 +48,10 @@ export interface LlmAgentConfig {
     token?: string;
     /** Extra headers merged into every agent request. */
     headers?: Record<string, string>;
-    /** Media service configuration; required to enable attachments. */
+    /** Media service configuration. Attachments need this or an `attachmentStore`. */
     media?: MediaConfig;
+    /** Keeps attachments somewhere other than the media service. Keep it the same object between renders. */
+    attachmentStore?: AttachmentStore;
     /** Default model `name` (matches ConfigAgentDto.name from /config/models). */
     defaultModel?: string;
     /** Enable extended "thinking" by default. */
@@ -83,6 +86,7 @@ export interface LlmAgentConfig {
 interface LlmAgentContextValue {
     client: AgentTransport;
     media?: BlueOrangeMedia;
+    attachmentStore?: AttachmentStore;
     sessionStore: SessionStore;
     config: LlmAgentConfig;
 }
@@ -94,7 +98,7 @@ interface LlmAgentProviderProps extends LlmAgentConfig {
 }
 
 export const LlmAgentProvider: React.FC<LlmAgentProviderProps> = (props) => {
-    const { children, transport, ...config } = props;
+    const { children, transport, attachmentStore, ...config } = props;
 
     const client = useMemo<AgentTransport>(() => {
         if (transport) return transport;
@@ -117,10 +121,10 @@ export const LlmAgentProvider: React.FC<LlmAgentProviderProps> = (props) => {
     );
 
     const value = useMemo<LlmAgentContextValue>(
-        () => ({ client, media, sessionStore, config: { ...config, transport } }),
+        () => ({ client, media, attachmentStore, sessionStore, config: { ...config, transport, attachmentStore } }),
         // config is stable enough for our needs; stringify guards deep changes.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [client, media, sessionStore, JSON.stringify(config)],
+        [client, media, attachmentStore, sessionStore, JSON.stringify(config)],
     );
 
     return <LlmAgentContext.Provider value={value}>{children}</LlmAgentContext.Provider>;
@@ -138,5 +142,6 @@ const useCtx = (): LlmAgentContextValue => {
 export const useAgentClient = (): AgentTransport => useCtx().client;
 export const useAgentTransport = useAgentClient;
 export const useMediaClient = (): BlueOrangeMedia | undefined => useCtx().media;
+export const useAttachmentStore = (): AttachmentStore | undefined => useCtx().attachmentStore;
 export const useSessionStore = (): SessionStore => useCtx().sessionStore;
 export const useLlmConfig = (): LlmAgentConfig => useCtx().config;

@@ -10,6 +10,8 @@
 // ---------------------------------------------------------------------------
 
 import { ChildProcess } from 'node:child_process';
+import { promises as fs } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 
 import type {
     AgentCommand,
@@ -20,6 +22,7 @@ import type {
     StreamEvent,
 } from '@blue-orange-ai/foundations-llm-client';
 
+import { readInlineImage, TurnAttachment } from '../attachments';
 import { acpKindToDisplayType, actionEvent, toDisplayText, truncate } from '../actions';
 import { JsonRpcPeer } from '../jsonrpc';
 import { collectTail, CommandSpec, probeCommand, spawnAgent, terminate } from '../process';
@@ -39,6 +42,28 @@ export interface AcpAdapterOptions extends CommandSpec {
 }
 
 export const ACP_PROTOCOL_VERSION = 1;
+
+/** Agents pass these on as they are, and the APIs behind them take 5 MB of base64. */
+const MAX_INLINE_BYTES = 3.75 * 1024 * 1024;
+
+/**
+ * Attachments as ACP content: a picture or sound itself where the agent says it
+ * takes them, else a link to the file, which every agent has to accept.
+ */
+export const acpAttachments = (attachments: TurnAttachment[] | undefined, capabilities: any): Promise<unknown[]> =>
+    Promise.all(
+        (attachments || []).map(async (a) => {
+            const uri = pathToFileURL(a.path).href;
+            if (capabilities?.image) {
+                const image = await readInlineImage(a, MAX_INLINE_BYTES);
+                if (image) return { type: 'image', mimeType: image.mimeType, data: image.data, uri };
+            }
+            if (capabilities?.audio && a.contentType.startsWith('audio/') && a.size <= MAX_INLINE_BYTES) {
+                return { type: 'audio', mimeType: a.contentType, data: (await fs.readFile(a.path)).toString('base64') };
+            }
+            return { type: 'resource_link', uri, name: a.name, mimeType: a.contentType, size: a.size };
+        }),
+    );
 
 interface ToolCallState {
     id: string;
@@ -352,11 +377,14 @@ export class AcpAdapter implements ProviderAdapter {
             .filter(Boolean)
             .join('\n\n');
 
+        const files = await acpAttachments(input.attachments, this.agentCapabilities.promptCapabilities);
+        if (input.signal.aborted) return;
+
         this.active.set(sessionId, { ctx, mapper: new AcpUpdateMapper(this.id) });
         const onAbort = () => peer.notify('session/cancel', { sessionId });
         input.signal.addEventListener('abort', onAbort, { once: true });
         try {
-            const result = await peer.request('session/prompt', { sessionId, prompt: [{ type: 'text', text }] });
+            const result = await peer.request('session/prompt', { sessionId, prompt: [...(text || !files.length ? [{ type: 'text', text }] : []), ...files] });
             if (result?.stopReason === 'refusal') throw new Error(`${this.displayName} refused to continue.`);
         } catch (err) {
             if (input.signal.aborted) return;

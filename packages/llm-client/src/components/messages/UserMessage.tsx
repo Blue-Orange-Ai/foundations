@@ -22,6 +22,7 @@ export const UserMessage: React.FC<Props> = ({ message }) => {
                                 key={a.uuid}
                                 compact
                                 media={{
+                                    uuid: a.uuid,
                                     filename: a.filename,
                                     contentType: a.contentType,
                                     url: a.url,

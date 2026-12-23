@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Image, Pdf, sanitizeMediaUrl, sanitizeUrl } from '@blue-orange-ai/foundations-core';
 
-import { useMediaClient } from '../providers/LlmAgentProvider';
+import { useAttachmentStore, useMediaClient } from '../providers/LlmAgentProvider';
+import { Attachment } from '../../interfaces/ChatInterfaces';
 import './MediaView.css';
 
 export interface MediaViewData {
+    /** An attachment's, for the app's attachment store. */
+    uuid?: string | null;
     filename?: string | null;
     contentType?: string | null;
     mediaType?: string | null;
@@ -26,6 +29,9 @@ const isImage = (m: MediaViewData): boolean =>
 const isPdf = (m: MediaViewData): boolean =>
     (m.mediaType || '').toUpperCase() === 'PDF' || m.contentType === 'application/pdf';
 
+const isType = (m: MediaViewData, type: 'video' | 'audio'): boolean =>
+    (m.mediaType || '').toUpperCase() === type.toUpperCase() || (m.contentType || '').startsWith(`${type}/`);
+
 const humanSize = (bytes?: number | null): string => {
     if (!bytes && bytes !== 0) return '';
     if (bytes < 1024) return `${bytes} B`;
@@ -33,23 +39,46 @@ const humanSize = (bytes?: number | null): string => {
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 };
 
+const asAttachment = (m: MediaViewData): Partial<Attachment> => ({
+    filename: m.filename || 'attachment',
+    contentType: m.contentType || '',
+    size: m.size ?? undefined,
+});
+
 /**
- * Resolves a media reference to a displayable URL through `BlueOrangeMedia`
- * (the required media interface from the clients package) and renders it —
- * inline image, embedded PDF, or a download chip for everything else.
+ * Resolves a media reference to a displayable URL — through the app's
+ * attachment store, else `BlueOrangeMedia` — and renders it: inline image,
+ * video or audio player, embedded PDF, or a download chip for everything else.
  */
 export const MediaView: React.FC<Props> = ({ media, height = 240, compact }) => {
     const mediaClient = useMediaClient();
+    const store = useAttachmentStore();
+    /** From the app's own store, which may use a protocol of its own. */
+    const [storedUrl, setStoredUrl] = useState<string | undefined>();
     const [resolvedUrl, setUrl] = useState<string | undefined>(media.url || undefined);
     // The URL is part of the message (a model or another participant can put
     // anything there), so only a real download location is linked to or shown.
-    const url = sanitizeUrl(resolvedUrl, { protocols: ['http:', 'https:', 'blob:'] });
+    const url = storedUrl ?? sanitizeUrl(resolvedUrl, { protocols: ['http:', 'https:', 'blob:'] });
     // An inline image may also be a raster data: URL (never SVG).
-    const imageUrl = sanitizeMediaUrl(resolvedUrl);
+    const imageUrl = storedUrl ?? sanitizeMediaUrl(resolvedUrl);
     const [failed, setFailed] = useState(false);
 
     useEffect(() => {
         let cancelled = false;
+        setFailed(false);
+        setStoredUrl(undefined);
+        if (store?.getUrl && media.uuid) {
+            Promise.resolve(store.getUrl({ ...asAttachment(media), uuid: media.uuid }))
+                .then((resolved) => {
+                    if (!cancelled) setStoredUrl(resolved);
+                })
+                .catch(() => {
+                    if (!cancelled) setFailed(true);
+                });
+            return () => {
+                cancelled = true;
+            };
+        }
         if (media.url) {
             setUrl(media.url);
             return;
@@ -67,17 +96,69 @@ export const MediaView: React.FC<Props> = ({ media, height = 240, compact }) => 
         return () => {
             cancelled = true;
         };
-    }, [media, mediaClient, height]);
+        // The caller often makes `media` anew on each render, so its fields count.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [media.uuid, media.url, media.mediaId, media.contentType, media.mediaType, mediaClient, store, height]);
 
     const name = media.filename || 'attachment';
 
-    if (isImage(media) && imageUrl && !failed) {
-        const image = <Image src={imageUrl} alt={name} height={compact ? 64 : height} borderRadius="8px" fit="cover" />;
+    const open =
+        store?.open && media.uuid ? () => store.open!({ ...asAttachment(media), uuid: media.uuid! }) : undefined;
+
+    /** What it shows, as a way to see all of it. */
+    const linked = (content: React.ReactNode, className: string) => {
+        if (open) {
+            return (
+                <button type="button" className={`${className} blue-orange-llm-media-open`} onClick={open} title={`Open ${name}`}>
+                    {content}
+                </button>
+            );
+        }
         return url ? (
-            <a href={url} target="_blank" rel="noopener noreferrer" className="blue-orange-llm-media-image-link">
-                {image}
+            <a href={url} target="_blank" rel="noopener noreferrer" className={className}>
+                {content}
             </a>
-        ) : image;
+        ) : (
+            <>{content}</>
+        );
+    };
+
+    if (isImage(media) && imageUrl && !failed) {
+        return linked(
+            storedUrl ? (
+                // Core's Image only loads the protocols it knows.
+                <img
+                    className="blue-orange-llm-media-image"
+                    src={storedUrl}
+                    alt={name}
+                    style={{ height: compact ? 64 : height }}
+                    onError={() => setFailed(true)}
+                />
+            ) : (
+                <Image src={imageUrl} alt={name} height={compact ? 64 : height} borderRadius="8px" fit="cover" />
+            ),
+            'blue-orange-llm-media-image-link',
+        );
+    }
+
+    if (isType(media, 'video') && url && !failed) {
+        return (
+            <video
+                className="blue-orange-llm-media-video"
+                src={url}
+                controls
+                preload="metadata"
+                aria-label={name}
+                style={{ maxHeight: compact ? 180 : height }}
+                onError={() => setFailed(true)}
+            />
+        );
+    }
+
+    if (isType(media, 'audio') && url && !failed) {
+        return (
+            <audio className="blue-orange-llm-media-audio" src={url} controls preload="metadata" aria-label={name} onError={() => setFailed(true)} />
+        );
     }
 
     if (isPdf(media) && url && !compact) {
@@ -93,9 +174,9 @@ export const MediaView: React.FC<Props> = ({ media, height = 240, compact }) => 
         ? 'ri-image-line'
         : isPdf(media)
         ? 'ri-file-pdf-2-line'
-        : (media.contentType || '').startsWith('audio/')
+        : isType(media, 'audio')
         ? 'ri-music-2-line'
-        : (media.contentType || '').startsWith('video/')
+        : isType(media, 'video')
         ? 'ri-film-line'
         : 'ri-file-3-line';
 
@@ -108,15 +189,9 @@ export const MediaView: React.FC<Props> = ({ media, height = 240, compact }) => 
                     <span className="blue-orange-llm-media-chip-size">{humanSize(media.size)}</span>
                 ) : null}
             </div>
-            {url && <i className="ri-download-line blue-orange-llm-media-chip-dl" />}
+            {url && !open && <i className="ri-download-line blue-orange-llm-media-chip-dl" />}
         </div>
     );
 
-    return url ? (
-        <a href={url} target="_blank" rel="noopener noreferrer" className="blue-orange-llm-media-chip-link">
-            {chip}
-        </a>
-    ) : (
-        chip
-    );
+    return linked(chip, 'blue-orange-llm-media-chip-link');
 };

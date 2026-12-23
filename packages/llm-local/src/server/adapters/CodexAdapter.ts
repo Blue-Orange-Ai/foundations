@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // CodexAdapter — drives the OpenAI `codex` CLI non-interactively.
 //
-// One process per turn: `codex exec --json [-m model] -s <sandbox> -C <cwd>
+// One process per turn: `codex exec [-i image] --json [-m model] -s <sandbox> -C <cwd>
 // [resume <thread>] -`, prompt on stdin. The JSONL stream reports
 // `thread.started` (bound to the conversation so the next turn resumes it),
 // `item.*` lifecycle events for messages, reasoning, commands, file changes,
@@ -12,6 +12,7 @@
 import type { StreamEvent } from '@blue-orange-ai/foundations-llm-client';
 
 import { AccessMode } from '../../protocol';
+import { attachmentNote, imageTypeOf, pathFrom } from '../attachments';
 import { actionEvent, truncate } from '../actions';
 import {
     collectTail,
@@ -208,9 +209,11 @@ export class CodexAdapter implements ProviderAdapter {
         return this.options.models ?? DEFAULT_CODEX_MODELS;
     }
 
-    buildArgs(input: TurnInput): string[] {
-        // Options belong to `exec`, before the `resume` subcommand.
-        const args = ['exec', '--json', '-s', this.options.sandbox ?? ACCESS_TO_SANDBOX[input.access], '-C', input.cwd];
+    /** `images` are paths from the agent's folder, or absolute. */
+    buildArgs(input: TurnInput, images: string[] = []): string[] {
+        // Options belong to `exec`, before the `resume` subcommand. `-i` takes every
+        // word up to the next option, so it must not come last.
+        const args = ['exec', ...images.flatMap((path) => ['-i', path]), '--json', '-s', this.options.sandbox ?? ACCESS_TO_SANDBOX[input.access], '-C', input.cwd];
         if (this.options.skipGitRepoCheck !== false) args.push('--skip-git-repo-check');
         if (input.model && input.model !== 'default') args.push('-m', input.model);
         if (input.request.effort) args.push('-c', `model_reasoning_effort="${input.request.effort}"`);
@@ -221,7 +224,15 @@ export class CodexAdapter implements ProviderAdapter {
     }
 
     async runTurn(input: TurnInput, ctx: TurnContext): Promise<void> {
-        const child = spawnAgent(this.spec, this.buildArgs(input), { cwd: input.cwd });
+        const attached = input.attachments || [];
+        const types = await Promise.all(attached.map(imageTypeOf));
+        const images = attached
+            .filter((_, i) => types[i])
+            .map((a) => pathFrom(input.cwd, a.path))
+            // Codex splits the option at commas; such a picture is still named in the note.
+            .filter((path) => !path.includes(','));
+        if (input.signal.aborted) return;
+        const child = spawnAgent(this.spec, this.buildArgs(input, images), { cwd: input.cwd });
         const stderr = collectTail(child.stderr);
         const mapper = new CodexEventMapper(input.model && input.model !== 'default' ? input.model : undefined);
 
@@ -236,7 +247,7 @@ export class CodexAdapter implements ProviderAdapter {
         // Codex has no system-prompt flag: prefix it on the first turn of a thread.
         const systemPrompt = input.threadId ? undefined : input.request.system_prompt;
         const transcript = input.threadId ? undefined : input.transcript;
-        const parts = [systemPrompt, transcript, input.prompt].filter(Boolean);
+        const parts = [systemPrompt, transcript, attachmentNote(attached, input.cwd), input.prompt].filter(Boolean);
         child.stdin!.on('error', () => undefined);
         child.stdin!.end(parts.join('\n\n'));
 

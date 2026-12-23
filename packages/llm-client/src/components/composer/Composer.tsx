@@ -8,7 +8,8 @@
 //
 // Every control is optional and configured through `ComposerConfig`, so a
 // consumer can ship all of it, none of it, or splice in their own nodes with
-// `leftSlot` / `rightSlot`. Attachments still upload through `BlueOrangeMedia`.
+// `leftSlot` / `rightSlot`. Attachments upload through `BlueOrangeMedia`, or the
+// provider's `attachmentStore`; they can be picked, pasted, or dropped on the chat.
 // ---------------------------------------------------------------------------
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -27,7 +28,7 @@ import {
     defaultSettingValues,
 } from '../../interfaces/ComposerInterfaces';
 import { useSpeechRecognition } from '../../services/useSpeechRecognition';
-import { useLlmConfig, useMediaClient } from '../providers/LlmAgentProvider';
+import { useAttachmentStore, useLlmConfig, useMediaClient } from '../providers/LlmAgentProvider';
 import { AttachmentPreview } from './AttachmentPreview';
 import { ComposerAddMenu } from './ComposerAddMenu';
 import { ComposerCommandMenu, matchCommands, slashQuery } from './ComposerCommandMenu';
@@ -48,7 +49,14 @@ export interface ComposerProps extends ComposerConfig {
 
 interface LocalAttachment extends Attachment {
     localId: string;
+    /** An object URL of a picture, for its thumbnail. */
+    thumbnail?: string;
 }
+
+const releaseThumbnails = (attachments: LocalAttachment[]) =>
+    attachments.forEach((a) => a.thumbnail && URL.revokeObjectURL(a.thumbnail));
+
+const holdsFiles = (data: DataTransfer | null) => Boolean(data && Array.from(data.types).includes('Files'));
 
 const MAX_TEXTAREA_HEIGHT = 220;
 
@@ -82,6 +90,7 @@ export const Composer: React.FC<ComposerProps> = ({
     rightSlot,
 }) => {
     const media = useMediaClient();
+    const store = useAttachmentStore();
     const config = useLlmConfig();
     const [text, setText] = useState('');
     const [attachments, setAttachments] = useState<LocalAttachment[]>([]);
@@ -96,6 +105,10 @@ export const Composer: React.FC<ComposerProps> = ({
     const [commandIndex, setCommandIndex] = useState(0);
     const [commandsDismissed, setCommandsDismissed] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const rootRef = useRef<HTMLDivElement>(null);
+    const [dropping, setDropping] = useState(false);
+    /** Taken off the message while still uploading. */
+    const removedRef = useRef(new Set<string>());
     /** Text present when dictation started, so results can be appended to it. */
     const voiceBaseRef = useRef('');
 
@@ -118,7 +131,7 @@ export const Composer: React.FC<ComposerProps> = ({
 
     // -- Attachments -------------------------------------------------------
 
-    const attachmentsEnabled = attachmentConfig?.enabled ?? Boolean(media);
+    const attachmentsEnabled = attachmentConfig?.enabled ?? Boolean(media || store);
     const accept = attachmentConfig?.accept || 'all';
     const multiple = attachmentConfig?.multiple ?? true;
 
@@ -136,12 +149,26 @@ export const Composer: React.FC<ComposerProps> = ({
                 contentType: file.type,
                 size: file.size,
                 progress: 0,
+                thumbnail: file.type.startsWith('image/') ? URL.createObjectURL(file) : undefined,
             };
             setAttachments((prev) => [...prev, placeholderAtt]);
 
             const maxSizeMb = attachmentConfig?.maxSizeMb;
             if (maxSizeMb !== undefined && file.size > maxSizeMb * 1024 * 1024) {
                 patchAttachment(localId, { error: `Larger than ${maxSizeMb}MB`, progress: undefined });
+                return;
+            }
+            if (store) {
+                store
+                    .upload(file, (pct) => patchAttachment(localId, { progress: Math.min(pct, 99) }))
+                    .then((stored) => {
+                        if (removedRef.current.delete(localId)) store.remove?.(stored);
+                        else patchAttachment(localId, { ...stored, progress: 100 });
+                    })
+                    .catch((err: Error) => {
+                        removedRef.current.delete(localId);
+                        patchAttachment(localId, { error: err?.message || 'Upload failed', progress: undefined });
+                    });
                 return;
             }
             if (!media) {
@@ -170,7 +197,7 @@ export const Composer: React.FC<ComposerProps> = ({
                 });
         },
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [media, config.media, attachmentConfig?.maxSizeMb],
+        [media, store, config.media, attachmentConfig?.maxSizeMb],
     );
 
     const handleFileInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -185,8 +212,62 @@ export const Composer: React.FC<ComposerProps> = ({
     }, []);
 
     const removeAttachment = (localId: string) => {
+        const removed = attachments.find((a) => a.localId === localId);
+        if (!removed) return;
+        releaseThumbnails([removed]);
+        if (removed.uuid) store?.remove?.(removed);
+        else if (!removed.error) removedRef.current.add(localId);
         setAttachments((prev) => prev.filter((a) => a.localId !== localId));
     };
+
+    const attachmentsRef = useRef(attachments);
+    attachmentsRef.current = attachments;
+    useEffect(() => () => releaseThumbnails(attachmentsRef.current), []);
+
+    // -- Paste and drop ----------------------------------------------------
+
+    const acceptsFiles = attachmentsEnabled && !disabled && (attachmentConfig?.pasteAndDrop ?? true);
+    const uploadRef = useRef(uploadFile);
+    uploadRef.current = uploadFile;
+
+    const handlePaste = (event: React.ClipboardEvent) => {
+        const files = Array.from(event.clipboardData?.files || []);
+        // Text copied from an office app comes with a picture of itself; the text is what was meant.
+        if (!acceptsFiles || !files.length || event.clipboardData.getData('text/plain')) return;
+        event.preventDefault();
+        files.forEach(uploadFile);
+    };
+
+    // Files can be dropped anywhere on the chat, not only on the prompt box.
+    useEffect(() => {
+        const root = rootRef.current;
+        const target = root?.closest<HTMLElement>('.blue-orange-llm-thread') ?? root;
+        if (!acceptsFiles || !target) return undefined;
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const over = (event: DragEvent) => {
+            if (!holdsFiles(event.dataTransfer)) return;
+            event.preventDefault();
+            event.dataTransfer!.dropEffect = 'copy';
+            setDropping(true);
+            // `dragover` repeats while the files are held here; `dragleave` also fires between children.
+            clearTimeout(timer);
+            timer = setTimeout(() => setDropping(false), 300);
+        };
+        const drop = (event: DragEvent) => {
+            if (!holdsFiles(event.dataTransfer)) return;
+            event.preventDefault();
+            clearTimeout(timer);
+            setDropping(false);
+            Array.from(event.dataTransfer!.files).forEach((file) => uploadRef.current(file));
+        };
+        target.addEventListener('dragover', over);
+        target.addEventListener('drop', drop);
+        return () => {
+            clearTimeout(timer);
+            target.removeEventListener('dragover', over);
+            target.removeEventListener('drop', drop);
+        };
+    }, [acceptsFiles]);
 
     // -- Dictation ---------------------------------------------------------
 
@@ -216,7 +297,7 @@ export const Composer: React.FC<ComposerProps> = ({
 
     const menuItems = useMemo<ComposerMenuItem[]>(() => {
         const provided = menu?.items || [];
-        const includeAttach = (menu?.includeAttachFile ?? true) && attachmentsEnabled;
+        const includeAttach = (menu?.includeAttachFile ?? true) && attachmentsEnabled && !attachmentConfig?.button;
         if (!includeAttach) return provided;
         const attachItem: ComposerMenuItem = {
             id: 'attach-file',
@@ -225,7 +306,7 @@ export const Composer: React.FC<ComposerProps> = ({
             kind: 'file',
         };
         return [attachItem, ...provided];
-    }, [menu?.items, menu?.includeAttachFile, menu?.attachLabel, attachmentsEnabled]);
+    }, [menu?.items, menu?.includeAttachFile, menu?.attachLabel, attachmentsEnabled, attachmentConfig?.button]);
 
     const menuEnabled = (menu?.enabled ?? true) && menuItems.length > 0;
 
@@ -275,9 +356,10 @@ export const Composer: React.FC<ComposerProps> = ({
         const ready = attachments
             .filter((a) => a.uuid && !a.error)
             // eslint-disable-next-line @typescript-eslint/no-unused-vars
-            .map(({ localId, ...rest }) => rest as Attachment);
+            .map(({ localId, thumbnail, ...rest }) => rest as Attachment);
         onSend(text.trim(), ready);
         setText('');
+        releaseThumbnails(attachments);
         setAttachments([]);
         voiceBaseRef.current = '';
     };
@@ -336,6 +418,8 @@ export const Composer: React.FC<ComposerProps> = ({
     const showVoice =
         voiceEnabled && (speech.supported || (voice?.hideWhenUnsupported ?? true) === false);
 
+    const hint = attachments.length > 0 ? attachmentConfig?.hint?.(attachments.filter((a) => !a.error)) : undefined;
+
     const voiceLabel = !speech.supported
         ? 'Dictation is not supported in this browser'
         : speech.error
@@ -380,6 +464,19 @@ export const Composer: React.FC<ComposerProps> = ({
                     width={menu?.width}
                     disabled={disabled}
                 />
+            )}
+            {attachmentsEnabled && attachmentConfig?.button && (
+                <SimpleTooltip label={menu?.attachLabel || 'Add photos and files'}>
+                    <button
+                        type="button"
+                        className="blue-orange-llm-composer-plus"
+                        onClick={openFilePicker}
+                        disabled={disabled}
+                        aria-label={menu?.attachLabel || 'Add photos and files'}
+                    >
+                        <i className="ri-attachment-2" />
+                    </button>
+                </SimpleTooltip>
             )}
             {(quickActions || []).map((action) => (
                 <SimpleTooltip key={action.id} label={action.tooltip || action.label}>
@@ -470,15 +567,22 @@ export const Composer: React.FC<ComposerProps> = ({
             aria-expanded={commandsOpen}
             aria-autocomplete={commands?.items?.length ? 'list' : undefined}
             onKeyDown={handleKeyDown}
+            onPaste={handlePaste}
         />
     );
 
     return (
         <div
+            ref={rootRef}
             className={`blue-orange-llm-composer blue-orange-llm-composer-${layout}${
-                className ? ` ${className}` : ''
-            }`}
+                dropping ? ' blue-orange-llm-composer-dropping' : ''
+            }${className ? ` ${className}` : ''}`}
         >
+            {dropping && (
+                <div className="blue-orange-llm-composer-drop">
+                    <i className="ri-attachment-2" /> Drop to attach
+                </div>
+            )}
             {commandsOpen && (
                 <ComposerCommandMenu
                     commands={commandMatches}
@@ -493,9 +597,11 @@ export const Composer: React.FC<ComposerProps> = ({
                         <AttachmentPreview
                             key={a.localId}
                             attachment={a}
+                            thumbnail={a.thumbnail}
                             onRemove={() => removeAttachment(a.localId)}
                         />
                     ))}
+                    {hint && <div className="blue-orange-llm-composer-attach-hint">{hint}</div>}
                 </div>
             )}
 

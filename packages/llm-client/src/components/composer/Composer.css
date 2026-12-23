@@ -83,6 +83,11 @@
     flex: 0 0 auto;
 }
 
+/* The attach button keeps its width when the row is tight. */
+.blue-orange-llm-composer-controls-left > .blue-orange-simple-tooltip {
+    flex-shrink: 0;
+}
+
 /* The "+" button — core's icon-button geometry with the composer's 4px radius. */
 .blue-orange-llm-composer-plus {
     flex-shrink: 0;
@@ -401,6 +406,36 @@
     color: var(--llm-text);
     font-size: 1.1rem;
     flex-shrink: 0;
+}
+
+.blue-orange-llm-attach-thumb {
+    width: 28px;
+    height: 28px;
+    margin: -3px 0 -3px -4px;
+    border-radius: 3px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.blue-orange-llm-composer-attach-hint {
+    flex-basis: 100%;
+    font-size: 0.75rem;
+    color: var(--llm-muted);
+}
+
+.blue-orange-llm-composer-drop {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: inherit;
+    background: var(--llm-card-bg);
+    color: var(--llm-text);
+    font-size: 0.9rem;
+    pointer-events: none;
 }
 
 .blue-orange-llm-attach-name {

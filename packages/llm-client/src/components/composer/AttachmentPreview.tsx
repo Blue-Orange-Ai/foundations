@@ -5,6 +5,8 @@ import './Composer.css';
 
 interface Props {
     attachment: Attachment;
+    /** A URL of the picture, shown instead of the file icon. */
+    thumbnail?: string;
     onRemove: () => void;
 }
 
@@ -17,7 +19,7 @@ const iconFor = (contentType?: string): string => {
     return 'ri-file-3-line';
 };
 
-export const AttachmentPreview: React.FC<Props> = ({ attachment, onRemove }) => {
+export const AttachmentPreview: React.FC<Props> = ({ attachment, thumbnail, onRemove }) => {
     const uploading =
         attachment.progress !== undefined && attachment.progress < 100 && !attachment.error;
 
@@ -26,14 +28,19 @@ export const AttachmentPreview: React.FC<Props> = ({ attachment, onRemove }) => 
             className={`blue-orange-llm-attach-preview${
                 attachment.error ? ' blue-orange-llm-attach-preview-error' : ''
             }`}
+            title={attachment.error ? `${attachment.filename}: ${attachment.error}` : attachment.filename}
         >
-            <i className={`${iconFor(attachment.contentType)} blue-orange-llm-attach-icon`} />
+            {thumbnail ? (
+                <img className="blue-orange-llm-attach-thumb" src={thumbnail} alt="" />
+            ) : (
+                <i className={`${iconFor(attachment.contentType)} blue-orange-llm-attach-icon`} />
+            )}
             <span className="blue-orange-llm-attach-name">{attachment.filename}</span>
 
             {uploading && (
                 <span className="blue-orange-llm-attach-progress">{Math.round(attachment.progress || 0)}%</span>
             )}
-            {attachment.error && <i className="ri-error-warning-line blue-orange-llm-attach-err-icon" />}
+            {attachment.error && <i className="ri-error-warning-line blue-orange-llm-attach-err-icon" role="img" aria-label={attachment.error} />}
 
             <button type="button" className="blue-orange-llm-attach-remove" onClick={onRemove} aria-label="Remove">
                 <i className="ri-close-line" />

@@ -71,3 +71,29 @@
     color: var(--llm-muted);
     flex-shrink: 0;
 }
+
+.blue-orange-llm-media-image {
+    display: block;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.blue-orange-llm-media-video {
+    max-width: 100%;
+    border-radius: 8px;
+    background: #000;
+}
+
+.blue-orange-llm-media-audio {
+    width: 300px;
+    max-width: 100%;
+}
+
+.blue-orange-llm-media-open {
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}

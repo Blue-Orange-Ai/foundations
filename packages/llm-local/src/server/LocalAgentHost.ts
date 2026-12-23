@@ -33,6 +33,7 @@ import {
 } from '../protocol';
 import { ClaudeCodeAdapter } from './adapters/ClaudeCodeAdapter';
 import { CodexAdapter } from './adapters/CodexAdapter';
+import { attachmentNote, TurnAttachment } from './attachments';
 import { PermissionDecision, PermissionRequest, ProviderAdapter, UserQuestion } from './ProviderAdapter';
 
 // -- Thread bindings --------------------------------------------------------
@@ -132,6 +133,14 @@ export interface LocalAgentHostOptions {
      * UI is not fully trusted.
      */
     resolveCwd?: (requested: string | undefined, request: LocalTurnRequest) => string;
+    /**
+     * Find the files behind a message's attachment ids (`ChatRequest.attachments`:
+     * whatever uuid the app's upload gave them). The ids come from the client, so
+     * check that each one names a file the user really attached. Throw when a file
+     * is missing: the turn then fails with that message. Without this option local
+     * agents get no attachments.
+     */
+    resolveAttachments?: (ids: string[], request: LocalTurnRequest) => Promise<TurnAttachment[]> | TurnAttachment[];
     /** Default access mode (default "workspace-write"). */
     access?: AccessMode;
     /** Let the client pick a turn's access mode (default false: host decides). */
@@ -177,10 +186,11 @@ export interface HostConnection {
     close(): void;
 }
 
-const formatTranscript = (history: ChatMessageDto[] | undefined): string | undefined => {
-    const lines = (history || [])
-        .filter((m) => m.content?.trim())
-        .map((m) => `${m.message_type === 'PROMPT' ? 'User' : 'Assistant'}: ${m.content.trim()}`);
+const formatTranscript = (history: { message: ChatMessageDto; files?: string }[]): string | undefined => {
+    const lines = history
+        .map(({ message: m, files }) => ({ who: m.message_type === 'PROMPT' ? 'User' : 'Assistant', text: [m.content?.trim(), files].filter(Boolean).join('\n') }))
+        .filter((m) => m.text)
+        .map((m) => `${m.who}: ${m.text}`);
     if (!lines.length) return undefined;
     return `<conversation_so_far>\n${lines.join('\n\n')}\n</conversation_so_far>\n\nContinue the conversation. The user's new message:`;
 };
@@ -273,6 +283,34 @@ export class LocalAgentHost {
         throw new Error('No local agent is installed. Install Claude Code or Codex, or configure an ACP agent.');
     }
 
+    // -- Attachments ------------------------------------------------------
+
+    private async resolveAttachments(request: LocalTurnRequest): Promise<TurnAttachment[]> {
+        const ids = request.attachments || [];
+        if (!ids.length) return [];
+        if (!this.options.resolveAttachments) {
+            this.log('a message has attachments, but the host has no resolveAttachments; the agent does not get them');
+            return [];
+        }
+        return this.options.resolveAttachments(ids, request);
+    }
+
+    /** The conversation so far, with the files that came with each message as far as they are still there. */
+    private async transcriptOf(request: LocalTurnRequest, cwd: string): Promise<string | undefined> {
+        const { resolveAttachments } = this.options;
+        return formatTranscript(
+            await Promise.all(
+                (request.history || []).map(async (message) => {
+                    if (!message.attachments?.length || !resolveAttachments) return { message };
+                    const files = await Promise.resolve()
+                        .then(() => resolveAttachments(message.attachments!, request))
+                        .catch(() => []);
+                    return { message, files: attachmentNote(files, cwd) };
+                }),
+            ),
+        );
+    }
+
     // -- Turns ------------------------------------------------------------
 
     /**
@@ -313,16 +351,20 @@ export class LocalAgentHost {
                 this.askUser(turnId, adapter.id, kind, question, guardedEmit, controller.signal);
             const key = conversationId ? `${adapter.id}:${conversationId}` : undefined;
             const threadId = key ? await this.threadStore.get(key) : undefined;
+            const attachments = await this.resolveAttachments(request);
+            const transcript = await this.transcriptOf(request, cwd);
+            if (controller.signal.aborted) return { status: 'interrupted' };
 
             await adapter.runTurn(
                 {
                     conversationId,
                     prompt: request.prompt,
+                    attachments,
                     model,
                     cwd,
                     access,
                     threadId,
-                    transcript: formatTranscript(request.history),
+                    transcript,
                     mode: request.mode,
                     request,
                     signal: controller.signal,

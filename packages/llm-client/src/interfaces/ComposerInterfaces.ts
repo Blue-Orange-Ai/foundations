@@ -14,6 +14,7 @@
 import { ReactNode } from 'react';
 
 import { AgentCommand, AgentMode, ConfigAgentDto } from './AgentProtocol';
+import { Attachment } from './ChatInterfaces';
 
 /**
  * One row in the "+" menu. Nest `items` for a submenu (a tool or skill list),
@@ -146,7 +147,7 @@ export interface ComposerVoiceConfig {
 }
 
 export interface ComposerAttachmentConfig {
-    /** Default true when a media client is configured. */
+    /** Default true when a media client or an attachment store is configured. */
     enabled?: boolean;
     /** `FileInputWrapper`-style hint: "all" | "image" | "pdf" | "audio" | "video". */
     accept?: string;
@@ -154,6 +155,15 @@ export interface ComposerAttachmentConfig {
     multiple?: boolean;
     /** Rejected above this size, in megabytes. */
     maxSizeMb?: number;
+    /** Take files pasted into the message or dropped on the chat (default true). */
+    pasteAndDrop?: boolean;
+    /** A button of its own for picking files, rather than a row in the "+" menu (default false). */
+    button?: boolean;
+    /**
+     * Something the user should know about the files on the message, shown under
+     * them: that the chosen model cannot watch a video, say.
+     */
+    hint?: (attachments: Attachment[]) => string | undefined;
 }
 
 /** Everything about how the composer presents itself. */

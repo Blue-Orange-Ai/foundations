@@ -172,6 +172,31 @@ Writing an adapter for another agent means implementing `ProviderAdapter`:
 `StreamEvent`s and call `ctx.setThreadId()`. Implement `describeSession` too
 if the agent has modes or slash commands.
 
+## Attachments
+
+A message's `attachments` are ids. `resolveAttachments` turns them into files on
+this machine, and each agent gets them the best way it can take them:
+
+```ts
+new LocalAgentHost({
+    resolveAttachments: (ids, request) => ids.map((id) => findUpload(id, request.conversation_id)),
+    // → { path, name, contentType, size }; throw when one is missing
+});
+```
+
+The ids come from the client, so check that each names a file the user attached.
+On the client, llm-client's `attachmentStore` keeps the files and gives them ids.
+
+| Agent | Pictures (PNG, JPEG, GIF, WebP) | Everything else |
+| --- | --- | --- |
+| Claude Code | in the message | named by path, for its tools to open |
+| Codex | `codex exec -i` | named by path |
+| ACP agents | in the message, when the agent says it takes images | sound in the message when it takes audio; otherwise a `resource_link` |
+
+Claude Code and Codex cannot watch a video or hear a sound themselves. They get
+the path, and can use what is installed on the machine, such as `ffmpeg`.
+Keep attachments inside `cwd`: agents may have to ask before reading elsewhere.
+
 ## Develop
 
 ```bash
@@ -187,8 +212,6 @@ The dev page needs `core` and `llm-client` built first (`npx lerna run build`).
 
 - Codex approvals. `codex exec` never asks, so its sandbox is fixed up front.
   Interactive Codex approvals need its `app-server` protocol.
-- Attachments. Local agents read files from `cwd`, and llm-client attachments
-  are media-service UUIDs, which are not forwarded.
 - Codex's `app-server` protocol (streaming deltas, approvals). The adapter uses
   `codex exec --json`, so Codex answers arrive per message rather than token
   by token.

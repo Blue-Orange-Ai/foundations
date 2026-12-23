@@ -101,7 +101,7 @@ export const ComposerModelMenu: React.FC<Props> = ({
                     aria-label={`Model: ${triggerLabel}`}
                 >
                     <span className="blue-orange-llm-composer-chip-label">{triggerLabel}</span>
-                    {provider && <span className="blue-orange-llm-composer-chip-sub">{provider}</span>}
+                    {provider && provider !== triggerLabel && <span className="blue-orange-llm-composer-chip-sub">{provider}</span>}
                     <i className="ri-arrow-down-s-line blue-orange-llm-composer-chip-caret" />
                 </button>
             </SimpleTooltip>
