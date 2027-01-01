@@ -1,13 +1,13 @@
 {
   "name": "@blue-orange-ai/foundations-timeline",
-  "version": "0.4.32",
+  "version": "0.4.33",
   "main": "dist/index.umd.js",
   "module": "dist/index.mjs",
   "types": "dist/types/vite-entry.d.ts",
   "author": "Blue Orange AI",
   "private": false,
   "dependencies": {
-    "@blue-orange-ai/foundations-core": "^0.4.32",
+    "@blue-orange-ai/foundations-core": "^0.4.33",
     "remixicon": "^4.9.1",
     "tippy.js": "^6.3.7",
     "uuid": "^14.0.3"
