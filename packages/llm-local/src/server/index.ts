@@ -4,6 +4,7 @@
 export * from '../protocol';
 export * from './ProviderAdapter';
 export * from './LocalAgentHost';
+export * from './attachments';
 export * from './websocket';
 export * from './inProcess';
 export * from './adapters/ClaudeCodeAdapter';

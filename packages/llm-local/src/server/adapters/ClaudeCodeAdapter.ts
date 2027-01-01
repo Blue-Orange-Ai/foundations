@@ -24,6 +24,7 @@ import { isAbsolute, resolve } from 'node:path';
 import type { AgentCommand, AgentMode, AgentSessionInfo, FileDiff, StreamEvent } from '@blue-orange-ai/foundations-llm-client';
 
 import { AccessMode } from '../../protocol';
+import { attachmentNote, readInlineImage } from '../attachments';
 import { actionEvent, describeClaudeTool, toDisplayText, truncate } from '../actions';
 import {
     collectTail,
@@ -314,6 +315,25 @@ export class ClaudeStreamMapper {
     }
 }
 
+/** Claude Code scales larger pictures down itself; beyond this one is only named by its path. */
+const MAX_INLINE_IMAGE_BYTES = 20 * 1024 * 1024;
+
+/**
+ * The user message: attached pictures, then where every attached file is, then
+ * the prompt. The prompt stays last and apart, which is where Claude Code
+ * looks for a slash command.
+ */
+export const claudeContent = async (input: Pick<TurnInput, 'attachments' | 'cwd'>, prompt: string): Promise<unknown[]> => {
+    const images = await Promise.all((input.attachments || []).map((a) => readInlineImage(a, MAX_INLINE_IMAGE_BYTES)));
+    const note = attachmentNote(input.attachments, input.cwd);
+    return [
+        ...images.flatMap((i) => (i ? [{ type: 'image', source: { type: 'base64', media_type: i.mimeType, data: i.data } }] : [])),
+        ...(note ? [{ type: 'text', text: note }] : []),
+        // The API refuses an empty text block.
+        ...(prompt.trim() || !note ? [{ type: 'text', text: prompt }] : []),
+    ];
+};
+
 /** How long an `initialize` command list is reused for a folder. */
 const COMMANDS_TTL_MS = 10 * 60 * 1000;
 
@@ -409,6 +429,9 @@ export class ClaudeCodeAdapter implements ProviderAdapter {
     }
 
     async runTurn(input: TurnInput, ctx: TurnContext): Promise<void> {
+        const prompt = !input.threadId && input.transcript ? `${input.transcript}\n\n${input.prompt}` : input.prompt;
+        const content = await claudeContent(input, prompt);
+        if (input.signal.aborted) return;
         const child = spawnAgent(this.spec, this.buildArgs(input), { cwd: input.cwd });
         const stderr = collectTail(child.stderr);
         const mapper = new ClaudeStreamMapper(readTextFile(input.cwd));
@@ -453,11 +476,10 @@ export class ClaudeCodeAdapter implements ProviderAdapter {
             }
         });
 
-        const prompt = !input.threadId && input.transcript ? `${input.transcript}\n\n${input.prompt}` : input.prompt;
         write({ type: 'control_request', request_id: 'init', request: { subtype: 'initialize' } });
         write({
             type: 'user',
-            message: { role: 'user', content: [{ type: 'text', text: prompt }] },
+            message: { role: 'user', content },
             parent_tool_use_id: null,
             session_id: input.threadId ?? '',
         });

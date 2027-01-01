@@ -21,6 +21,7 @@ export * from './components/composer/ComposerModeMenu';
 export * from './components/composer/ComposerCommandMenu';
 export * from './components/composer/ComposerSettingsMenu';
 export * from './components/composer/ComposerPopover';
+export * from './interfaces/AttachmentStore';
 export * from './components/composer/AttachmentPreview';
 export * from './components/suggestions/Suggestions';
 export * from './components/model-picker/ModelPicker';

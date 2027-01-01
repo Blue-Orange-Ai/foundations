@@ -309,3 +309,24 @@ Files are uploaded through `BlueOrangeMedia` (the required media interface from
 the clients package) and referenced by **uuid** in the chat request's
 `attachments` — exactly what the server resolves with
 `MediaService.download_with_uuid`. Auth is the shared `authorization` cookie.
+
+They can be picked, pasted into the message, or dropped anywhere on the chat
+(`attachments.pasteAndDrop: false` turns the last two off). Pictures, videos and
+sounds show in the message, everything else as a file chip.
+
+An app that keeps files somewhere else passes an `attachmentStore` to
+`LlmAgentProvider`. The media service is then not needed:
+
+```tsx
+const store: AttachmentStore = {
+    upload: async (file) => ({ uuid: await saveSomewhere(file) }), // sent in `ChatRequest.attachments`
+    remove: ({ uuid }) => discard(uuid),       // taken off the message before it was sent
+    getUrl: ({ uuid }) => `app-media://${uuid}`, // any protocol the page can load
+    open: ({ uuid }) => showInApp(uuid),       // instead of a new window
+};
+<LlmAgentProvider transport={transport} attachmentStore={store}>…</LlmAgentProvider>
+```
+
+`attachments.hint` puts a line under the files on the message, for what the
+chosen model cannot do with them; `attachments.button` gives picking files a
+button of its own.

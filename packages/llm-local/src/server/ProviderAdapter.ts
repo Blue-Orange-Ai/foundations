@@ -17,6 +17,7 @@ import type {
     ChatRequest,
     StreamEvent,
 } from '../protocol';
+import type { TurnAttachment } from './attachments';
 
 export interface LocalModel {
     /** Native model id passed to the agent (e.g. "sonnet", "gpt-5-codex"). */
@@ -58,6 +59,11 @@ export interface UserQuestion {
 export interface TurnInput {
     conversationId?: string;
     prompt: string;
+    /**
+     * Files the user attached, already on this machine. Hand over what the agent
+     * can take, and name the rest by path (see `attachmentNote`).
+     */
+    attachments?: TurnAttachment[];
     /** The native model id (already stripped of the provider prefix). */
     model?: string;
     cwd: string;
