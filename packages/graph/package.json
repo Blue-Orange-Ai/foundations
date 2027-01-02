@@ -7,7 +7,7 @@
   "author": "Blue Orange AI",
   "private": false,
   "dependencies": {
-    "@blue-orange-ai/primitives-graph": "^0.56.14",
+    "@blue-orange-ai/primitives-graph": "^0.56.28",
     "elkjs": "^0.12.1",
     "remixicon": "^4.9.1",
     "tippy.js": "^6.3.7",

@@ -9,7 +9,7 @@
   "dependencies": {
     "@blue-orange-ai/foundations-core": "^0.5.0",
     "@blue-orange-ai/foundations-graph": "^0.5.0",
-    "@blue-orange-ai/primitives-graph": "^0.56.14",
+    "@blue-orange-ai/primitives-graph": "^0.56.28",
     "elkjs": "^0.12.1",
     "monaco-editor": "^0.57.0",
     "remixicon": "^4.9.1",
