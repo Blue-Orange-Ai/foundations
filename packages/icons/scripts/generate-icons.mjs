@@ -9,7 +9,7 @@
  * Sharding by first character lets the loader work out which chunk holds an icon
  * from its name alone, so the main bundle carries no index of the 3,000+ icons.
  */
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { readIcons, readKeywords } from "./icon-source.mjs";
 
@@ -24,11 +24,19 @@ for (const icon of icons) {
 	shards.get(shard)[icon.name] = icon.d;
 }
 
-rmSync(OUT_DIR, { recursive: true, force: true });
-mkdirSync(join(OUT_DIR, "shards"), { recursive: true });
+// The folder is updated in place, not recreated, because a running dev server would stop watching it.
+const SHARDS_DIR = join(OUT_DIR, "shards");
+mkdirSync(SHARDS_DIR, { recursive: true });
+for (const file of readdirSync(SHARDS_DIR)) {
+	if (!shards.has(file.replace(/\.ts$/, ""))) rmSync(join(SHARDS_DIR, file));
+}
+
+const write = (file, content) => {
+	if (!existsSync(file) || readFileSync(file, "utf8") !== content) writeFileSync(file, content);
+};
 
 const names = icons.map((icon) => JSON.stringify(icon.name));
-writeFileSync(
+write(
 	join(OUT_DIR, "iconNames.ts"),
 	`${HEADER}export type IconName =\n${names.map((name) => `\t| ${name}`).join("\n")};\n\n` +
 		`/** Every icon name, in alphabetical order. */\n` +
@@ -36,13 +44,13 @@ writeFileSync(
 );
 
 for (const [shard, paths] of shards) {
-	writeFileSync(
-		join(OUT_DIR, "shards", `${shard}.ts`),
+	write(
+		join(SHARDS_DIR, `${shard}.ts`),
 		`${HEADER}export const paths: Record<string, string> = ${JSON.stringify(paths, null, "\t")};\n`,
 	);
 }
 
-writeFileSync(
+write(
 	join(OUT_DIR, "iconShards.ts"),
 	`${HEADER}export const iconShards: Record<string, () => Promise<{ paths: Record<string, string> }>> = {\n` +
 		[...shards.keys()].map((shard) => `\t"${shard}": () => import("./shards/${shard}"),`).join("\n") +
@@ -56,9 +64,9 @@ const catalog = icons.map(({ name, category, source }) => ({
 	custom: source === "custom",
 	keywords: keywords.get(name.replace(/-(line|fill)$/, "")) ?? "",
 }));
-writeFileSync(join(OUT_DIR, "iconCatalog.json"), `[\n${catalog.map((icon) => JSON.stringify(icon)).join(",\n")}\n]\n`);
+write(join(OUT_DIR, "iconCatalog.json"), `[\n${catalog.map((icon) => JSON.stringify(icon)).join(",\n")}\n]\n`);
 // The data is JSON because checking thousands of literals against the IconName union is more than tsc will do.
-writeFileSync(
+write(
 	join(OUT_DIR, "iconCatalog.ts"),
 	`${HEADER}import type {IconName} from "./iconNames";\nimport icons from "./iconCatalog.json";\n\n` +
 		`export interface CatalogIcon {\n\tname: IconName;\n\tcategory: string;\n\t/** One of ours, as opposed to an upstream icon. */\n\tcustom: boolean;\n\t/** Comma separated. */\n\tkeywords: string;\n}\n\n` +
