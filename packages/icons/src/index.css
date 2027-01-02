@@ -1,11 +1,24 @@
 body {
+  --icons-text: #0a0a0a;
+  --icons-muted: #66686b;
+  --icons-background: white;
+  --icons-raised: #f1f2f3;
+  --icons-border: #e0e1e2;
+  --icons-accent: dodgerblue;
+
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
-  color: #0a0a0a;
-  background-color: white;
+  color: var(--icons-text);
+  background-color: var(--icons-background);
+  color-scheme: light;
 }
 
 body.dark {
-  color: white;
-  background-color: #1c1c1e;
+  --icons-text: white;
+  --icons-muted: #a3a5a8;
+  --icons-background: #1c1c1e;
+  --icons-raised: #2c2c2f;
+  --icons-border: #3f3f42;
+
+  color-scheme: dark;
 }

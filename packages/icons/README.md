@@ -38,7 +38,8 @@ Every other `<svg>` prop (`className`, `style`, `onClick`, …) is passed throug
 Names are the ones on [remixicon.com](https://remixicon.com) without the `ri-` prefix:
 `ri-home-line` is `home-line`. Most icons come as a `-line` and a `-fill` version. The
 website shows the latest Remix Icon release, so about 40 of the newest icons there are
-not in this package. `npm start` opens a searchable gallery of the ones that are.
+not in this package. To find one that is, run `npm start` and use the
+[icon browser](#icon-browser).
 
 ## Loading
 
@@ -60,6 +61,26 @@ For an icon picker there are `iconNames`, the list of every name, and `loadAllIc
 The UMD build cannot be split and contains the whole set (about 480 KB gzipped). Use the
 ES module build where you can.
 
+## Icon browser
+
+```bash
+cd packages/icons
+npm start          # http://localhost:3000
+```
+
+A development page in the manner of remixicon.com. It is not part of the published package.
+
+- Search by name or keyword: `trash` finds `delete-bin-line`. Press `/` to jump to the
+  search field. Names copied from remixicon.com, with their `ri-` prefix, work as well.
+- Narrow the list by category, or to line or fill icons only.
+- Set a size and colour for the whole grid, and switch between light and dark.
+- Click an icon to see it on its 24px grid and at common sizes, switch between its line and
+  fill versions, copy its JSX, name or SVG, or save it as SVG or PNG.
+
+The address keeps the search and the open icon, so it can be reloaded or shared. Icons
+of our own are listed under "Our own"; run `npm run generate` after adding one and the
+open page picks it up.
+
 ## Adding an icon
 
 Open Claude Code in this repository and ask for it: "make a lighthouse icon, line and
@@ -80,7 +101,7 @@ The build validates custom icons and fails if a name is already taken. Leave
 
 ```bash
 cd packages/icons
-npm start          # gallery
+npm start          # icon browser
 npm run generate   # rebuild src/generated from the SVGs; start, build and test do this too
 npm run build
 npm test

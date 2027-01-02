@@ -50,3 +50,9 @@ export function readIcons() {
 	}
 	return [...icons.values()].sort((a, b) => (a.name < b.name ? -1 : 1));
 }
+
+/** Upstream's search keywords as a map from an icon's name, without -line or -fill, to a comma separated list. */
+export function readKeywords() {
+	const { _comment, ...categories } = JSON.parse(readFileSync(join(ICONS_DIR, "remix-tags.json"), "utf8"));
+	return new Map(Object.values(categories).flatMap((icons) => Object.entries(icons)));
+}
