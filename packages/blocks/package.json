@@ -8,9 +8,9 @@
   "private": false,
   "dependencies": {
     "@blue-orange-ai/foundations-core": "^0.5.0",
+    "@blue-orange-ai/foundations-icons": "^0.5.0",
     "@types/js-cookie": "^3.0.6",
     "js-cookie": "^3.0.8",
-    "remixicon": "^4.9.1",
     "tippy.js": "^6.3.7"
   },
   "peerDependencies": {

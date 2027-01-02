@@ -1,4 +1,5 @@
 import React, {useState} from "react";
+import {Icon, IconFromClass} from "@blue-orange-ai/foundations-icons";
 
 import './JsonSchemaFieldRow.css'
 import {FilterRow} from "../../../filters/filter-row/FilterRow";
@@ -116,8 +117,8 @@ export const JsonSchemaFieldRow: React.FC<Props> = ({
 					onClick={isStruct ? () => setExpanded(!expanded) : undefined}
 					classes="blue-orange-json-schema-field-toggle">
 					{isStruct
-						? <i className={expanded ? "ri-arrow-down-s-line" : "ri-arrow-right-s-line"}></i>
-						: <i className={getJsonSchemaTypeDescriptor(field.type).icon + " blue-orange-json-schema-field-leaf-icon"}></i>}
+						? <Icon icon={expanded ? "arrow-down-s-line" : "arrow-right-s-line"}></Icon>
+						: <IconFromClass icon={getJsonSchemaTypeDescriptor(field.type).icon} className="blue-orange-json-schema-field-leaf-icon"></IconFromClass>}
 				</FilterRowSegment>
 				<FilterRowSegment grow={true} classes="blue-orange-json-schema-field-key">
 					<Input

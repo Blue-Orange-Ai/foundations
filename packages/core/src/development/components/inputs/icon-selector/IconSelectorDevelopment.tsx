@@ -28,7 +28,7 @@ const ICON_SELECTOR_PROPS: Array<PropSpec> = [
 		type: "string | null",
 		control: "text",
 		value: "ri-map-pin-2-line",
-		description: "The chosen icon, as a remixicon class name."
+		description: "The chosen icon, as an icon name."
 	},
 	{
 		name: "label",
@@ -70,7 +70,7 @@ export const IconSelectorDevelopment: React.FC<Props> = ({}) => {
 			<SplitPageMajor>
 				<ComponentDoc
 					title="Icon Selector"
-					description="A field for picking one of the remixicon glyphs. It shows the chosen icon beside its name and opens a searchable grid of the rest."
+					description="A field for picking one of the icons in foundations-icons. It shows the chosen icon beside its name and opens a searchable grid of the rest."
 					name="IconSelector"
 					previewHeight={180}
 					previewCentered={false}

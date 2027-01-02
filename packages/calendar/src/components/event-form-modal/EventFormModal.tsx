@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { IconFromClass } from '@blue-orange-ai/foundations-icons';
 import {
     Button,
     ButtonIcon,
@@ -639,7 +640,7 @@ export const EventFormModal: React.FC<Props> = ({
                                         }`}
                                         onClick={() => toggleConferencing(provider.id)}
                                     >
-                                        {provider.icon && <i className={provider.icon} />}
+                                        {provider.icon && <IconFromClass icon={provider.icon} />}
                                         <span>{provider.name}</span>
                                     </button>
                                 ))}

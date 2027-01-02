@@ -1,4 +1,5 @@
 import React from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 
 import './Loading.css'
 
@@ -16,7 +17,7 @@ export const Loading: React.FC<Props> = ({fontSize, color}) => {
 
 	return (
 		<div style={style}>
-			<i className="ri-loader-4-line rotate-spinner"></i>
+			<Icon icon="loader-4-line" className="rotate-spinner"></Icon>
 		</div>
 	)
 }

@@ -1,4 +1,5 @@
 import React, {ReactNode} from "react";
+import {IconFromClass} from "@blue-orange-ai/foundations-icons";
 
 import './DefaultBlockAlert.css';
 
@@ -20,7 +21,7 @@ export const DefaultBlockAlert: React.FC<Props> = ({icon = "ri-lightbulb-fill", 
 	return (
 		<div className={style}>
 			<div className="blue-orange-default-alert-icon">
-				<i className={icon}></i>
+				<IconFromClass icon={icon}></IconFromClass>
 			</div>
 			<div className={descriptionOnly ? "blue-orange-default-alert-main-body blue-orange-default-alert-main-body-description-only" : "blue-orange-default-alert-main-body"}>
 				{title !== undefined && (

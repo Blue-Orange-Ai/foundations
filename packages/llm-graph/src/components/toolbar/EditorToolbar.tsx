@@ -1,4 +1,5 @@
 import React from 'react';
+import { Icon } from '@blue-orange-ai/foundations-icons';
 import { Button, ButtonIconPos, ButtonType, SimpleTooltip } from '@blue-orange-ai/foundations-core';
 import './EditorToolbar.css';
 
@@ -25,7 +26,7 @@ export const EditorToolbar: React.FC<Props> = ({
     return (
         <div className="bo-llm-graph-toolbar">
             <div className="bo-llm-graph-toolbar-left">
-                <i className="ri-flow-chart bo-llm-graph-toolbar-logo"></i>
+                <Icon icon="flow-chart" className="bo-llm-graph-toolbar-logo"></Icon>
                 <input
                     className="bo-llm-graph-toolbar-name"
                     value={name}
@@ -33,14 +34,14 @@ export const EditorToolbar: React.FC<Props> = ({
                     onChange={(event) => onNameChange(event.target.value)}
                 />
                 <div className="bo-llm-graph-toolbar-stats">
-                    <span className="bo-llm-graph-stat"><i className="ri-node-tree"></i>{nodeCount}</span>
+                    <span className="bo-llm-graph-stat"><Icon icon="node-tree"></Icon>{nodeCount}</span>
                     {errorCount > 0 &&
                         <span className="bo-llm-graph-stat bo-llm-graph-stat-error">
-                            <i className="ri-error-warning-line"></i>{errorCount}
+                            <Icon icon="error-warning-line"></Icon>{errorCount}
                         </span>}
                     {warningCount > 0 &&
                         <span className="bo-llm-graph-stat bo-llm-graph-stat-warning">
-                            <i className="ri-alert-line"></i>{warningCount}
+                            <Icon icon="alert-line"></Icon>{warningCount}
                         </span>}
                 </div>
             </div>

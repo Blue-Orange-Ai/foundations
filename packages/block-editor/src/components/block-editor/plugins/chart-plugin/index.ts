@@ -6,6 +6,8 @@
 // that builds its own editor options can register it directly.
 
 import "./ChartPlugin.css";
+// The plugin's entry in the editor's menu, which primitives draws as an <i>.
+import "./ChartPluginIcon.css";
 
 export {CHART_BLOCK_TYPE, ChartPlugin, chartPluginEntry, insertChartBlock} from "./ChartPlugin";
 export {ChartBlockController} from "./ChartBlockController";

@@ -1,4 +1,5 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from "react";
+import {Icon, IconFromClass} from "@blue-orange-ai/foundations-icons";
 import {v4 as uuidv4} from 'uuid';
 
 import './Workspace.css'
@@ -678,7 +679,7 @@ export const Workspace: React.FC<Props> = ({}) => {
 
 	const singleHeader = (
 		<>
-			<i className={activePanelTab?.icon} />
+			<IconFromClass icon={activePanelTab?.icon} />
 			<span>{activePanelTab?.label}</span>
 		</>
 	);
@@ -742,7 +743,7 @@ export const Workspace: React.FC<Props> = ({}) => {
 					<strong>Live tracks</strong>
 					<div className="workspace-button-row">
 						<button onClick={() => setRunning((value) => !value)}>
-							<i className={running ? "ri-pause-fill" : "ri-play-fill"} />
+							<Icon icon={running ? "pause-fill" : "play-fill"} />
 							{running ? "Pause" : "Play"}
 						</button>
 						{SPEED_MULTIPLIERS.map((multiplier) => (
@@ -780,7 +781,7 @@ export const Workspace: React.FC<Props> = ({}) => {
 							return (
 								<div key={vehicle.id} className="workspace-vehicle">
 									<span className="workspace-vehicle-swatch" style={{backgroundColor: vehicle.trackColour}}>
-										<i className={vehicle.icon} />
+										<IconFromClass icon={vehicle.icon} />
 									</span>
 									<span className="workspace-vehicle-name">
 										<span>{vehicle.name}</span>
@@ -802,7 +803,7 @@ export const Workspace: React.FC<Props> = ({}) => {
 											selectionUpdated(instance.getSelectedObjects(), true);
 											log("selectTrack: " + vehicle.name);
 										}
-									})} title="Select this track"><i className="ri-focus-3-line" /></button>
+									})} title="Select this track"><Icon icon="focus-3-line" /></button>
 								</div>
 							)
 						})}

@@ -18,8 +18,8 @@ describe('SuccessBlockAlert', () => {
 
     it('uses the ri-checkbox-circle-fill icon', () => {
         const {container} = render(<SuccessBlockAlert title="Success"/>);
-        const iconEl = container.querySelector('.blue-orange-default-alert-icon i');
-        expect(iconEl!.className).toBe('ri-checkbox-circle-fill');
+        const iconEl = container.querySelector('.blue-orange-default-alert-icon svg');
+        expect(iconEl).toHaveAttribute('data-icon', 'checkbox-circle-fill');
     });
 
     it('renders the title', () => {

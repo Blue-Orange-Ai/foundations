@@ -1,4 +1,5 @@
 import React from "react";
+import {IconFromClass} from "@blue-orange-ai/foundations-icons";
 
 import './ContextMenuItem.css'
 import {IContextMenuItem} from "../contextmenu/ContextMenu";
@@ -20,12 +21,12 @@ export const ContextMenuItem: React.FC<Props> = ({item, onClick}) => {
 		<div className="blue-orange-context-menu-general-row blue-orange-context-menu-item" onClick={itemClicked}>
 			<div className="blue-orange-context-menu-item-left-cont">
 				{item.icon && (
-					<div className="blue-orange-default-context-menu-row-icon"><i className={item.icon}></i></div>
+					<div className="blue-orange-default-context-menu-row-icon"><IconFromClass icon={item.icon}></IconFromClass></div>
 				)}
 				<div>{item.label}</div>
 			</div>
 			{item.rightIcon && (
-				<div className="blue-orange-default-context-menu-row-right-icon"><i className={item.rightIcon}></i></div>
+				<div className="blue-orange-default-context-menu-row-right-icon"><IconFromClass icon={item.rightIcon}></IconFromClass></div>
 			)}
 		</div>
 	)

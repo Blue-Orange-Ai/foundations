@@ -1,4 +1,5 @@
 import React from 'react';
+import { Icon, IconFromClass } from '@blue-orange-ai/foundations-icons';
 
 import { Attachment } from '../../interfaces/ChatInterfaces';
 import './Composer.css';
@@ -33,17 +34,17 @@ export const AttachmentPreview: React.FC<Props> = ({ attachment, thumbnail, onRe
             {thumbnail ? (
                 <img className="blue-orange-llm-attach-thumb" src={thumbnail} alt="" />
             ) : (
-                <i className={`${iconFor(attachment.contentType)} blue-orange-llm-attach-icon`} />
+                <IconFromClass icon={iconFor(attachment.contentType)} className="blue-orange-llm-attach-icon" />
             )}
             <span className="blue-orange-llm-attach-name">{attachment.filename}</span>
 
             {uploading && (
                 <span className="blue-orange-llm-attach-progress">{Math.round(attachment.progress || 0)}%</span>
             )}
-            {attachment.error && <i className="ri-error-warning-line blue-orange-llm-attach-err-icon" role="img" aria-label={attachment.error} />}
+            {attachment.error && <Icon icon="error-warning-line" className="blue-orange-llm-attach-err-icon" role="img" aria-label={attachment.error} />}
 
             <button type="button" className="blue-orange-llm-attach-remove" onClick={onRemove} aria-label="Remove">
-                <i className="ri-close-line" />
+                <Icon icon="close-line" />
             </button>
 
             {uploading && (

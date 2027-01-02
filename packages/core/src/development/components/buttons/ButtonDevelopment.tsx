@@ -145,7 +145,7 @@ const BUTTON_PROPS: Array<PropSpec> = [
 		type: "string",
 		control: "text",
 		value: "ri-save-line",
-		description: "A remixicon class name, drawn beside the label."
+		description: "An icon name, drawn beside the label."
 	},
 	{
 		name: "iconPos",
@@ -184,7 +184,7 @@ const BUTTON_ICON_PROPS: Array<PropSpec> = [
 		required: true,
 		control: "text",
 		value: "ri-delete-bin-line",
-		description: "The remixicon class name to draw."
+		description: "The icon name to draw."
 	},
 	{
 		name: "label",
@@ -286,7 +286,7 @@ const BUTTON_DROPDOWN_PROPS: Array<PropSpec> = [
 		name: "icon",
 		type: "string",
 		control: "text",
-		description: "A remixicon class name drawn beside the label."
+		description: "An icon name drawn beside the label."
 	},
 	{
 		name: "iconPos",
@@ -352,7 +352,7 @@ const BUTTON_ICON_DROPDOWN_PROPS: Array<PropSpec> = [
 		required: true,
 		control: "text",
 		value: "ri-more-2-fill",
-		description: "The remixicon class name to draw."
+		description: "The icon name to draw."
 	},
 	{
 		name: "label",

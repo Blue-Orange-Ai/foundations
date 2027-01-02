@@ -1,4 +1,5 @@
 import React, {useState} from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 
 import './CompoundBadgeDevelopment.css'
 import {CompoundBadge} from "../../../../components/text-decorations/compound-badge/CompoundBadge";
@@ -262,7 +263,7 @@ export const CompoundBadgeDevelopment: React.FC<Props> = ({}) => {
 			</div>
 
 			<GeneralHeading>With An Icon</GeneralHeading>
-			<CompoundBadge leftContent={<i className="ri-git-branch-line"></i>}>main</CompoundBadge>
+			<CompoundBadge leftContent={<Icon icon="git-branch-line"></Icon>}>main</CompoundBadge>
 
 			<GeneralHeading>Interactive And Removable</GeneralHeading>
 			<div style={{display: "flex", gap: "8px", flexWrap: "wrap"}}>
@@ -288,10 +289,10 @@ export const CompoundBadgeDevelopment: React.FC<Props> = ({}) => {
 
 			<GeneralHeading>Trailing Content</GeneralHeading>
 			<div style={{display: "flex", gap: "8px", flexWrap: "wrap"}}>
-				<CompoundBadge leftContent="Failures" trailingContent={<i className="ri-error-warning-line"></i>}>3</CompoundBadge>
+				<CompoundBadge leftContent="Failures" trailingContent={<Icon icon="error-warning-line"></Icon>}>3</CompoundBadge>
 				<CompoundBadge
 					leftContent="Alerts"
-					trailingContent={<i className="ri-notification-3-line"></i>}
+					trailingContent={<Icon icon="notification-3-line"></Icon>}
 					onRemove={() => console.log("badge removed")}>12</CompoundBadge>
 			</div>
 

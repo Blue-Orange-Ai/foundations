@@ -294,7 +294,7 @@ const INTERFACES: Array<InterfaceDoc> = [
 			{name: "uuid", type: "string", required: true, description: "Identifies the choice, and is what the answer is recorded as."},
 			{name: "label", type: "string", required: true, description: "The line the choice reads."},
 			{name: "hint", type: "string", description: "The sentence underneath the label explaining what picking this means."},
-			{name: "icon", type: "string", description: "A remixicon class rendered before the label."},
+			{name: "icon", type: "string", description: "An icon name rendered before the label."},
 			{name: "disabled", type: "boolean", default: "false", description: "Greys the choice out and takes it out of the keyboard order."}
 		]
 	},

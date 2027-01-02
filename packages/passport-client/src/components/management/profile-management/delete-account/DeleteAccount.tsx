@@ -1,4 +1,5 @@
 import React, {useRef, useState} from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 
 import "./DeleteAccount.css"
 import {User} from "@blue-orange-ai/foundations-clients";
@@ -85,7 +86,7 @@ export const DeleteAccount: React.FC<Props> = ({user}) => {
 				<div className="default-modal-backdrop" onClick={closeDeleteModal}>
 					<div ref={deleteModalElem} className="delete-account-edit-card shadow">
 						<div className="default-modal-close-btn" onClick={forceCloseDeleteModal}>
-							<i className="ri-close-line"></i>
+							<Icon icon="close-line"></Icon>
 						</div>
 						<h1>Are you sure?</h1>
 						<p className="default-modal-description">Once you deleted you will not be able to recover your account.</p>

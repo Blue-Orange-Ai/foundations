@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Icon } from '@blue-orange-ai/foundations-icons';
 import {
     Button,
     ButtonIcon,
@@ -376,7 +377,7 @@ export const EventModal: React.FC<Props> = ({
                     {/* On an email-backed event the guest lists come first. */}
                     {own && emailCompatibility && hasGuests && (
                         <div className="blue-orange-calendar-event-detail-row blue-orange-calendar-event-detail-row-top">
-                            <i className="ri-group-line blue-orange-calendar-event-detail-icon" />
+                            <Icon icon="group-line" className="blue-orange-calendar-event-detail-icon" />
                             <div className="blue-orange-calendar-event-detail-guests">
                                 {requiredGuests.length > 0 && (
                                     <div>
@@ -422,7 +423,7 @@ export const EventModal: React.FC<Props> = ({
                         invited to, so it can be coloured in their calendar. */}
                     {canRecolour && (
                         <div className="blue-orange-calendar-event-detail-row">
-                            <i className="ri-palette-line blue-orange-calendar-event-detail-icon" />
+                            <Icon icon="palette-line" className="blue-orange-calendar-event-detail-icon" />
                             <div className="blue-orange-calendar-event-detail-colour">
                                 <ColorPicker value={color} onChange={handleColorChange} />
                             </div>
@@ -431,7 +432,7 @@ export const EventModal: React.FC<Props> = ({
 
                     {/* Time, then an easy-to-read duration. */}
                     <div className="blue-orange-calendar-event-detail-row blue-orange-calendar-event-detail-row-top">
-                        <i className="ri-time-line blue-orange-calendar-event-detail-icon" />
+                        <Icon icon="time-line" className="blue-orange-calendar-event-detail-icon" />
                         <div>
                             <div className="blue-orange-calendar-event-detail-when">
                                 {formatEventWhen(event, timezone)}
@@ -445,7 +446,7 @@ export const EventModal: React.FC<Props> = ({
                     {/* Location — only when one was given. */}
                     {event.location && (
                         <div className="blue-orange-calendar-event-detail-row">
-                            <i className="ri-map-pin-line blue-orange-calendar-event-detail-icon" />
+                            <Icon icon="map-pin-line" className="blue-orange-calendar-event-detail-icon" />
                             <span>{event.location}</span>
                         </div>
                     )}
@@ -453,7 +454,7 @@ export const EventModal: React.FC<Props> = ({
                     {/* Recurrence summary for repeating events. */}
                     {event.recurrence && (
                         <div className="blue-orange-calendar-event-detail-row">
-                            <i className="ri-repeat-line blue-orange-calendar-event-detail-icon" />
+                            <Icon icon="repeat-line" className="blue-orange-calendar-event-detail-icon" />
                             <span>{describeRecurrence(event.recurrence, event.start, timezone)}</span>
                         </div>
                     )}
@@ -469,7 +470,7 @@ export const EventModal: React.FC<Props> = ({
 
                     {/* Notification — editable for any event. */}
                     <div className="blue-orange-calendar-event-detail-row">
-                        <i className="ri-notification-3-line blue-orange-calendar-event-detail-icon" />
+                        <Icon icon="notification-3-line" className="blue-orange-calendar-event-detail-icon" />
                         <div className="blue-orange-calendar-event-detail-reminder">
                             <Dropdown
                                 onSelection={(item) => {

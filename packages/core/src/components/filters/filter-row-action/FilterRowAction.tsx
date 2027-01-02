@@ -1,10 +1,11 @@
 import React from "react";
+import {IconFromClass} from "@blue-orange-ai/foundations-icons";
 
 import './FilterRowAction.css'
 import {SimpleTooltip} from "../../tooltips/simple-tooltip/SimpleTooltip";
 
 interface Props {
-	/** A remixicon class. */
+	/** An icon name. */
 	icon: string;
 	/** Shown as a tooltip and read out as the accessible name. */
 	label?: string;
@@ -42,7 +43,7 @@ export const FilterRowAction: React.FC<Props> = ({icon, label, disabled = false,
 				}
 			}}
 			style={style}>
-			<i className={icon}></i>
+			<IconFromClass icon={icon}></IconFromClass>
 		</div>
 	);
 

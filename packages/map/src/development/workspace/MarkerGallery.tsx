@@ -1,4 +1,5 @@
 import React from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 
 import "./MarkerGallery.css";
 
@@ -30,7 +31,7 @@ export const MarkerGallery: React.FC<Props> = ({}) => {
 					size="large"
 					needle="tall"
 					label="Depot"
-					startEnhancer={<i className="ri-building-4-fill" />} />
+					startEnhancer={<Icon icon="building-4-fill" />} />
 			</Sample>
 			<Sample name="fixed / medium + badge">
 				<FixedMarker
@@ -38,16 +39,16 @@ export const MarkerGallery: React.FC<Props> = ({}) => {
 					kind="accent"
 					label="12"
 					secondaryLabel="waiting"
-					startEnhancer={<i className="ri-user-fill" />}
+					startEnhancer={<Icon icon="user-fill" />}
 					badgeEnhancerSize="small"
-					badgeEnhancerContent={<i className="ri-arrow-up-line" />} />
+					badgeEnhancerContent={<Icon icon="arrow-up-line" />} />
 			</Sample>
 			<Sample name="fixed / negative">
 				<FixedMarker
 					size="small"
 					kind="negative"
 					needle="short"
-					startEnhancer={<i className="ri-alarm-warning-fill" />} />
+					startEnhancer={<Icon icon="alarm-warning-fill" />} />
 			</Sample>
 			<Sample name="fixed / dots">
 				<div className="marker-gallery-row">
@@ -62,14 +63,14 @@ export const MarkerGallery: React.FC<Props> = ({}) => {
 					label="Data centre"
 					secondaryLabel="Shoreditch"
 					anchor="bottom-left"
-					startEnhancer={<i className="ri-server-fill" />} />
+					startEnhancer={<Icon icon="server-fill" />} />
 			</Sample>
 			<Sample name="route callout">
 				<FloatingRouteMarker
 					label="12 min"
 					secondaryLabel="to the depot"
 					anchorPosition="bottom-left"
-					startEnhancer={<i className="ri-time-fill" />} />
+					startEnhancer={<Icon icon="time-fill" />} />
 			</Sample>
 			<Sample name="puck / consumer">
 				<LocationPuck type="consumer" heading={40} confidenceRadius={110} />

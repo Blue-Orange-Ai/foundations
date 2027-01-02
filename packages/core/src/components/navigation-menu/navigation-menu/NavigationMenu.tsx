@@ -1,4 +1,5 @@
 import React, {useEffect, useRef, useState} from "react";
+import {Icon, IconFromClass} from "@blue-orange-ai/foundations-icons";
 
 import './NavigationMenu.css'
 import {sanitizeUrl} from "../../utils/SanitizeUrl";
@@ -199,14 +200,14 @@ export const NavigationMenu: React.FC<Props> = ({
 								triggerRefs.current[(index - 1 + items.length) % items.length]?.focus();
 							}
 						}}>
-						{item.icon && <i className={item.icon + " blue-orange-navigation-menu-trigger-icon"}></i>}
+						{item.icon && <IconFromClass icon={item.icon} className="blue-orange-navigation-menu-trigger-icon"></IconFromClass>}
 						{item.href && !hasPanel(item)
 							? <a className="blue-orange-navigation-menu-trigger-link" href={item.href}>{item.label}</a>
 							: <span>{item.label}</span>
 						}
 						{hasPanel(item) &&
-							<i className={"ri-arrow-down-s-line blue-orange-navigation-menu-trigger-arrow"
-								+ (openIndex === index ? " blue-orange-navigation-menu-trigger-arrow-open" : "")}></i>
+							<Icon icon="arrow-down-s-line" className={"blue-orange-navigation-menu-trigger-arrow"
+								+ (openIndex === index ? " blue-orange-navigation-menu-trigger-arrow-open" : "")}></Icon>
 						}
 					</div>
 				))}

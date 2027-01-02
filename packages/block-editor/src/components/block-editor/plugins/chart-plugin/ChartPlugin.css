@@ -1,7 +1,7 @@
 /* Chart block.
  *
  * Follows the block editor's own conventions: the same border colour and
- * radius as the other content blocks, remixicon glyphs in a hover toolbar
+ * radius as the other content blocks, icons in a hover toolbar
  * shaped like the built-in block tooltips, and a `.dark` override for every
  * colour rather than a media query, matching foundations-core. */
 
@@ -99,7 +99,7 @@
     background-color: var(--blue-orange-dark-sidebar-body-item-hover-color);
 }
 
-.blue-orange-chart-block-tool-busy i {
+.blue-orange-chart-block-tool-busy svg {
     display: inline-block;
     animation: blue-orange-chart-spin 900ms linear infinite;
 }
@@ -132,7 +132,7 @@
     cursor: pointer;
 }
 
-.blue-orange-chart-block-empty i {
+.blue-orange-chart-block-empty svg {
     font-size: 1.6rem;
     opacity: 0.6;
 }
@@ -389,7 +389,7 @@
     border-color: var(--blue-orange-dark-default-border-color);
 }
 
-.blue-orange-chart-kind-option i {
+.blue-orange-chart-kind-option svg {
     font-size: 1.2rem;
 }
 

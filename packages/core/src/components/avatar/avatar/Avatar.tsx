@@ -1,4 +1,5 @@
 import React, {useEffect, useRef, useState} from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 
 import './Avatar.css';
 import {AvatarEmpty} from "../avatarempty/AvatarEmpty";
@@ -273,7 +274,7 @@ export const Avatar: React.FC<Props> = ({
 				{edit &&
 					<div className="avatar-edit-logo"
 						 style={{'height': height * 0.25 + "px", 'width': width * 0.25 + "px", fontSize: height * 0.25 * 0.6}}>
-						<i className="ri-camera-2-line"></i>
+						<Icon icon="camera-2-line"></Icon>
 					</div>
 				}
 			</div>

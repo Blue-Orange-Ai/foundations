@@ -46,7 +46,7 @@ export type MapMarkerAnchorMode = typeof MAP_MARKER_ANCHOR_MODES[keyof typeof MA
 /**
  * Enhancers are either a component that is handed the icon size it should draw
  * itself at, or any node — which is rendered inside a slot whose font size is
- * that same icon size, so an icon font (remixicon) sizes itself correctly.
+ * that same icon size, so an icon sizes itself correctly.
  */
 export type MapMarkerEnhancer = React.ComponentType<{size: number}> | React.ReactNode;
 

@@ -81,7 +81,7 @@ const BUTTON_TAB_PROPS: Array<PropSpec> = [
 		type: "string",
 		control: "text",
 		value: "ri-list-check",
-		description: "A remixicon class shown before the name."
+		description: "An icon name shown before the name."
 	},
 	{
 		name: "disabled",

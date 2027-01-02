@@ -38,6 +38,8 @@
 .blue-orange-navigation-menu-link-icon {
     font-size: 1.125rem;
     line-height: 1.4;
+    /* One line of text tall, so that it is centred on the first line beside it. */
+    height: 1lh;
     opacity: 0.8;
 }
 

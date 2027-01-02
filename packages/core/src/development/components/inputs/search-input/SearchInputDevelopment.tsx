@@ -33,7 +33,7 @@ const SEARCH_SUGGESTION_INTERFACE = {
 	props: [
 		{name: "label", type: "string", required: true, description: "What the row reads."},
 		{name: "value", type: "string", required: true, description: "What comes back through onSuggestionSelect."},
-		{name: "icon", type: "string", description: "A remixicon class shown before the label."}
+		{name: "icon", type: "string", description: "An icon name shown before the label."}
 	] as Array<PropSpec>
 };
 
@@ -57,7 +57,7 @@ const SEARCH_INPUT_PROPS: Array<PropSpec> = [
 		type: "string",
 		control: "text",
 		value: "ri-search-line",
-		description: "A remixicon class shown inside the field."
+		description: "An icon name shown inside the field."
 	},
 	{
 		name: "deletable",

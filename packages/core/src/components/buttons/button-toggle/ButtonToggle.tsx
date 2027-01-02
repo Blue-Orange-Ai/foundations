@@ -1,4 +1,5 @@
 import React from "react";
+import {IconFromClass} from "@blue-orange-ai/foundations-icons";
 import {ButtonSize} from "../button/Button";
 
 import './ButtonToggle.css';
@@ -55,7 +56,7 @@ export const ButtonToggle: React.FC<Props> = ({
 						className={itemClass}
 						onClick={() => handleClick(option.value)}
 					>
-						{option.icon && <i className={option.icon + " foundations-btn-toggle-icon"}></i>}
+						{option.icon && <IconFromClass icon={option.icon} className="foundations-btn-toggle-icon"></IconFromClass>}
 						<span>{option.label}</span>
 					</div>
 				);

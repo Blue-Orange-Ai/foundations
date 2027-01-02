@@ -1,4 +1,5 @@
 import React, {useEffect, useState} from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 
 import './JsonSchemaImportModal.css'
 import {Modal} from "../../../layouts/modal/modal/Modal";
@@ -87,7 +88,7 @@ export const JsonSchemaImportModal: React.FC<Props> = ({
 				</div>
 				{error &&
 					<div className="blue-orange-json-schema-import-error">
-						<i className="ri-error-warning-line"></i>
+						<Icon icon="error-warning-line"></Icon>
 						<span>{error}</span>
 					</div>
 				}

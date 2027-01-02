@@ -1,4 +1,5 @@
 import React, {useEffect, useRef, useState} from "react";
+import {IconFromClass} from "@blue-orange-ai/foundations-icons";
 import tippy from "tippy.js";
 import {TippyHTMLElement} from "../../interfaces/AppInterfaces";
 import {ButtonSize} from "../button/Button";
@@ -108,7 +109,7 @@ export const ButtonIconDropdown: React.FC<Props> = ({
 					{children}
 				</Dropdown>
 			</div>
-			<i className={icon}></i>
+			<IconFromClass icon={icon}></IconFromClass>
 		</div>
 	)
 }

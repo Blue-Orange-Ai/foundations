@@ -1,4 +1,5 @@
 import React, {useEffect, useRef, useState} from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 
 import "./ProfileWindow.css"
 
@@ -117,31 +118,31 @@ export const ProfileWindow: React.FC<Props> = ({}) => {
 						<div className="passport-profile-header-navigation">
 							<div className={getTabClassName("basic")} onClick={event => {clickTab("basic")}}>
 								<span className="passport-profile-header-tab-value">
-									<i className="ri-user-4-line"></i>
+									<Icon icon="user-4-line"></Icon>
 									Basic Info
 								</span>
 							</div>
 							<div className={getTabClassName("groups")} onClick={event => {clickTab("groups")}}>
 								<span className="passport-profile-header-tab-value">
-									<i className="ri-folders-line"></i>
+									<Icon icon="folders-line"></Icon>
 									Groups
 								</span>
 							</div>
 							<div className={getTabClassName("reset")} onClick={event => {clickTab("reset")}}>
 								<span className="passport-profile-header-tab-value">
-									<i className="ri-key-line"></i>
+									<Icon icon="key-line"></Icon>
 									Change Password
 								</span>
 							</div>
 							<div className={getTabClassName("admin")} onClick={event => {clickTab("admin")}}>
 								<span className="passport-profile-header-tab-value">
-									<i className="ri-shield-flash-line"></i>
+									<Icon icon="shield-flash-line"></Icon>
 									Administration
 								</span>
 							</div>
 							<div className={getTabClassName("delete")} onClick={event => {clickTab("delete")}}>
 								<span className="passport-profile-header-tab-value">
-									<i className="ri-delete-bin-7-line"></i>
+									<Icon icon="delete-bin-7-line"></Icon>
 									Delete Account
 								</span>
 							</div>

@@ -5,6 +5,7 @@
  * bridges).
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Icon } from '@blue-orange-ai/foundations-icons';
 import type { Ref } from 'react';
 
 import type { PdfEngine } from '@embedpdf/models';
@@ -129,15 +130,15 @@ const PdfLayout: React.FC = () => {
 						<PdfDocumentView />
 					) : documentId ? (
 						<div className="blue-orange-pdf-status">
-							<i
-								className="ri-loader-4-line"
+							<Icon
+								icon="loader-4-line"
 								style={{ fontSize: 28 }}
 							/>
 							<span>Loading document…</span>
 						</div>
 					) : (
 						<div className="blue-orange-pdf-status">
-							<i className="ri-file-line" style={{ fontSize: 32 }} />
+							<Icon icon="file-line" style={{ fontSize: 32 }} />
 							<span>No document loaded</span>
 						</div>
 					)}

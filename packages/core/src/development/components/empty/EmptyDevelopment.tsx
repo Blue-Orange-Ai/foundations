@@ -49,7 +49,7 @@ const EMPTY_MEDIA_PROPS: Array<PropSpec> = [
 		type: "string",
 		control: "text",
 		value: "ri-inbox-line",
-		description: "A remixicon class drawn inside the tile."
+		description: "An icon name drawn inside the tile."
 	},
 	{
 		name: "variant",

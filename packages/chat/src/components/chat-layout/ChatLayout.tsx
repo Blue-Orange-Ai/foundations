@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react';
+import { Icon, IconFromClass } from '@blue-orange-ai/foundations-icons';
 import {
     SideBarState,
     SideBarBodyItem,
@@ -448,7 +449,7 @@ export const ChatLayout: React.FC<ChatLayoutProps> = ({
                         sortable={false}
                         active={!activeCustomPage && activeNavItemId === item.id}
                         focused={false}
-                        icon={<i className={item.icon} />}
+                        icon={<IconFromClass icon={item.icon} />}
                         badge={item.badge}
                         onClick={() => handleNavItemClick(item)}
                     />
@@ -570,7 +571,7 @@ export const ChatLayout: React.FC<ChatLayoutProps> = ({
                         <div className="blue-orange-chat-layout-conversation-header-actions">
                             {activeConversation.encrypted && (
                                 <span className="blue-orange-chat-layout-encryption-icon" title="End-to-end encrypted">
-                                    <i className="ri-lock-line" />
+                                    <Icon icon="lock-line" />
                                 </span>
                             )}
                             <ContextMenu
@@ -579,7 +580,7 @@ export const ChatLayout: React.FC<ChatLayoutProps> = ({
                                 width={200}
                             >
                                 <button className="blue-orange-chat-layout-more-btn">
-                                    <i className="ri-more-2-fill" />
+                                    <Icon icon="more-2-fill" />
                                 </button>
                             </ContextMenu>
                         </div>
@@ -596,7 +597,7 @@ export const ChatLayout: React.FC<ChatLayoutProps> = ({
                                         onBookmarkClick?.(bm);
                                     }}
                                 >
-                                    <i className={bm.media ? 'ri-file-line' : 'ri-bookmark-fill'} />
+                                    <Icon icon={bm.media ? 'file-line' : 'bookmark-fill'} />
                                     {bm.label}
                                 </span>
                             ))}

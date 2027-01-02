@@ -8,6 +8,7 @@
 // ---------------------------------------------------------------------------
 
 import React from 'react';
+import { Icon } from '@blue-orange-ai/foundations-icons';
 import {
     ContextMenu,
     IContextMenuItem,
@@ -102,7 +103,7 @@ export const ComposerModelMenu: React.FC<Props> = ({
                 >
                     <span className="blue-orange-llm-composer-chip-label">{triggerLabel}</span>
                     {provider && provider !== triggerLabel && <span className="blue-orange-llm-composer-chip-sub">{provider}</span>}
-                    <i className="ri-arrow-down-s-line blue-orange-llm-composer-chip-caret" />
+                    <Icon icon="arrow-down-s-line" className="blue-orange-llm-composer-chip-caret" />
                 </button>
             </SimpleTooltip>
         </ContextMenu>

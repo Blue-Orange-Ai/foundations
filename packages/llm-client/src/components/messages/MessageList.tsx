@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Icon } from '@blue-orange-ai/foundations-icons';
 
 import { AgentRequestAnswer } from '../../interfaces/AgentProtocol';
 import { ChatMessage } from '../../interfaces/ChatInterfaces';
@@ -104,7 +105,7 @@ export const MessageList: React.FC<Props> = ({
                     onClick={scrollToBottom}
                     aria-label="Scroll to bottom"
                 >
-                    <i className="ri-arrow-down-line" />
+                    <Icon icon="arrow-down-line" />
                 </button>
             )}
         </div>

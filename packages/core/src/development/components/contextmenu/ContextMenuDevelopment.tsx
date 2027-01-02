@@ -38,9 +38,9 @@ const CONTEXT_MENU_ITEM_INTERFACE = {
 	props: [
 		{name: "label", type: "string", required: true, description: "What the row reads. A separator ignores it."},
 		{name: "type", type: "IContextMenuType", required: true, description: "CONTENT, HEADING, SEPARATOR or GROUP."},
-		{name: "icon", type: "string", description: "A remixicon class shown before the label."},
+		{name: "icon", type: "string", description: "An icon name shown before the label."},
 		{name: "checked", type: "boolean", description: "Draws a tick against the row, for a menu of toggles."},
-		{name: "rightIcon", type: "string", description: "A remixicon class pinned to the right of the row."},
+		{name: "rightIcon", type: "string", description: "An icon name pinned to the right of the row."},
 		{name: "children", type: "Array<IContextMenuItem>", description: "The submenu of a GROUP row. These can nest."},
 		{name: "value", type: "any", description: "Carried back through onClick — whatever the application needs to act on."}
 	] as Array<PropSpec>

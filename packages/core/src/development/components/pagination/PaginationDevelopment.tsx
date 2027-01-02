@@ -129,13 +129,13 @@ const PAGINATION_LINK_PROPS: Array<PropSpec> = [
 		name: "icon",
 		type: "string",
 		control: "text",
-		description: "A remixicon class drawn before the label."
+		description: "An icon name drawn before the label."
 	},
 	{
 		name: "iconRight",
 		type: "string",
 		control: "text",
-		description: "A remixicon class drawn after the label."
+		description: "An icon name drawn after the label."
 	},
 	{
 		name: "href",

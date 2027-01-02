@@ -1,4 +1,5 @@
 import React, {ReactNode, useContext, useEffect, useRef, useState} from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 
 import './CopyableText.css'
 import {Toast, ToastContext, ToastLocation} from "../../alerts/toast/toastcontext/ToastContext";
@@ -104,7 +105,7 @@ export const CopyableText: React.FC<Props> = ({
 			toastType: options.toastType ?? ToasterType.SUCCESS,
 			heading: options.heading ?? "Copied to clipboard",
 			description: options.description,
-			icon: options.icon ?? <i className="ri-file-copy-line"></i>,
+			icon: options.icon ?? <Icon icon="file-copy-line"></Icon>,
 			showCloseButton: false
 		}
 		addToast(newToast);
@@ -167,7 +168,7 @@ export const CopyableText: React.FC<Props> = ({
 		>
 			{!iconOnly && <span className="blue-orange-copyable-text-content">{children}</span>}
 			{(showIcon || iconOnly) && (
-				<i className={copied ? "ri-check-line blue-orange-copyable-text-icon" : "ri-file-copy-line blue-orange-copyable-text-icon"}></i>
+				<Icon icon={copied ? "check-line" : "file-copy-line"} className="blue-orange-copyable-text-icon"></Icon>
 			)}
 		</span>
 	)

@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@blue-orange-ai/foundations-icons";
 import { SideBarBodyItem, Avatar } from "@blue-orange-ai/foundations-core";
 import { IChatConversation, ChatConversationType, ChatUserStatus } from "../../../interfaces/ChatInterfaces";
 
@@ -32,12 +33,12 @@ export const getConversationIcon = (conversation: IChatConversation): React.Reac
     }
 
     if (conversation.type === ChatConversationType.CHANNEL) {
-        return <i className="ri-hashtag blue-orange-chat-sidebar-item-channel-icon" />;
+        return <Icon icon="hashtag" className="blue-orange-chat-sidebar-item-channel-icon" />;
     }
 
     // Group DM — group icon
     if (conversation.type === ChatConversationType.GROUP) {
-        return <i className="ri-group-line blue-orange-chat-sidebar-item-channel-icon" />;
+        return <Icon icon="group-line" className="blue-orange-chat-sidebar-item-channel-icon" />;
     }
 
     // DM — show avatar with presence status overlay
@@ -57,7 +58,7 @@ export const getConversationIcon = (conversation: IChatConversation): React.Reac
         }
     }
 
-    return <i className="ri-chat-1-line" />;
+    return <Icon icon="chat-1-line" />;
 };
 
 export const getConversationBadge = (conversation: IChatConversation): React.ReactNode | undefined => {

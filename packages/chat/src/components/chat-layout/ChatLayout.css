@@ -145,7 +145,7 @@
     background-color: #e5e7eb;
 }
 
-.blue-orange-chat-layout-bookmark-chip i {
+.blue-orange-chat-layout-bookmark-chip svg {
     font-size: 12px;
     color: #1264a3;
 }
@@ -223,6 +223,6 @@
     background-color: #4b5563;
 }
 
-.dark .blue-orange-chat-layout-bookmark-chip i {
+.dark .blue-orange-chat-layout-bookmark-chip svg {
     color: #5b9cf6;
 }

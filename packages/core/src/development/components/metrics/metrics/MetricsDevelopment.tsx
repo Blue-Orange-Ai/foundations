@@ -75,7 +75,7 @@ const METRIC_CARD_PROPS: Array<PropSpec> = [
 		type: "string",
 		control: "text",
 		value: "ri-play-list-line",
-		description: "A remixicon class drawn on the card."
+		description: "An icon name drawn on the card."
 	},
 	{
 		name: "onClick",
@@ -173,7 +173,7 @@ const METRIC_WITH_ACTION_PROPS: Array<PropSpec> = [
 		required: true,
 		control: "text",
 		value: "ri-external-link-line",
-		description: "The remixicon class on the button."
+		description: "The icon name on the button."
 	},
 	{
 		name: "label",

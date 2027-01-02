@@ -22,7 +22,8 @@
     color: var(--bo-llm-graph-muted, #6b7280);
 }
 
-.bo-llm-graph-memory-note i {
+/* One line of text tall, so that it is centred on the first line beside it. */
+.bo-llm-graph-memory-note svg {
     flex-shrink: 0;
-    margin-top: 1px;
+    height: 1lh;
 }

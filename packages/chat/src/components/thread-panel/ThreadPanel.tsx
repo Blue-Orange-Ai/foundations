@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { Icon } from '@blue-orange-ai/foundations-icons';
 import { IChatMessage, IChatUser } from '../../interfaces/ChatInterfaces';
 import { ChatMessage } from '../chat-window/message/ChatMessage';
 import { ChatInput } from '../chat-input/ChatInput';
@@ -121,7 +122,7 @@ export const ThreadPanel: React.FC<Props> = ({
                     onClick={onClose}
                     aria-label="Close thread"
                 >
-                    <i className="ri-close-line" />
+                    <Icon icon="close-line" />
                 </button>
             </div>
 

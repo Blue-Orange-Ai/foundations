@@ -1,4 +1,5 @@
 import React from "react";
+import {IconFromClass} from "@blue-orange-ai/foundations-icons";
 
 import './TimelineItem.css'
 import {TimelineAlign, TimelineItemState, TimelineOrientation, useTimeline} from "../timeline/TimelineContext";
@@ -6,7 +7,7 @@ import {Spinner, SpinnerSize} from "../../loading/spinner/Spinner";
 
 interface Props {
 	children?: React.ReactNode;
-	/** A remixicon class rendered inside the marker. */
+	/** An icon name rendered inside the marker. */
 	icon?: string;
 	state?: TimelineItemState;
 	/** Replaces the marker entirely — an avatar, an image, anything. */
@@ -85,7 +86,7 @@ export const TimelineItem: React.FC<Props> = ({
 			<div className={className}>
 				{state === TimelineItemState.LOADING
 					? <Spinner size={SpinnerSize.SMALL}></Spinner>
-					: resolvedIcon && <i className={resolvedIcon}></i>
+					: resolvedIcon && <IconFromClass icon={resolvedIcon}></IconFromClass>
 				}
 			</div>
 		)

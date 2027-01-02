@@ -1,4 +1,5 @@
 import React, {FC, useState} from 'react';
+import {Icon} from '@blue-orange-ai/foundations-icons';
 import {IChatUser} from '../../../interfaces/ChatInterfaces';
 import './SnoozedBar.css';
 
@@ -62,7 +63,7 @@ export const SnoozedBar: FC<SnoozedBarProps> = ({snoozedUsers}) => {
     return (
         <div className="blue-orange-chat-snoozed-bar">
             <span className="blue-orange-chat-snoozed-pill">
-                <i className="ri-notification-off-line blue-orange-chat-snoozed-icon" />
+                <Icon icon="notification-off-line" className="blue-orange-chat-snoozed-icon" />
                 {formatNames()}
             </span>
         </div>

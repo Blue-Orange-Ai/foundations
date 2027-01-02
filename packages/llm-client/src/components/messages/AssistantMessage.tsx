@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { Icon } from '@blue-orange-ai/foundations-icons';
 import { SimpleTooltip } from '@blue-orange-ai/foundations-core';
 import { logoMarkup } from '../../services/LogoMarkup';
 
@@ -69,7 +70,7 @@ export const AssistantMessage: React.FC<Props> = ({
                         <img src={svgLogo ? svgLogo.src : logo} alt="assistant" className="blue-orange-llm-avatar-logo-img" />
                     )
                 ) : (
-                    <i className="ri-sparkling-2-fill" />
+                    <Icon icon="sparkling-2-fill" />
                 )}
             </div>
 
@@ -78,12 +79,12 @@ export const AssistantMessage: React.FC<Props> = ({
                     {isEmpty && streaming ? <TypingDots /> : <MessageParts parts={message.parts} onRespond={streaming ? onRespond : undefined} />}
                     {message.status === 'cancelled' && (
                         <div className="blue-orange-llm-message-note">
-                            <i className="ri-stop-circle-line" /> Generation stopped.
+                            <Icon icon="stop-circle-line" /> Generation stopped.
                         </div>
                     )}
                     {message.status === 'error' && (
                         <div className="blue-orange-llm-message-error">
-                            <i className="ri-error-warning-line" /> {message.error || 'Something went wrong.'}
+                            <Icon icon="error-warning-line" /> {message.error || 'Something went wrong.'}
                         </div>
                     )}
                 </div>
@@ -92,7 +93,7 @@ export const AssistantMessage: React.FC<Props> = ({
                     <div className="blue-orange-llm-message-actions">
                         <SimpleTooltip label={copied ? 'Copied' : 'Copy'}>
                             <button type="button" className="blue-orange-llm-icon-btn" onClick={copy}>
-                                <i className={copied ? 'ri-check-line' : 'ri-clipboard-line'} />
+                                <Icon icon={copied ? 'check-line' : 'clipboard-line'} />
                             </button>
                         </SimpleTooltip>
 
@@ -103,7 +104,7 @@ export const AssistantMessage: React.FC<Props> = ({
                                     className="blue-orange-llm-icon-btn"
                                     onClick={() => onRegenerate(message.id)}
                                 >
-                                    <i className="ri-refresh-line" />
+                                    <Icon icon="refresh-line" />
                                 </button>
                             </SimpleTooltip>
                         )}
@@ -118,7 +119,7 @@ export const AssistantMessage: React.FC<Props> = ({
                                         }`}
                                         onClick={() => onFeedback(message.id, 'up')}
                                     >
-                                        <i className={feedback === 'up' ? 'ri-thumb-up-fill' : 'ri-thumb-up-line'} />
+                                        <Icon icon={feedback === 'up' ? 'thumb-up-fill' : 'thumb-up-line'} />
                                     </button>
                                 </SimpleTooltip>
                                 <SimpleTooltip label="Bad response">
@@ -129,10 +130,8 @@ export const AssistantMessage: React.FC<Props> = ({
                                         }`}
                                         onClick={() => onFeedback(message.id, 'down')}
                                     >
-                                        <i
-                                            className={
-                                                feedback === 'down' ? 'ri-thumb-down-fill' : 'ri-thumb-down-line'
-                                            }
+                                        <Icon
+                                            icon={feedback === 'down' ? 'thumb-down-fill' : 'thumb-down-line'}
                                         />
                                     </button>
                                 </SimpleTooltip>

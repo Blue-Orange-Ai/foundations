@@ -69,7 +69,10 @@ export interface MapMarkerHtmlOptions {
  * Renders a marker component to the HTML string the map expects.
  *
  * The markup is static: React event handlers do not survive the trip, so use
- * the map's own marker events (or a popup) for interaction.
+ * the map's own marker events (or a popup) for interaction. `<Icon>` fetches its
+ * drawing after it mounts, so here it would stay empty: use
+ * `<i className="ri-home-line"/>` with `foundations-icons/dist/icons.css`, or
+ * await `loadIcons` first.
  */
 export const renderMapMarkerHtml = (
 	element: React.ReactElement,

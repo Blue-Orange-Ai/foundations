@@ -8,6 +8,7 @@
   "private": false,
   "dependencies": {
     "@blue-orange-ai/foundations-core": "^0.5.0",
+    "@blue-orange-ai/foundations-icons": "^0.5.0",
     "@embedpdf/core": "^2.15.1",
     "@embedpdf/engines": "^2.15.1",
     "@embedpdf/models": "^2.15.1",
@@ -31,7 +32,6 @@
     "@embedpdf/plugin-tiling": "^2.15.1",
     "@embedpdf/plugin-viewport": "^2.15.1",
     "@embedpdf/plugin-zoom": "^2.15.1",
-    "remixicon": "^4.9.1",
     "tippy.js": "^6.3.7",
     "uuid": "^14.0.3"
   },

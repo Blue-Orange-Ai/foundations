@@ -1,4 +1,5 @@
 import React, {useState, useCallback} from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 
 import './FileUploadTable.css'
 import {Table, TableTheme} from "../../table/table/Table";
@@ -195,7 +196,7 @@ export const FileUploadTable: React.FC<Props> = ({
 						<tr>
 							<td colSpan={4} className="blue-orange-file-upload-table-empty">
 								<div className="blue-orange-file-upload-table-empty-content">
-									<i className="ri-upload-cloud-line"></i>
+									<Icon icon="upload-cloud-line"></Icon>
 									<span>Drag and drop files here</span>
 								</div>
 							</td>
@@ -229,7 +230,7 @@ export const FileUploadTable: React.FC<Props> = ({
 			{dragOverState && (
 				<div className="blue-orange-file-upload-table-drag-over-state">
 					<div className="blue-orange-file-upload-table-drop-icon-cont">
-						<i className="ri-drop-fill"></i>
+						<Icon icon="drop-fill"></Icon>
 					</div>
 					<div className="blue-orange-file-upload-table-drop-text">Drop Files</div>
 				</div>

@@ -1,4 +1,5 @@
 import React, {ReactNode} from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 
 import './DropdownCompoundBadge.css'
 import {CompoundBadge} from "../compound-badge/CompoundBadge";
@@ -53,7 +54,7 @@ export const DropdownCompoundBadge: React.FC<Props> = ({
 					style={style}
 					leftStyle={leftStyle}
 					rightStyle={rightStyle}
-					trailingContent={chevron ? <i className="ri-arrow-down-s-line"></i> : undefined}
+					trailingContent={chevron ? <Icon icon="arrow-down-s-line"></Icon> : undefined}
 					onRemove={onRemove}>
 					{rightContent}
 				</CompoundBadge>

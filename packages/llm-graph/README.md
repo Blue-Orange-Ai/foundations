@@ -39,7 +39,7 @@ npm install @blue-orange-ai/foundations-llm-graph
 Peer stylesheets the consuming app must load once:
 
 ```ts
-import 'remixicon/fonts/remixicon.css';
+import '@blue-orange-ai/foundations-icons/dist/icons.css';
 import 'tippy.js/dist/tippy.css';
 import '@blue-orange-ai/foundations-core/dist/style.css';
 import '@blue-orange-ai/foundations-llm-graph/dist/style.css';

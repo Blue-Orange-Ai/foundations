@@ -1,4 +1,5 @@
 import React, {useRef, useState} from "react";
+import {IconFromClass} from "@blue-orange-ai/foundations-icons";
 
 import {
 	Button,
@@ -154,7 +155,7 @@ export const ChartDataPanel: React.FC<Props> = ({data, onChange}) => {
 							}
 							onClick={() => setSourceKind(option.kind)}
 						>
-							<i className={option.icon}></i>
+							<IconFromClass icon={option.icon}></IconFromClass>
 							<span>{option.label}</span>
 						</button>
 					))}

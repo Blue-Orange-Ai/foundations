@@ -1,4 +1,5 @@
 import React from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 import {render, screen} from "@testing-library/react";
 import {describe, expect, it, vi} from "vitest";
 
@@ -47,7 +48,7 @@ describe("FixedMarker", () => {
 describe("PinHead", () => {
 
 	it("collapses to a circle for a single icon with no label", () => {
-		const {container} = render(<PinHead size="medium" startEnhancer={<i className="ri-truck-fill" />} />);
+		const {container} = render(<PinHead size="medium" startEnhancer={<Icon icon="truck-fill" />} />);
 		const head = pinHead(container) as HTMLElement;
 		expect(head.classList.contains("foundations-pin-head-circle")).toBe(true);
 		expect(head.style.width).toBe("36px");

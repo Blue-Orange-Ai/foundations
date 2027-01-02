@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Icon } from '@blue-orange-ai/foundations-icons';
 import { Accordion, AccordionBody, AccordionHeader } from '@blue-orange-ai/foundations-core';
 
 import { ReasoningPart } from '../../interfaces/ChatInterfaces';
@@ -35,18 +36,16 @@ export const ReasoningBlock: React.FC<Props> = ({ part }) => {
             <Accordion opened={opened}>
                 <AccordionHeader>
                     <button type="button" className="blue-orange-llm-reasoning-header" onClick={toggle}>
-                        <i
-                            className={
-                                part.inProgress
-                                    ? 'ri-loader-4-line blue-orange-llm-reasoning-spin'
-                                    : 'ri-brain-line'
-                            }
+                        <Icon
+                            icon={part.inProgress ? 'loader-4-line' : 'brain-line'}
+                            className={part.inProgress ? 'blue-orange-llm-reasoning-spin' : undefined}
                         />
                         <span className="blue-orange-llm-reasoning-title">
                             {part.inProgress ? 'Thinking…' : 'Reasoning'}
                         </span>
-                        <i
-                            className={`ri-arrow-down-s-line blue-orange-llm-reasoning-chevron${
+                        <Icon
+                            icon="arrow-down-s-line"
+                            className={`blue-orange-llm-reasoning-chevron${
                                 opened ? ' blue-orange-llm-reasoning-chevron-open' : ''
                             }`}
                         />

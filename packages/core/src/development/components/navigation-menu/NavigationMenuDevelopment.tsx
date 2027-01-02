@@ -94,7 +94,7 @@ const NAVIGATION_MENU_ITEM_PROPS: Array<PropSpec> = [
 		name: "icon",
 		type: "string",
 		control: "text",
-		description: "A remixicon class shown before the label."
+		description: "An icon name shown before the label."
 	},
 	{
 		name: "href",
@@ -141,7 +141,7 @@ const NAVIGATION_MENU_LINK_PROPS: Array<PropSpec> = [
 		type: "string",
 		control: "text",
 		value: "ri-search-line",
-		description: "A remixicon class shown before the text."
+		description: "An icon name shown before the text."
 	},
 	{
 		name: "href",

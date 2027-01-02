@@ -1,4 +1,5 @@
 import React, {useState, useRef, useEffect, ReactNode, useLayoutEffect} from 'react';
+import {IconFromClass} from '@blue-orange-ai/foundations-icons';
 
 import './ContextMenu.css'
 import {ContextMenuHeading} from "../context-menu-heading/ContextMenuHeading";
@@ -427,12 +428,12 @@ export const ContextMenu: React.FC<Props> = ({
 							>
 								<div className="blue-orange-context-menu-item-left-cont">
 									{item.icon && (
-										<div className="blue-orange-default-context-menu-row-icon"><i className={item.icon}></i></div>
+										<div className="blue-orange-default-context-menu-row-icon"><IconFromClass icon={item.icon}></IconFromClass></div>
 									)}
 									<div>{item.label}</div>
 								</div>
 								<div className="blue-orange-context-menu-group-arrow">
-									<i className={item.rightIcon ?? "ri-arrow-right-s-line"}></i>
+									<IconFromClass icon={item.rightIcon ?? "ri-arrow-right-s-line"}></IconFromClass>
 								</div>
 							</div>
 						)}

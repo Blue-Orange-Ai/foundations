@@ -30,7 +30,7 @@
     border-bottom: 1px solid var(--bo-llm-graph-border, #e0e1e2);
 }
 
-.bo-llm-graph-palette-header > i {
+.bo-llm-graph-palette-header > svg {
     opacity: 0.5;
 }
 

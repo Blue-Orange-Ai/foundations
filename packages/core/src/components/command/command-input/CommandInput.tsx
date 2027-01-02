@@ -1,11 +1,12 @@
 import React, {useEffect, useRef} from "react";
+import {IconFromClass} from "@blue-orange-ai/foundations-icons";
 
 import './CommandInput.css'
 import {useCommand} from "../command/CommandContext";
 
 interface Props {
 	placeholder?: string;
-	/** A remixicon class shown before the field. */
+	/** An icon name shown before the field. */
 	icon?: string;
 	autoFocus?: boolean;
 	disabled?: boolean;
@@ -55,7 +56,7 @@ export const CommandInput: React.FC<Props> = ({
 
 	return (
 		<div className="blue-orange-command-input-cont" style={style}>
-			{icon && <i className={icon + " blue-orange-command-input-icon"}></i>}
+			{icon && <IconFromClass icon={icon} className="blue-orange-command-input-icon"></IconFromClass>}
 			<input
 				ref={inputRef}
 				className="blue-orange-command-input"

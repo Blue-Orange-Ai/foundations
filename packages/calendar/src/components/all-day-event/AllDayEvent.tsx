@@ -1,4 +1,5 @@
 import React from 'react';
+import { Icon } from '@blue-orange-ai/foundations-icons';
 import { ICalendarEvent, ICalendarSource } from '../../interfaces/CalendarInterfaces';
 import {
     eventResponseClass,
@@ -49,7 +50,7 @@ export const AllDayEvent: React.FC<Props> = ({ event, sources = [], currentUser,
             <EventAvailabilityMark availability={event.availability} color={colors.borderColor} />
             <span className="blue-orange-calendar-allday-event-text">{event.title}</span>
             {isRecurring(event) && (
-                <i className="ri-repeat-line blue-orange-calendar-allday-event-repeat" title="Repeating event" />
+                <Icon icon="repeat-line" className="blue-orange-calendar-allday-event-repeat" title="Repeating event" />
             )}
         </div>
     );

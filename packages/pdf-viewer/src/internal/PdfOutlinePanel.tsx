@@ -4,6 +4,7 @@
  * click.
  */
 import React, { useEffect, useState } from 'react';
+import { Icon } from '@blue-orange-ai/foundations-icons';
 
 import { useBookmarkCapability } from '@embedpdf/plugin-bookmark/react';
 import { useScroll } from '@embedpdf/plugin-scroll/react';
@@ -56,7 +57,7 @@ export const PdfOutlinePanel: React.FC = () => {
 					style={{ paddingLeft: 8 + depth * 14 }}
 					onClick={() => goTo(node)}
 				>
-					<i className="ri-arrow-right-s-line" style={{ opacity: node.children?.length ? 1 : 0 }} />
+					<Icon icon="arrow-right-s-line" style={{ opacity: node.children?.length ? 1 : 0 }} />
 					<span>{node.title}</span>
 				</div>
 				{node.children?.length ? renderNodes(node.children, depth + 1) : null}

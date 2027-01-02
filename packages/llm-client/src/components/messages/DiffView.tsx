@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { Icon } from '@blue-orange-ai/foundations-icons';
 
 import { FileDiff } from '../../interfaces/AgentProtocol';
 import { diffLines, diffStats, toHunks } from '../../services/LineDiff';
@@ -32,7 +33,7 @@ export const DiffView: React.FC<Props> = ({ diff, context = 3, maxLines = 400 })
     return (
         <div className="blue-orange-llm-diff">
             <div className="blue-orange-llm-diff-header">
-                <i className={isNew ? 'ri-file-add-line' : 'ri-file-edit-line'} />
+                <Icon icon={isNew ? 'file-add-line' : 'file-edit-line'} />
                 <span className="blue-orange-llm-diff-path">{diff.path}</span>
                 {isNew && <span className="blue-orange-llm-diff-badge">new</span>}
                 <span className="blue-orange-llm-diff-added">+{stats.added}</span>

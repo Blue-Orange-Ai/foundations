@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { Icon } from '@blue-orange-ai/foundations-icons';
 import {
     Button,
     ButtonSize,
@@ -76,7 +77,7 @@ export const TimezonePicker: React.FC<Props> = ({ timezone, onSelect, onClose })
                         >
                             <span className="blue-orange-calendar-timezone-picker-option-label">
                                 {option.name === active && (
-                                    <i className="ri-check-line blue-orange-calendar-timezone-picker-option-tick" />
+                                    <Icon icon="check-line" className="blue-orange-calendar-timezone-picker-option-tick" />
                                 )}
                                 {option.label}
                             </span>

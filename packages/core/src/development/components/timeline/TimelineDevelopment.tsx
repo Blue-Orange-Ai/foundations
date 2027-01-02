@@ -79,7 +79,7 @@ const TIMELINE_ITEM_PROPS: Array<PropSpec> = [
 		type: "string",
 		control: "text",
 		value: "ri-git-commit-line",
-		description: "A remixicon class drawn inside the marker. Left off, the state picks one."
+		description: "An icon name drawn inside the marker. Left off, the state picks one."
 	},
 	{
 		name: "state",
@@ -129,7 +129,7 @@ const TIMELINE_TIME_PROPS: Array<PropSpec> = [
 		name: "icon",
 		type: "string",
 		control: "text",
-		description: "A remixicon class shown before the timestamp."
+		description: "An icon name shown before the timestamp."
 	},
 	{
 		name: "dateTime",

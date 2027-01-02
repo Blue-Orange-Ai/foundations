@@ -9,12 +9,12 @@
   "dependencies": {
     "@blue-orange-ai/foundations-clients": "^0.5.0",
     "@blue-orange-ai/foundations-core": "^0.5.0",
+    "@blue-orange-ai/foundations-icons": "^0.5.0",
     "@types/js-cookie": "^3.0.6",
     "animate.css": "^4.1.1",
     "fuse.js": "^7.5.0",
     "js-cookie": "^3.0.8",
     "moment": "^2.31.0",
-    "remixicon": "^4.9.1",
     "tippy.js": "^6.3.7",
     "uuid": "^14.0.3"
   },

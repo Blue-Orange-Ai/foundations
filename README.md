@@ -302,7 +302,7 @@ For more details on Lerna workflows, see [LERNA_GUIDE.md](LERNA_GUIDE.md).
 | [ELK (elkjs)](https://www.eclipse.org/elk/) | Graph layout engine |
 | [Leaflet](https://leafletjs.com) | Interactive maps |
 | [Shiki](https://shiki.matsu.io) | Syntax highlighting |
-| [Remixicon](https://remixicon.com) | Icon library |
+| [foundations-icons](packages/icons) | Icon library, forked from Remix Icon 4.8.0 |
 | [Tippy.js](https://atomiks.github.io/tippyjs/) | Tooltips and popovers |
 | [KaTeX](https://katex.org) | Math rendering |
 | [STOMP / SockJS](https://stomp-js.github.io/) | WebSocket communication (clients) |

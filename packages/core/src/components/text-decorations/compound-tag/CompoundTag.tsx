@@ -1,4 +1,5 @@
 import React, {ReactNode} from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 
 import './CompoundTag.css'
 import {Spinner} from "../../loading/spinner/Spinner";
@@ -83,7 +84,7 @@ export const CompoundTag: React.FC<Props> = ({
 					<span className="blue-orange-compound-tag-trailing">{trailingContent}</span>}
 				{onRemove &&
 					<button type="button" className="blue-orange-compound-tag-remove" onClick={removeClicked}>
-						<i className="ri-close-line"></i>
+						<Icon icon="close-line"></Icon>
 					</button>}
 			</div>
 		</div>

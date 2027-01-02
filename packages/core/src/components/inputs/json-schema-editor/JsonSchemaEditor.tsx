@@ -1,4 +1,5 @@
 import React, {useEffect, useRef, useState} from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 import {v4 as uuidv4} from "uuid";
 
 import './JsonSchemaEditor.css'
@@ -192,7 +193,7 @@ export const JsonSchemaEditor: React.FC<Props> = ({
 									setImportOpen(true);
 								}
 							}}>
-							<i className="ri-magic-line"></i>
+							<Icon icon="magic-line"></Icon>
 							<span>{jsonImportLabel}</span>
 						</span>
 					}

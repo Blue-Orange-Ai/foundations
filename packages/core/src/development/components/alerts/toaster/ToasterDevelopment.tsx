@@ -1,4 +1,5 @@
 import React, {useContext, useRef, useState} from "react";
+import {Icon, IconFromClass} from "@blue-orange-ai/foundations-icons";
 
 import './ToasterDevelopment.css'
 import {GeneralHeading} from "../../../../components/text-decorations/general-heading/GeneralHeading";
@@ -169,7 +170,7 @@ export const ToasterDevelopment: React.FC<Props> = ({}) => {
 
     const iconForType = (toastType: ToasterType) => {
         const match = TYPES.find(t => t.type === toastType);
-        return <i className={match ? match.icon : "ri-information-line"}></i>;
+        return <IconFromClass icon={match ? match.icon : "ri-information-line"}></IconFromClass>;
     }
 
     // A temporary toast: auto-dismisses after `ttl` and shows a progress bar.
@@ -208,7 +209,7 @@ export const ToasterDevelopment: React.FC<Props> = ({}) => {
             heading: "Working...",
             description: "Starting job",
             toastType: ToasterType.DEFAULT,
-            icon: <i className={"ri-loader-4-line"}></i>
+            icon: <Icon icon="loader-4-line"></Icon>
         });
         promiseToastRef.current = handle;
 
@@ -224,7 +225,7 @@ export const ToasterDevelopment: React.FC<Props> = ({}) => {
                 heading: "Done",
                 description: "Completed successfully",
                 toastType: ToasterType.SUCCESS,
-                icon: <i className={"ri-checkbox-circle-line"}></i>
+                icon: <Icon icon="checkbox-circle-line"></Icon>
             });
             setTimeout(() => {
                 handle.close();
@@ -354,7 +355,7 @@ export const ToasterDevelopment: React.FC<Props> = ({}) => {
                             ttl: 8000,
                             heading: "Item deleted",
                             description: "The item was moved to trash.",
-                            icon: <i className={"ri-delete-bin-line"}></i>,
+                            icon: <Icon icon="delete-bin-line"></Icon>,
                             action: (
                                 <Button
                                     text={"Undo"}

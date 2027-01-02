@@ -7,7 +7,7 @@ interface Props {
 	uuid: string;
 	title: string;
 	description?: string;
-	/** A remixicon class — shown by the ICON indicator variant. */
+	/** An icon name — shown by the ICON indicator variant. */
 	icon?: string;
 	/** Short label rendered next to the title, e.g. "Optional". */
 	badge?: string;

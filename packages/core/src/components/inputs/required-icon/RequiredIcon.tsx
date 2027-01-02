@@ -1,4 +1,5 @@
 import React from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 
 import './RequiredIcon.css'
 
@@ -11,7 +12,7 @@ export const RequiredIcon: React.FC<Props> = ({style={}}) => {
 
 	return (
 		<div className="blue-orange-default-required-icon" style={style}>
-			<i className="ri-asterisk"></i>
+			<Icon icon="asterisk"></Icon>
 		</div>
 	)
 }

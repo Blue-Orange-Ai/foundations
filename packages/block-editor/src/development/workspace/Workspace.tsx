@@ -1,5 +1,6 @@
 // @ts-ignore
 import React, {useEffect, useMemo, useRef, useState} from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 
 import './Workspace.css'
 import {
@@ -449,8 +450,8 @@ export const Workspace: React.FC<Props> = ({}) => {
 				<section className="workspace-section">
 					<h3>History <span className="workspace-badge">new</span></h3>
 					<div className="workspace-btn-row">
-						<button onClick={undo}><i className="ri-arrow-go-back-line"></i> Undo</button>
-						<button onClick={redo}><i className="ri-arrow-go-forward-line"></i> Redo</button>
+						<button onClick={undo}><Icon icon="arrow-go-back-line"></Icon> Undo</button>
+						<button onClick={redo}><Icon icon="arrow-go-forward-line"></Icon> Redo</button>
 					</div>
 				</section>
 

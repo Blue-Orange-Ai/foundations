@@ -1,4 +1,5 @@
 import React, {ReactNode} from "react";
+import {IconFromClass} from "@blue-orange-ai/foundations-icons";
 
 import './IconText.css'
 
@@ -18,7 +19,7 @@ export enum IconTextPosition {
 interface Props {
 	/** The text the icon is put against. */
 	children: ReactNode;
-	/** A remixicon class — the icon shown beside the text. */
+	/** An icon name — the icon shown beside the text. */
 	icon?: string;
 	/** Anything richer than an icon class — an avatar, an image, a status dot. Takes precedence over icon. */
 	iconElement?: ReactNode;
@@ -123,7 +124,7 @@ export const IconText: React.FC<Props> = ({
 			return <span className="blue-orange-icon-text-icon" style={styling}>{iconElement}</span>
 		}
 		if (icon) {
-			return <i className={icon + " blue-orange-icon-text-icon"} style={styling}></i>
+			return <IconFromClass icon={icon} className="blue-orange-icon-text-icon" style={styling}></IconFromClass>
 		}
 		return <></>
 	}

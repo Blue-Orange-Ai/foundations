@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Icon } from '@blue-orange-ai/foundations-icons';
 import { SimpleTooltip } from '@blue-orange-ai/foundations-core';
 
 import { cachedMermaidSvg, renderMermaid } from '../../services/MermaidRenderer';
@@ -113,7 +114,7 @@ export const MermaidDiagram: React.FC<Props> = ({ code, complete = true, allowIm
         <figure ref={ref} className={`blue-orange-llm-mermaid blue-orange-llm-mermaid-${state.status}`}>
             <div className="blue-orange-llm-mermaid-toolbar">
                 <span className="blue-orange-llm-mermaid-label">
-                    <i className="ri-flow-chart" /> Diagram
+                    <Icon icon="flow-chart" /> Diagram
                 </span>
                 <div className="blue-orange-llm-mermaid-actions">
                     {state.status === 'ready' && (
@@ -125,19 +126,19 @@ export const MermaidDiagram: React.FC<Props> = ({ code, complete = true, allowIm
                                 aria-pressed={showSource}
                                 onClick={() => setShowSource((v) => !v)}
                             >
-                                <i className={showSource ? 'ri-image-line' : 'ri-code-s-slash-line'} />
+                                <Icon icon={showSource ? 'image-line' : 'code-s-slash-line'} />
                             </button>
                         </SimpleTooltip>
                     )}
                     <SimpleTooltip label={copied ? 'Copied' : 'Copy source'}>
                         <button type="button" className="blue-orange-llm-icon-btn" aria-label="Copy source" onClick={copy}>
-                            <i className={copied ? 'ri-check-line' : 'ri-clipboard-line'} />
+                            <Icon icon={copied ? 'check-line' : 'clipboard-line'} />
                         </button>
                     </SimpleTooltip>
                     {state.status === 'ready' && (
                         <SimpleTooltip label="Download SVG">
                             <button type="button" className="blue-orange-llm-icon-btn" aria-label="Download SVG" onClick={download}>
-                                <i className="ri-download-2-line" />
+                                <Icon icon="download-2-line" />
                             </button>
                         </SimpleTooltip>
                     )}
@@ -147,7 +148,7 @@ export const MermaidDiagram: React.FC<Props> = ({ code, complete = true, allowIm
             {state.status === 'pending' && (
                 <>
                     <div className="blue-orange-llm-mermaid-note" role="status">
-                        <i className="ri-loader-4-line blue-orange-llm-mermaid-spin" /> Drawing diagram…
+                        <Icon icon="loader-4-line" className="blue-orange-llm-mermaid-spin" /> Drawing diagram…
                     </div>
                     {source}
                 </>
@@ -156,7 +157,7 @@ export const MermaidDiagram: React.FC<Props> = ({ code, complete = true, allowIm
             {state.status === 'error' && (
                 <>
                     <div className="blue-orange-llm-mermaid-note blue-orange-llm-mermaid-error" role="alert">
-                        <i className="ri-error-warning-line" /> Couldn’t draw this diagram: {state.message}
+                        <Icon icon="error-warning-line" /> Couldn’t draw this diagram: {state.message}
                     </div>
                     {source}
                 </>

@@ -48,10 +48,9 @@ npm i @blue-orange-ai/foundations-llm-client \
       @blue-orange-ai/foundations-clients
 ```
 
-The consuming app must load the icon/theme/math stylesheets once:
+The consuming app must load the theme/math stylesheets once:
 
 ```ts
-import 'remixicon/fonts/remixicon.css';
 import 'katex/dist/katex.min.css';
 import '@blue-orange-ai/foundations-core/dist/style.css';
 import '@blue-orange-ai/foundations-llm-client/dist/style.css';
@@ -159,7 +158,7 @@ provider (`composer={…}`) or on `Assistant` (which merges its own over it):
             onSelect: (item) => handle(item),
         },
         // Highlighted modes, rendered as pills next to the "+".
-        quickActions: [{ id: 'research', label: 'Research', icon: 'ri-telescope-line' }],
+        quickActions: [{ id: 'research', label: 'Research', icon: 'ri-search-eye-line' }],
         // Generation settings panel — declare any controls the deployment supports.
         settings: {
             items: [

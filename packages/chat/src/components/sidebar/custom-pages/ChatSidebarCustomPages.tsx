@@ -1,4 +1,5 @@
 import React, { useContext } from "react";
+import { IconFromClass } from "@blue-orange-ai/foundations-icons";
 import { SideBarBodyItem } from "@blue-orange-ai/foundations-core";
 import { IChatCustomPage } from "../../../interfaces/ChatInterfaces";
 import { ChatSidebarContext } from "../ChatSidebar";
@@ -33,7 +34,7 @@ export const ChatSidebarCustomPages: React.FC<Props> = ({
                     sortable={false}
                     active={activePageId === page.id}
                     focused={false}
-                    icon={<i className={page.icon} />}
+                    icon={<IconFromClass icon={page.icon} />}
                     badge={page.badge}
                     activeStyle={{ color: '#ffffff' }}
                     onClick={() => {

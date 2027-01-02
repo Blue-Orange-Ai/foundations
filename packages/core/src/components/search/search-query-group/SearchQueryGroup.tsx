@@ -1,4 +1,5 @@
 import React, {useEffect, useState} from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 
 import './SearchQueryGroup.css'
 import {Dropdown} from "../../inputs/dropdown/basic/Dropdown";
@@ -152,7 +153,7 @@ export const SearchQueryGroup: React.FC<Props> = ({condition, deletable=true, co
                 <div className="blue-orange-search-query-group-header-controls">
                     <Badge style={{paddingTop: "6px", paddingBottom: "6px"}}>
                         <div className="blue-orange-search-query-container-operand-cont">
-                            <i className="ri-circle-fill"></i>
+                            <Icon icon="circle-fill"></Icon>
                             { internalCondition.logic == SearchQueryLogicalOperand.AND &&
                                 <div className="blue-orange-search-query-container-operand-text">AND</div>}
                             { internalCondition.logic == SearchQueryLogicalOperand.OR &&

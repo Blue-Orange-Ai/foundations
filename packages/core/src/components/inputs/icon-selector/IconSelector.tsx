@@ -11,10 +11,16 @@ import {DropdownItemText} from "../dropdown/items/DropdownItemText/DropdownItemT
 import {ILogicalOperand} from "../../rules/rule-editor/RuleEditor";
 import {DropdownItemIcon} from "../dropdown/items/DropdownItemIcon/DropdownItemIcon";
 
-import iconsData from "./data/icons.json";
+import {iconNames} from "@blue-orange-ai/foundations-icons";
 import {EmojiSelection} from "../emoji/emoji-selection/EmojiSelection";
 import {InputValidateCallback, useInputValidation} from "../validation/InputValidation";
 import {InputValidationMessage} from "../validation/InputValidationMessage";
+
+/** The value is markup because that is what saved selections hold. foundations-icons/dist/icons.css draws it. */
+const ICON_OPTIONS = iconNames.map((name) => ({
+	label: "ri-" + name,
+	value: "<i class=\"ri-" + name + "\"></i>"
+}));
 
 interface Props {
 	value?:string | null,
@@ -83,13 +89,13 @@ export const IconSelector: React.FC<Props> = ({
 				className={"blue-orange-icon-selector" + (isError ? " blue-orange-icon-selector-invalid" : "")}
 				onBlur={handleBlur}>
 				<Dropdown filter={true} onSelection={(item: DropdownItemObj) => dispatchChange(item.reference)}>
-					{iconsData.map((item, index) => (
+					{ICON_OPTIONS.map((option) => (
 						<DropdownItemIcon
-							key={item.value + "-" + index}
-							label={item.label}
-							value={"<i class=\"" + item.value + "\"></i>"}
-							selected={value == "<i class=\"" + item.value + "\"></i>"}
-							src={item.value}></DropdownItemIcon>
+							key={option.label}
+							label={option.label}
+							value={option.value}
+							selected={value == option.value}
+							src={option.label}></DropdownItemIcon>
 					))}
 				</Dropdown>
 			</div>

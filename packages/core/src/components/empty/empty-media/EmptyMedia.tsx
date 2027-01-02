@@ -1,4 +1,5 @@
 import React from "react";
+import {IconFromClass} from "@blue-orange-ai/foundations-icons";
 
 import './EmptyMedia.css'
 
@@ -10,7 +11,7 @@ export enum EmptyMediaVariant {
 }
 
 interface Props {
-	/** A remixicon class rendered inside the media tile. */
+	/** An icon name rendered inside the media tile. */
 	icon?: string;
 	variant?: EmptyMediaVariant;
 	children?: React.ReactNode;
@@ -33,7 +34,7 @@ export const EmptyMedia: React.FC<Props> = ({
 
 	return (
 		<div className={className} style={style}>
-			{icon && <i className={icon}></i>}
+			{icon && <IconFromClass icon={icon}></IconFromClass>}
 			{children}
 		</div>
 	)

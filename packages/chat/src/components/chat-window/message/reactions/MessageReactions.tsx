@@ -1,4 +1,5 @@
 import React from 'react';
+import { Icon } from '@blue-orange-ai/foundations-icons';
 import { EmojiWrapper, emojiHtmlToText } from '@blue-orange-ai/foundations-core';
 import { IChatReaction } from '../../../../interfaces/ChatInterfaces';
 
@@ -60,7 +61,7 @@ export const MessageReactions: React.FC<Props> = ({
             })}
             <EmojiWrapper onSelection={handleAddReaction}>
                 <button className="blue-orange-chat-reactions-add">
-                    <i className="ri-add-line" />
+                    <Icon icon="add-line" />
                 </button>
             </EmojiWrapper>
         </div>

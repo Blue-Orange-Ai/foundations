@@ -1,4 +1,5 @@
 import React from "react";
+import {IconFromClass} from "@blue-orange-ai/foundations-icons";
 
 import './NavigationMenuLink.css'
 import {sanitizeUrl} from "../../utils/SanitizeUrl";
@@ -8,7 +9,7 @@ interface Props {
 	label?: string;
 	/** The muted second line. */
 	description?: string;
-	/** A remixicon class shown before the text. */
+	/** An icon name shown before the text. */
 	icon?: string;
 	href?: string;
 	active?: boolean;
@@ -37,7 +38,7 @@ export const NavigationMenuLink: React.FC<Props> = ({
 
 	const content = (
 		<>
-			{icon && <i className={icon + " blue-orange-navigation-menu-link-icon"}></i>}
+			{icon && <IconFromClass icon={icon} className="blue-orange-navigation-menu-link-icon"></IconFromClass>}
 			<div className="blue-orange-navigation-menu-link-text">
 				{children ?? (
 					<>

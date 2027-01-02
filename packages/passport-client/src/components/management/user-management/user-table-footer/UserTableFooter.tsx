@@ -1,4 +1,5 @@
 import React from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 
 import './UserTableFooter.css'
 import {UserSearchResult} from "@blue-orange-ai/foundations-clients";
@@ -92,7 +93,7 @@ export const UserTableFooter: React.FC<Props> = ({userSearchResult, updatePage, 
 					<div className="passport-user-management-table-footer-general-btn passport-user-management-table-footer-batch-size-select no-select">
 						<span className="passport-user-management-table-footer-select-info">Items per page:</span>
 						{userSearchResult.query.size}
-						<span className="passport-user-management-table-footer-select-control"><i className="ri-expand-up-down-fill"></i></span>
+						<span className="passport-user-management-table-footer-select-control"><Icon icon="expand-up-down-fill"></Icon></span>
 					</div>
 				</ContextMenu>
 				<div className="passport-user-management-table-footer-user-info">
@@ -100,10 +101,10 @@ export const UserTableFooter: React.FC<Props> = ({userSearchResult, updatePage, 
 			</div>
 			<div className="passport-user-management-table-footer-right">
 				<div className="passport-user-management-table-footer-general-btn passport-user-management-table-footer-change-page no-select passport-user-management-table-footer-change-page-disabled">
-					<i className="ri-arrow-right-s-fill"></i>
+					<Icon icon="arrow-right-s-fill"></Icon>
 				</div>
 				<div className="passport-user-management-table-footer-general-btn passport-user-management-table-footer-change-page no-select">
-					<i className="ri-arrow-left-s-fill"></i>
+					<Icon icon="arrow-left-s-fill"></Icon>
 				</div>
 				<ContextMenu
 					width={150}
@@ -114,7 +115,7 @@ export const UserTableFooter: React.FC<Props> = ({userSearchResult, updatePage, 
 					<div className="passport-user-management-table-footer-general-btn passport-user-management-table-footer-page-select no-select">
 						<span className="passport-user-management-table-footer-select-info">Page number:</span>
 						{userSearchResult.query.page + 1}
-						<span className="passport-user-management-table-footer-select-control"><i className="ri-expand-up-down-fill"></i></span>
+						<span className="passport-user-management-table-footer-select-control"><Icon icon="expand-up-down-fill"></Icon></span>
 					</div>
 				</ContextMenu>
 			</div>

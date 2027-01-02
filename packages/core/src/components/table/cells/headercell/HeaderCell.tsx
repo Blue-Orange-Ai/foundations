@@ -1,4 +1,5 @@
 import React, {ReactNode} from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 
 import './HeaderCell.css'
 import {ContextMenu, IContextMenuItem} from "../../../contextmenu/contextmenu/ContextMenu";
@@ -53,10 +54,10 @@ export const HeaderCell: React.FC<Props> = ({
                             {children}
                             <div className='blue-orange-header-data-table-cell-control'>
                                 {sorted && !sortAsc &&
-                                    <i className="ri-arrow-down-s-line"></i>
+                                    <Icon icon="arrow-down-s-line"></Icon>
                                 }
                                 {sorted && sortAsc &&
-                                    <i className="ri-arrow-up-s-line"></i>
+                                    <Icon icon="arrow-up-s-line"></Icon>
                                 }
                             </div>
                         </div>
@@ -67,10 +68,10 @@ export const HeaderCell: React.FC<Props> = ({
                         {children}
                         <div className='blue-orange-header-data-table-cell-control'>
                             {sorted && !sortAsc &&
-                                <i className="ri-arrow-down-s-line"></i>
+                                <Icon icon="arrow-down-s-line"></Icon>
                             }
                             {sorted && sortAsc &&
-                                <i className="ri-arrow-up-s-line"></i>
+                                <Icon icon="arrow-up-s-line"></Icon>
                             }
                         </div>
                     </div>

@@ -80,7 +80,7 @@ const TRACE_ICON_PROPS: Array<PropSpec> = [
 		type: "string",
 		control: "text",
 		value: "ri-terminal-line",
-		description: "A remixicon class."
+		description: "An icon name."
 	},
 	{
 		name: "spin",

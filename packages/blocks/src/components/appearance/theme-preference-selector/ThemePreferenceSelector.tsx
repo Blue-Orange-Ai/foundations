@@ -1,4 +1,5 @@
 import React, {useRef} from "react";
+import {Icon, IconFromClass} from "@blue-orange-ai/foundations-icons";
 
 import './ThemePreferenceSelector.css'
 import {ResolvedTheme, ThemePreference} from "../../../utils/appearance/ThemePreference";
@@ -114,10 +115,10 @@ export const ThemePreferenceSelector: React.FC<Props> = ({
 						</span>
 					</span>
 					<span className="blue-orange-blocks-theme-option-label">
-						<i className={option.icon}></i>
+						<IconFromClass icon={option.icon}></IconFromClass>
 						{option.label}
 						{value === option.preference && (
-							<i className="ri-check-line blue-orange-blocks-theme-option-check"></i>
+							<Icon icon="check-line" className="blue-orange-blocks-theme-option-check"></Icon>
 						)}
 					</span>
 					<span className="blue-orange-blocks-theme-option-description">

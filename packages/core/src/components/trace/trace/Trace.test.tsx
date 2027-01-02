@@ -46,7 +46,7 @@ describe('Trace', () => {
 	it('hides the icon from assistive tech', () => {
 		const {container} = render(<TraceIcon icon="ri-terminal-line"></TraceIcon>);
 		expect(container.querySelector('.blue-orange-trace-icon')).toHaveAttribute('aria-hidden', 'true');
-		expect(container.querySelector('i.ri-terminal-line')).toBeInTheDocument();
+		expect(container.querySelector('svg.ri-terminal-line')).toBeInTheDocument();
 	});
 
 	it('spins the icon with the spinner', () => {

@@ -29,7 +29,7 @@ import { canHostMemory, canHostTools, catalogFor } from '../interfaces/NodeCatal
 /** A hex, rgb(a), hsl(a) or named colour — nothing that can end the declaration or load a resource. */
 const SAFE_COLOR = /^(#[0-9a-f]{3,8}|(rgb|hsl)a?\([0-9\s.,%deg/+-]*\)|[a-z]{3,30})$/i;
 
-/** One or more remixicon classes, e.g. `ri-robot-2-line` or `ri-robot-2-line ri-lg`. */
+/** One or more `ri-` icon classes, e.g. `ri-robot-2-line` or `ri-robot-2-line ri-lg`. */
 const ICON_CLASS = /^ri-[a-z0-9-]+(\s+ri-[a-z0-9-]+)*$/;
 
 /** Width of every node box on the canvas. */
@@ -154,7 +154,7 @@ export class NodeHtml {
     }
 
     /**
-     * The icon's class names, e.g. `ri-robot-2-line`. Only remixicon classes
+     * The icon's class names, e.g. `ri-robot-2-line`. Only `ri-` classes
      * are taken from the node: any other class would borrow styling from the
      * page (the library's full-screen modal layer, for one), so it falls back
      * to the catalog's icon.

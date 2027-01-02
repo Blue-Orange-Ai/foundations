@@ -1,4 +1,5 @@
 import React, {useEffect, useRef, useState} from "react";
+import {IconFromClass} from "@blue-orange-ai/foundations-icons";
 
 import './Panel.css'
 import {ButtonIcon} from "../buttons/button-icon/ButtonIcon";
@@ -224,7 +225,7 @@ export const Panel: React.FC<Props> = ({
 								className={generateTriggerClassName(tab)}
 								onKeyDown={(event) => handleKeyDown(event, index)}
 								onClick={() => updateActiveTab(tab)}>
-								{tab.icon && <i className={tab.icon + " blue-orange-foundations-panel-tab-icon"}></i>}
+								{tab.icon && <IconFromClass icon={tab.icon} className="blue-orange-foundations-panel-tab-icon"></IconFromClass>}
 								{tab.label && <span className="blue-orange-foundations-panel-tab-label">{tab.label}</span>}
 							</div>
 						))}

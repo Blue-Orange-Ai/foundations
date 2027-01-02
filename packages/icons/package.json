@@ -6,8 +6,13 @@
   "types": "dist/types/vite-entry.d.ts",
   "author": "Blue Orange AI",
   "private": false,
+  "bin": {
+    "foundations-icons": "bin/foundations-icons.mjs"
+  },
   "files": [
+    "bin",
     "dist",
+    "scripts/icon-css.mjs",
     "LICENSE-remixicon",
     "NOTICE.md"
   ],
@@ -43,7 +48,7 @@
     "predev": "npm run generate",
     "dev": "vite",
     "prebuild": "npm run generate",
-    "build": "vite build && tsc",
+    "build": "vite build && tsc && node scripts/build-css.mjs",
     "preview": "vite preview",
     "pretest": "npm run generate",
     "test": "vitest run",

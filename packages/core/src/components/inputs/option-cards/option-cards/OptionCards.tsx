@@ -1,4 +1,5 @@
 import React, {useEffect, useRef, useState} from "react";
+import {IconFromClass} from "@blue-orange-ai/foundations-icons";
 
 import './OptionCards.css'
 import {OptionCard} from "../option-card/OptionCard";
@@ -254,7 +255,7 @@ export const OptionCards: React.FC<Props> = ({
 						onClick={() => updateSelected(option)}>
 						{option.iconElement
 							? <span className="blue-orange-option-card-icon">{option.iconElement}</span>
-							: option.icon && <i className={option.icon + " blue-orange-option-card-icon"}></i>}
+							: option.icon && <IconFromClass icon={option.icon} className="blue-orange-option-card-icon"></IconFromClass>}
 						<span className="blue-orange-option-card-body">
 							<span className="blue-orange-option-card-label">
 								{option.label}

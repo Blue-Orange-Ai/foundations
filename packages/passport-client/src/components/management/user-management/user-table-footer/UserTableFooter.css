@@ -51,7 +51,7 @@
     cursor: not-allowed;
 }
 
-.passport-user-management-table-footer-change-page-disabled i{
+.passport-user-management-table-footer-change-page-disabled svg{
     opacity: 0.4;
 }
 

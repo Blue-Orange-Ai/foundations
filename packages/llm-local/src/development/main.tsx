@@ -3,7 +3,6 @@
 
 import React, { useEffect, useState } from 'react';
 import ReactDOM from 'react-dom/client';
-import 'remixicon/fonts/remixicon.css';
 import 'katex/dist/katex.min.css';
 import '@blue-orange-ai/foundations-core/dist/style.css';
 import '@blue-orange-ai/foundations-llm-client/dist/style.css';

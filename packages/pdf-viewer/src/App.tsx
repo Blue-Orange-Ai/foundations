@@ -1,6 +1,5 @@
 // @ts-ignore
 import React from 'react';
-import 'remixicon/fonts/remixicon.css';
 import 'tippy.js/dist/tippy.css';
 // Core styles bring the foundation `:root` design tokens and `.dark` theme
 // rules so the viewer's dark mode themes the core components too.

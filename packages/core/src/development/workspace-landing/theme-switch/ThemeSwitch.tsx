@@ -1,4 +1,5 @@
 import React from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 
 import './ThemeSwitch.css'
 import {SideBarState} from "../../../components/layouts/sidebar/default/SideBar";
@@ -21,7 +22,7 @@ export const ThemeSwitch: React.FC<Props> = ({dark, state, onChange}) => {
 					aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
 					onClick={() => onChange(!dark)}
 				>
-					<i className={dark ? "ri-moon-fill" : "ri-sun-fill"}></i>
+					<Icon icon={dark ? "moon-fill" : "sun-fill"}></Icon>
 				</button>
 			</div>
 		)
@@ -30,7 +31,7 @@ export const ThemeSwitch: React.FC<Props> = ({dark, state, onChange}) => {
 	return (
 		<div className="blue-orange-theme-switch">
 			<div className="blue-orange-theme-switch-label">
-				<i className={dark ? "ri-moon-fill" : "ri-sun-fill"}></i>
+				<Icon icon={dark ? "moon-fill" : "sun-fill"}></Icon>
 				<span>{dark ? "Dark Mode" : "Light Mode"}</span>
 			</div>
 			<Toggle checked={dark} update={new Date()} onChange={onChange}></Toggle>

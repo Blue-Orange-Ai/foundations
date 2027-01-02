@@ -17,11 +17,11 @@ describe('MermaidDiagram', () => {
 
     it('draws the diagram and can show its source', async () => {
         const { container } = render(<MermaidDiagram code={'graph TD\n  A --> B1'} />);
-        await waitFor(() => expect(container.querySelector('svg')).not.toBeNull());
+        await waitFor(() => expect(container.querySelector('[data-testid="drawn"]')).not.toBeNull());
         expect(container.textContent).toContain('A to B');
 
         await userEvent.click(screen.getByLabelText('Show source'));
-        expect(container.querySelector('svg')).toBeNull();
+        expect(container.querySelector('[data-testid="drawn"]')).toBeNull();
         expect(container.querySelector('pre')?.textContent).toBe('graph TD\n  A --> B1');
     });
 
@@ -48,7 +48,7 @@ describe('MarkdownMessage diagrams', () => {
     it('draws mermaid fences and renders the markdown around them', async () => {
         const text = 'Here is the flow:\n\n```mermaid\ngraph TD\n  A --> B2\n```\n\nThat is **all**.';
         const { container } = render(<MarkdownMessage text={text} />);
-        await waitFor(() => expect(container.querySelector('svg')).not.toBeNull());
+        await waitFor(() => expect(container.querySelector('[data-testid="drawn"]')).not.toBeNull());
         await waitFor(() => expect(container.querySelector('strong')?.textContent).toBe('all'));
         expect(container.textContent).toContain('Here is the flow:');
     });

@@ -38,7 +38,7 @@ export interface JsonSchemaTypeDescriptor {
 	type: JsonSchemaFieldType;
 	/** How the type is named in the dropdown. */
 	label: string;
-	/** A remixicon class. */
+	/** An icon name. */
 	icon: string;
 	/** The Java type this maps onto. */
 	javaType: string;

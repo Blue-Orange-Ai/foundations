@@ -1,10 +1,11 @@
 import React from "react";
+import {IconFromClass} from "@blue-orange-ai/foundations-icons";
 
 import './TimelineTime.css'
 
 interface Props {
 	children: React.ReactNode;
-	/** A remixicon class shown before the timestamp. */
+	/** An icon name shown before the timestamp. */
 	icon?: string;
 	/** Sets the machine readable value of the underlying time element. */
 	dateTime?: string;
@@ -19,7 +20,7 @@ export const TimelineTime: React.FC<Props> = ({children, icon, dateTime, style={
 
 	return (
 		<time className="blue-orange-timeline-time" dateTime={dateTime} style={style}>
-			{icon && <i className={icon}></i>}
+			{icon && <IconFromClass icon={icon}></IconFromClass>}
 			<span>{children}</span>
 		</time>
 	)

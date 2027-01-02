@@ -1,4 +1,5 @@
 import React from 'react';
+import { Icon, IconFromClass } from '@blue-orange-ai/foundations-icons';
 import {
     Button,
     ButtonIcon,
@@ -143,7 +144,7 @@ export const NodeConfigPanel: React.FC<Props> = ({
             <div className="bo-llm-graph-tool-list">
                 {tools.map((tool) => (
                     <div className="bo-llm-graph-tool-chip" key={tool.id}>
-                        <i className={NodeHtml.iconClass(tool)}></i>
+                        <IconFromClass icon={NodeHtml.iconClass(tool)}></IconFromClass>
                         <div className="bo-llm-graph-tool-chip-text">
                             <span className="bo-llm-graph-tool-chip-name">{NodeHtml.title(tool)}</span>
                             <span className="bo-llm-graph-tool-chip-desc">{NodeHtml.subtitle(tool)}</span>
@@ -177,7 +178,7 @@ export const NodeConfigPanel: React.FC<Props> = ({
             {memory &&
                 <div className="bo-llm-graph-tool-list">
                     <div className="bo-llm-graph-tool-chip">
-                        <i className={NodeHtml.iconClass(memory)}></i>
+                        <IconFromClass icon={NodeHtml.iconClass(memory)}></IconFromClass>
                         <div className="bo-llm-graph-tool-chip-text">
                             <span className="bo-llm-graph-tool-chip-name">{NodeHtml.title(memory)}</span>
                             <span className="bo-llm-graph-tool-chip-desc">{NodeHtml.subtitle(memory)}</span>
@@ -208,7 +209,7 @@ export const NodeConfigPanel: React.FC<Props> = ({
                         className={`bo-llm-graph-owner-chip${onSelectNode ? ' bo-llm-graph-owner-chip-link' : ''}`}
                         onClick={() => onSelectNode && onSelectNode(owner.id)}
                     >
-                        <i className={NodeHtml.iconClass(owner)}></i>
+                        <IconFromClass icon={NodeHtml.iconClass(owner)}></IconFromClass>
                         <span>{NodeHtml.title(owner)}</span>
                     </div>
                 </div>}
@@ -232,7 +233,7 @@ export const NodeConfigPanel: React.FC<Props> = ({
                         className={`bo-llm-graph-owner-chip${onSelectNode ? ' bo-llm-graph-owner-chip-link' : ''}`}
                         onClick={() => onSelectNode && onSelectNode(owner.id)}
                     >
-                        <i className={NodeHtml.iconClass(owner)}></i>
+                        <IconFromClass icon={NodeHtml.iconClass(owner)}></IconFromClass>
                         <span>{NodeHtml.title(owner)}</span>
                     </div>
                 </div>}
@@ -357,7 +358,7 @@ export const NodeConfigPanel: React.FC<Props> = ({
             <div className="bo-llm-graph-deps">
                 {(node.depends_on || []).map((dep) => (
                     <span className="bo-llm-graph-dep-chip" key={dep}>
-                        <i className="ri-links-line"></i>{dep}
+                        <Icon icon="links-line"></Icon>{dep}
                     </span>
                 ))}
             </div>
@@ -371,7 +372,7 @@ export const NodeConfigPanel: React.FC<Props> = ({
                     className="bo-llm-graph-config-header-icon"
                     style={{ backgroundColor: NodeHtml.accent(node) }}
                 >
-                    <i className={NodeHtml.iconClass(node)}></i>
+                    <IconFromClass icon={NodeHtml.iconClass(node)}></IconFromClass>
                 </div>
                 <div className="bo-llm-graph-config-header-text">
                     <div className="bo-llm-graph-config-header-kind">{catalog.label}</div>

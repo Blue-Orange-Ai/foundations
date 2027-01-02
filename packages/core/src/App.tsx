@@ -1,6 +1,7 @@
 // @ts-ignore
 import React from 'react';
-import 'remixicon/fonts/remixicon.css';
+import '@blue-orange-ai/foundations-icons/dist/style.css';
+import '@blue-orange-ai/foundations-icons/dist/icons.css';
 import 'tippy.js/dist/tippy.css'
 import 'animate.css';
 import './App.css';

@@ -1,4 +1,5 @@
 import React from 'react';
+import { Icon } from '@blue-orange-ai/foundations-icons';
 import { ICalendarEvent, ICalendarSource } from '../../interfaces/CalendarInterfaces';
 import {
     eventResponseClass,
@@ -66,7 +67,7 @@ export const EventChip: React.FC<Props> = ({
             )}
             <span className="blue-orange-calendar-event-chip-title">{event.title}</span>
             {isRecurring(event) && (
-                <i className="ri-repeat-line blue-orange-calendar-event-chip-repeat" title="Repeating event" />
+                <Icon icon="repeat-line" className="blue-orange-calendar-event-chip-repeat" title="Repeating event" />
             )}
         </div>
     );

@@ -38,7 +38,7 @@ const SPINNER_PROPS: Array<PropSpec> = [
 		type: "string",
 		default: "\"ri-loader-4-line\"",
 		control: "text",
-		description: "Any remixicon class can be spun."
+		description: "Any icon name can be spun."
 	},
 	{
 		name: "label",
@@ -96,7 +96,7 @@ export const SpinnerDevelopment: React.FC<Props> = ({}) => {
 			</div>
 
 			<GeneralHeading>Alternative icons</GeneralHeading>
-			<Description>Any remixicon class can be spun.</Description>
+			<Description>Any icon name can be spun.</Description>
 			<div className="blue-orange-spinner-development-row">
 				<Spinner icon="ri-loader-2-line"></Spinner>
 				<Spinner icon="ri-loader-5-line"></Spinner>

@@ -1,4 +1,5 @@
 import React, {useCallback, useEffect, useRef, useState, useMemo} from "react";
+import {Icon, IconFromClass} from "@blue-orange-ai/foundations-icons";
 import './SearchInput.css'
 import {InputValidateCallback, useInputValidation} from "../validation/InputValidation";
 import {InputValidationMessage} from "../validation/InputValidationMessage";
@@ -183,7 +184,7 @@ export const SearchInput: React.FC<Props> = ({
 		>
 			{icon !== undefined &&
 				<div className="blue-orange-search-group-icon">
-					<i className={icon}></i>
+					<IconFromClass icon={icon}></IconFromClass>
 				</div>
 			}
 			<input
@@ -199,7 +200,7 @@ export const SearchInput: React.FC<Props> = ({
 				<div
 					onClick={handleDelete}
 					className="blue-orange-search-group-icon blue-orange-search-group-icon-deletable">
-					<i className="ri-close-line"></i>
+					<Icon icon="close-line"></Icon>
 				</div>
 			}
 			{isFocused && hasSuggestions && (
@@ -223,7 +224,7 @@ export const SearchInput: React.FC<Props> = ({
 									onClick={() => handleSuggestionClick(suggestion)}
 								>
 									{suggestion.icon && (
-										<i className={`${suggestion.icon} blue-orange-search-suggestion-icon`}></i>
+										<IconFromClass icon={suggestion.icon} className="blue-orange-search-suggestion-icon"></IconFromClass>
 									)}
 									<span>{suggestion.label}</span>
 								</div>

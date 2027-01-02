@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { Icon } from '@blue-orange-ai/foundations-icons';
 import {
     Button,
     ButtonType,
@@ -119,7 +120,7 @@ export const SessionSidebar: React.FC<Props> = ({
                             startEdit(session);
                         }}
                     >
-                        <i className="ri-pencil-line" />
+                        <Icon icon="pencil-line" />
                     </button>
                 </SimpleTooltip>
                 <SimpleTooltip label="Delete">
@@ -131,7 +132,7 @@ export const SessionSidebar: React.FC<Props> = ({
                             onDelete(session.id);
                         }}
                     >
-                        <i className="ri-delete-bin-line" />
+                        <Icon icon="delete-bin-line" />
                     </button>
                 </SimpleTooltip>
             </div>
@@ -145,7 +146,7 @@ export const SessionSidebar: React.FC<Props> = ({
                 active={session.id === currentSessionId}
                 focused={false}
                 hoverEffects
-                icon={<i className="ri-chat-1-line" />}
+                icon={<Icon icon="chat-1-line" />}
                 hoverItems={hoverItems}
                 onClick={() => onSelect(session.id)}
             />
@@ -179,7 +180,7 @@ export const SessionSidebar: React.FC<Props> = ({
                                         />
                                     )
                                 ) : (
-                                    <i className="ri-sparkling-2-fill" />
+                                    <Icon icon="sparkling-2-fill" />
                                 )}
                                 {open && <span className="blue-orange-llm-sidebar-brand-name">{brandingTitle}</span>}
                             </div>
@@ -190,7 +191,7 @@ export const SessionSidebar: React.FC<Props> = ({
                                         className="blue-orange-llm-sidebar-collapse"
                                         onClick={() => onStateChange(false)}
                                     >
-                                        <i className="ri-side-bar-line" />
+                                        <Icon icon="side-bar-line" />
                                     </button>
                                 </SimpleTooltip>
                             )}
@@ -202,7 +203,7 @@ export const SessionSidebar: React.FC<Props> = ({
                                     className="blue-orange-llm-sidebar-newchat"
                                     onClick={onNewChat}
                                 >
-                                    <i className="ri-add-line" />
+                                    <Icon icon="add-line" />
                                     {open && <span>New chat</span>}
                                 </button>
                             </SimpleTooltip>
@@ -242,7 +243,7 @@ export const SessionSidebar: React.FC<Props> = ({
                                         }`}
                                         onClick={() => onToggleThinking(!thinking)}
                                     >
-                                        <i className="ri-brain-line" />
+                                        <Icon icon="brain-line" />
                                         {open && <span>Thinking</span>}
                                     </button>
                                 </SimpleTooltip>
@@ -253,7 +254,7 @@ export const SessionSidebar: React.FC<Props> = ({
                                     className="blue-orange-llm-sidebar-footer-btn"
                                     onClick={onToggleTheme}
                                 >
-                                    <i className={isDark ? 'ri-sun-line' : 'ri-moon-line'} />
+                                    <Icon icon={isDark ? 'sun-line' : 'moon-line'} />
                                     {open && <span>{isDark ? 'Light' : 'Dark'}</span>}
                                 </button>
                             </SimpleTooltip>

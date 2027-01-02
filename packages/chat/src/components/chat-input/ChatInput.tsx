@@ -1,4 +1,5 @@
 import React, {useCallback, useRef, useState} from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 import {RichText, RichTextDocument} from "@blue-orange-ai/foundations-core";
 import {IChatMessage, IChatUser} from "../../interfaces/ChatInterfaces";
 import {SnoozedBar} from "../chat-window/snoozed-bar/SnoozedBar";
@@ -89,7 +90,7 @@ export const ChatInput: React.FC<Props> = ({
                             onClick={onCancelReply}
                             aria-label="Cancel reply"
                         >
-                            <i className="ri-close-line"></i>
+                            <Icon icon="close-line"></Icon>
                         </button>
                     </div>
                 )}
@@ -116,7 +117,7 @@ export const ChatInput: React.FC<Props> = ({
                         onClick={handleSend}
                         aria-label="Send message"
                     >
-                        <i className="ri-send-plane-2-fill"></i>
+                        <Icon icon="send-plane-2-fill"></Icon>
                     </button>
                 </div>
             </div>

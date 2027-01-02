@@ -181,7 +181,7 @@ const STEPPER_STEP_PROPS: Array<PropSpec> = [
 		type: "string",
 		control: "text",
 		value: "ri-user-line",
-		description: "A remixicon class, shown by the ICON indicator variant."
+		description: "An icon name, shown by the ICON indicator variant."
 	},
 	{
 		name: "badge",
@@ -232,7 +232,7 @@ const STEPPER_INDICATOR_PROPS: Array<PropSpec> = [
 		type: "string",
 		control: "text",
 		value: "ri-user-line",
-		description: "A remixicon class used by the ICON variant."
+		description: "An icon name used by the ICON variant."
 	},
 	{
 		name: "variant",

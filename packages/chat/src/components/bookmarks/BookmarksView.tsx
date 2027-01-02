@@ -1,4 +1,5 @@
 import React, { useCallback, useState } from 'react';
+import { Icon } from '@blue-orange-ai/foundations-icons';
 import {
     Button,
     ButtonType,
@@ -210,12 +211,9 @@ export const BookmarksView: React.FC<Props> = ({
                             const isFile = !!bm.media;
                             return (
                                 <div key={bm.id} className="blue-orange-chat-bookmarks-item">
-                                    <i
-                                        className={
-                                            isFile
-                                                ? 'ri-file-line blue-orange-chat-bookmarks-item-icon'
-                                                : 'ri-bookmark-fill blue-orange-chat-bookmarks-item-icon'
-                                        }
+                                    <Icon
+                                        icon={isFile ? 'file-line' : 'bookmark-fill'}
+                                        className="blue-orange-chat-bookmarks-item-icon"
                                     />
                                     <div className="blue-orange-chat-bookmarks-item-info">
                                         <span className="blue-orange-chat-bookmarks-item-label">{bm.label}</span>

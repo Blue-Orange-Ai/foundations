@@ -1,4 +1,5 @@
 import React from "react";
+import {IconFromClass} from "@blue-orange-ai/foundations-icons";
 
 import './FilterPill.css'
 
@@ -7,7 +8,7 @@ interface Props {
 	label: string;
 	/** The tally shown inside the pill — a 0 still shows, an omitted count does not. */
 	count?: number | string;
-	/** A remixicon class rendered before the label. */
+	/** An icon name rendered before the label. */
 	icon?: string;
 	/** Marks this pill as the one the list is filtered by. */
 	active?: boolean;
@@ -71,7 +72,7 @@ export const FilterPill: React.FC<Props> = ({
 				}
 			}}
 			style={style}>
-			{icon && <i className={icon + " blue-orange-filter-pill-icon"}></i>}
+			{icon && <IconFromClass icon={icon} className="blue-orange-filter-pill-icon"></IconFromClass>}
 			<span className="blue-orange-filter-pill-label">{label}</span>
 			{count !== undefined && <span className="blue-orange-filter-pill-count">{count}</span>}
 		</button>

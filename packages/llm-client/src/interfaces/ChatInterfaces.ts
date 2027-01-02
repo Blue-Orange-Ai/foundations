@@ -123,7 +123,7 @@ export interface Suggestion {
     label: string;
     /** Optional longer prompt sent when clicked (defaults to `label`). */
     prompt?: string;
-    /** Optional remixicon class, e.g. "ri-lightbulb-line". */
+    /** Optional icon name, e.g. "ri-lightbulb-line". */
     icon?: string;
 }
 

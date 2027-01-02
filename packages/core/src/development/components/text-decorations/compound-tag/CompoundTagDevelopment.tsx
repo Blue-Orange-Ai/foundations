@@ -1,4 +1,5 @@
 import React, {useState} from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 
 import './CompoundTagDevelopment.css'
 import {CompoundTag} from "../../../../components/text-decorations/compound-tag/CompoundTag";
@@ -281,7 +282,7 @@ export const CompoundTagDevelopment: React.FC<Props> = ({}) => {
 			</div>
 
 			<GeneralHeading>With An Icon</GeneralHeading>
-			<CompoundTag leftContent={<i className="ri-git-branch-line"></i>}>main</CompoundTag>
+			<CompoundTag leftContent={<Icon icon="git-branch-line"></Icon>}>main</CompoundTag>
 
 			<GeneralHeading>Interactive And Removable</GeneralHeading>
 			<div style={{display: "flex", gap: "8px", flexWrap: "wrap"}}>
@@ -307,10 +308,10 @@ export const CompoundTagDevelopment: React.FC<Props> = ({}) => {
 
 			<GeneralHeading>Trailing Content</GeneralHeading>
 			<div style={{display: "flex", gap: "8px", flexWrap: "wrap"}}>
-				<CompoundTag leftContent="Failures" trailingContent={<i className="ri-error-warning-line"></i>}>3</CompoundTag>
+				<CompoundTag leftContent="Failures" trailingContent={<Icon icon="error-warning-line"></Icon>}>3</CompoundTag>
 				<CompoundTag
 					leftContent="Alerts"
-					trailingContent={<i className="ri-notification-3-line"></i>}
+					trailingContent={<Icon icon="notification-3-line"></Icon>}
 					onRemove={() => console.log("tag removed")}>12</CompoundTag>
 			</div>
 
@@ -329,7 +330,7 @@ export const CompoundTagDevelopment: React.FC<Props> = ({}) => {
 					))}
 				</DropdownCompoundTag>
 				<DropdownCompoundTag
-					leftContent={<i className="ri-git-branch-line"></i>}
+					leftContent={<Icon icon="git-branch-line"></Icon>}
 					rightContent={branch}
 					round={true}
 					filter={true}

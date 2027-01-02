@@ -17,8 +17,8 @@ describe('InfoBlockAlert', () => {
 
     it('uses the default ri-lightbulb-fill icon', () => {
         const {container} = render(<InfoBlockAlert title="Info"/>);
-        const iconEl = container.querySelector('.blue-orange-default-alert-icon i');
-        expect(iconEl!.className).toBe('ri-lightbulb-fill');
+        const iconEl = container.querySelector('.blue-orange-default-alert-icon svg');
+        expect(iconEl).toHaveAttribute('data-icon', 'lightbulb-fill');
     });
 
     it('renders the title', () => {

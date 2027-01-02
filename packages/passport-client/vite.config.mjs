@@ -38,6 +38,7 @@ export default defineConfig({
                 // React is externalised by esmExternalRequirePlugin below.
                 "react-router-dom",
                 "@blue-orange-ai/foundations-clients",
+                "@blue-orange-ai/foundations-icons",
                 "@blue-orange-ai/foundations-core",
             ],
         },

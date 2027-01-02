@@ -1,4 +1,5 @@
-.blue-orange-icon {
+/* Kept to the weight of a tag name so that any class given to an icon can override it, in whichever order the sheets load. */
+svg:where(.blue-orange-icon) {
     display: inline-block;
     flex-shrink: 0;
     /* Centres a 1em icon on the line of text it sits in. */

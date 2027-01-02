@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { IconFromClass } from '@blue-orange-ai/foundations-icons';
 import moment from 'moment';
 import { Avatar } from '@blue-orange-ai/foundations-core';
 import {
@@ -104,7 +105,7 @@ export const AllUnreadsView: React.FC<Props> = ({
                                 <div className="blue-orange-chat-all-unreads-list-item-body">
                                     <div className="blue-orange-chat-all-unreads-list-item-header">
                                         <span className="blue-orange-chat-all-unreads-list-item-conv">
-                                            <i className={conversationIcon(item.conversation)} />
+                                            <IconFromClass icon={conversationIcon(item.conversation)} />
                                             {item.conversation.name}
                                         </span>
                                         <span className="blue-orange-chat-all-unreads-list-item-time">
@@ -127,7 +128,7 @@ export const AllUnreadsView: React.FC<Props> = ({
                 {focusedConversation ? (
                     <>
                         <div className="blue-orange-chat-all-unreads-chat-header">
-                            <i className={conversationIcon(focusedConversation)} />
+                            <IconFromClass icon={conversationIcon(focusedConversation)} />
                             <span>{focusedConversation.name}</span>
                         </div>
                         <ChatWindow messages={focusedMessages} loading={false} hasMore={false} onLoadMore={() => {}}>

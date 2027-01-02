@@ -1,4 +1,5 @@
 import React, {useEffect, useRef, useState} from "react";
+import {IconFromClass} from "@blue-orange-ai/foundations-icons";
 
 import './Menubar.css'
 import {MenubarMenu} from "../menubar-menu/MenubarMenu";
@@ -237,12 +238,12 @@ export const Menubar: React.FC<Props> = ({
 								}}>
 								<div className="blue-orange-context-menu-item-left-cont">
 									{item.icon &&
-										<div className="blue-orange-default-context-menu-row-icon"><i className={item.icon}></i></div>
+										<div className="blue-orange-default-context-menu-row-icon"><IconFromClass icon={item.icon}></IconFromClass></div>
 									}
 									<div>{item.label}</div>
 								</div>
 								<div className="blue-orange-context-menu-group-arrow">
-									<i className={item.rightIcon ?? "ri-arrow-right-s-line"}></i>
+									<IconFromClass icon={item.rightIcon ?? "ri-arrow-right-s-line"}></IconFromClass>
 								</div>
 							</div>
 						}
@@ -272,7 +273,7 @@ export const Menubar: React.FC<Props> = ({
 						onClick={() => handleTriggerClick(index)}
 						onMouseEnter={() => handleTriggerEnter(index)}
 						onKeyDown={(event) => handleTriggerKeyDown(event, index)}>
-						{menu.icon && <i className={menu.icon + " blue-orange-menubar-trigger-icon"}></i>}
+						{menu.icon && <IconFromClass icon={menu.icon} className="blue-orange-menubar-trigger-icon"></IconFromClass>}
 						<span>{menu.label}</span>
 					</div>
 				))}

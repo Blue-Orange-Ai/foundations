@@ -83,7 +83,7 @@ const COMMAND_INPUT_PROPS: Array<PropSpec> = [
 		type: "string",
 		default: "\"ri-search-line\"",
 		control: "text",
-		description: "A remixicon class shown before the field."
+		description: "An icon name shown before the field."
 	},
 	{
 		name: "autoFocus",
@@ -133,7 +133,7 @@ const COMMAND_ITEM_PROPS: Array<PropSpec> = [
 		type: "string",
 		control: "text",
 		value: "ri-map-pin-2-line",
-		description: "A remixicon class shown before the label."
+		description: "An icon name shown before the label."
 	},
 	{
 		name: "disabled",

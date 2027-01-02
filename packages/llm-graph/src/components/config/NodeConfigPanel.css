@@ -128,7 +128,7 @@
     border: 1px solid var(--bo-llm-graph-border, #e0e1e2);
 }
 
-.bo-llm-graph-dep-chip i {
+.bo-llm-graph-dep-chip svg {
     opacity: 0.6;
 }
 
@@ -163,7 +163,7 @@
     background-color: var(--bo-llm-graph-subtle, #f7f7f9);
 }
 
-.bo-llm-graph-tool-chip > i {
+.bo-llm-graph-tool-chip > svg {
     color: #d9730d;
     flex-shrink: 0;
 }

@@ -1,4 +1,5 @@
 import React from "react";
+import {IconFromClass} from "@blue-orange-ai/foundations-icons";
 
 import './PaginationLink.css'
 import {sanitizeUrl} from "../../utils/SanitizeUrl";
@@ -8,9 +9,9 @@ interface Props {
 	/** Marks the link as the page currently being viewed. */
 	active?: boolean;
 	disabled?: boolean;
-	/** A remixicon class rendered before the label. */
+	/** An icon name rendered before the label. */
 	icon?: string;
-	/** A remixicon class rendered after the label. */
+	/** An icon name rendered after the label. */
 	iconRight?: string;
 	href?: string;
 	ariaLabel?: string;
@@ -59,9 +60,9 @@ export const PaginationLink: React.FC<Props> = ({
 
 	const content = (
 		<>
-			{icon && <i className={icon}></i>}
+			{icon && <IconFromClass icon={icon}></IconFromClass>}
 			{children !== undefined && children !== null && <span>{children}</span>}
-			{iconRight && <i className={iconRight}></i>}
+			{iconRight && <IconFromClass icon={iconRight}></IconFromClass>}
 		</>
 	);
 

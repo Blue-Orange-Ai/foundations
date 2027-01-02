@@ -222,7 +222,7 @@ const WIZARD_STAGE_PROPS: Array<PropSpec> = [
 		type: "string",
 		control: "text",
 		value: "ri-user-line",
-		description: "A remixicon class, used by the icon indicator variant."
+		description: "An icon name, used by the icon indicator variant."
 	},
 	{
 		name: "badge",

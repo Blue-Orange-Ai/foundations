@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Icon } from '@blue-orange-ai/foundations-icons';
 import { BlueOrangeGraphWrapper } from '@blue-orange-ai/foundations-graph';
 import {
     BlueOrangeGraph,
@@ -510,17 +511,17 @@ export const LlmGraphEditor: React.FC<LlmGraphEditorProps> = ({
                         <div className="bo-llm-graph-issues">
                             <div className="bo-llm-graph-issues-header">
                                 <span>{issues.length === 0 ? 'No issues found' : `${issues.length} issue${issues.length === 1 ? '' : 's'}`}</span>
-                                <i className="ri-close-line" onClick={() => setShowIssues(false)}></i>
+                                <Icon icon="close-line" onClick={() => setShowIssues(false)}></Icon>
                             </div>
                             {issues.map((issue, index) => (
                                 <div className={`bo-llm-graph-issue bo-llm-graph-issue-${issue.severity}`} key={index}>
-                                    <i className={issue.severity === 'error' ? 'ri-error-warning-line' : 'ri-alert-line'}></i>
+                                    <Icon icon={issue.severity === 'error' ? 'error-warning-line' : 'alert-line'}></Icon>
                                     <span>{issue.nodeId ? `[${issue.nodeId}] ` : ''}{issue.message}</span>
                                 </div>
                             ))}
                             {issues.length === 0 &&
                                 <div className="bo-llm-graph-issue bo-llm-graph-issue-ok">
-                                    <i className="ri-checkbox-circle-line"></i><span>This workflow is valid.</span>
+                                    <Icon icon="checkbox-circle-line"></Icon><span>This workflow is valid.</span>
                                 </div>}
                         </div>}
                 </div>

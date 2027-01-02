@@ -6,7 +6,7 @@ export interface QuestionnaireChoice {
 	label: string;
 	/** The sentence underneath the label explaining what picking this means. */
 	hint?: string;
-	/** A remixicon class rendered before the label. */
+	/** An icon name rendered before the label. */
 	icon?: string;
 	/** Greys the choice out and takes it out of the keyboard order. */
 	disabled?: boolean;

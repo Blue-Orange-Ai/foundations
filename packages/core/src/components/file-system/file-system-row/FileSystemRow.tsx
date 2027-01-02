@@ -1,4 +1,5 @@
 import React, {useContext, useEffect, useRef} from "react";
+import {IconFromClass} from "@blue-orange-ai/foundations-icons";
 
 import './FileSystemRow.css'
 import {ButtonIcon} from "../../buttons/button-icon/ButtonIcon";
@@ -227,7 +228,7 @@ export const FileSystemRow: React.FC<Props> = ({
 							}
 							{item.icon &&
 								<div className="blue-orange-file-system-row-icon">
-									<i className={item.icon} style={{fontSize: item.iconSize ?? "1rem", color: item.iconColor ?? "unset"}}></i>
+									<IconFromClass icon={item.icon} style={{fontSize: item.iconSize ?? "1rem", color: item.iconColor ?? "unset"}}></IconFromClass>
 								</div>
 							}
 							<div className="blue-orange-file-system-row-content">

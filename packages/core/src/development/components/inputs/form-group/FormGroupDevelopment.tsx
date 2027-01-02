@@ -347,7 +347,7 @@ const FORM_SUBMIT_BUTTON_PROPS: Array<PropSpec> = [
 		name: "icon",
 		type: "string",
 		control: "text",
-		description: "A remixicon class drawn beside the label."
+		description: "An icon name drawn beside the label."
 	},
 	{
 		name: "iconPos",

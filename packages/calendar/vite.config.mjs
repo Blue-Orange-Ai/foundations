@@ -23,7 +23,7 @@ export default defineConfig({
             fileName: (format) => format === "es" ? "index.mjs" : "index.umd.js",
         },
         rolldownOptions: {
-            external: ["@blue-orange-ai/foundations-core"],
+            external: ["@blue-orange-ai/foundations-core", "@blue-orange-ai/foundations-icons"],
         },
     },
     plugins: [

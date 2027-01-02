@@ -1,10 +1,11 @@
 import React from "react";
+import {IconFromClass} from "@blue-orange-ai/foundations-icons";
 
 import './CarouselNext.css'
 import {CarouselOrientation, useCarousel} from "../carousel/CarouselContext";
 
 interface Props {
-	/** Any remixicon class — defaults to an arrow matching the orientation. */
+	/** Any icon name — defaults to an arrow matching the orientation. */
 	icon?: string;
 	ariaLabel?: string;
 	style?: React.CSSProperties;
@@ -42,7 +43,7 @@ export const CarouselNext: React.FC<Props> = ({icon, ariaLabel="Next slide", sty
 				}
 			}}
 			style={style}>
-			<i className={icon ?? (vertical ? "ri-arrow-down-s-line" : "ri-arrow-right-s-line")}></i>
+			<IconFromClass icon={icon ?? (vertical ? "ri-arrow-down-s-line" : "ri-arrow-right-s-line")}></IconFromClass>
 		</div>
 	)
 }

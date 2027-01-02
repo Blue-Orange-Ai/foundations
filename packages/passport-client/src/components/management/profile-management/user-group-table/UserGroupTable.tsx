@@ -1,4 +1,5 @@
 import React, {ChangeEvent, MouseEventHandler, useEffect, useImperativeHandle, useRef, useState} from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 
 import "./UserGroupTable.css"
 import {Group, GroupPermission, User, UserGroup} from "@blue-orange-ai/foundations-clients";
@@ -318,7 +319,7 @@ export const UserGroupTable: React.FC<Props> = ({
 				<div className="passport-user-group-table">
 					<div className="passport-user-group-table-empty">
 						<div className="passport-user-group-table-empty-avatar">
-							<i className="ri-folders-line"></i>
+							<Icon icon="folders-line"></Icon>
 						</div>
 						<div className="passport-user-group-table-empty-avatar-text no-select">No groups found</div>
 					</div>
@@ -357,7 +358,7 @@ export const UserGroupTable: React.FC<Props> = ({
 								<div className="passport-user-group-table-footer-general-btn passport-user-group-table-footer-batch-size-select no-select">
 									<span className="passport-user-group-table-footer-select-info">Items per page:</span>
 									{workingSize}
-									<span className="passport-user-group-table-footer-select-control"><i className="ri-expand-up-down-fill"></i></span>
+									<span className="passport-user-group-table-footer-select-control"><Icon icon="expand-up-down-fill"></Icon></span>
 								</div>
 							</ContextMenu>
 							<div className="passport-user-group-table-footer-user-info">{workingPage * workingSize}-{Math.min(count, workingPage * workingSize + workingSize)} of {count} items</div>
@@ -371,7 +372,7 @@ export const UserGroupTable: React.FC<Props> = ({
 							>
 								<div className="passport-user-group-table-footer-general-btn passport-user-group-table-footer-page-select no-select">
 									<span className="passport-user-group-table-footer-select-info">Page number:</span> {workingPage + 1}
-									<span className="passport-user-group-table-footer-select-control"><i className="ri-expand-up-down-fill"></i></span>
+									<span className="passport-user-group-table-footer-select-control"><Icon icon="expand-up-down-fill"></Icon></span>
 								</div>
 							</ContextMenu>
 							<div className="passport-user-group-table-footer-prev-next-btn">

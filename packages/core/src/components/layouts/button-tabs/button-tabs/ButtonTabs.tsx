@@ -1,4 +1,5 @@
 import React, {useEffect, useRef, useState} from "react";
+import {IconFromClass} from "@blue-orange-ai/foundations-icons";
 
 import './ButtonTabs.css'
 import {ButtonTab} from "../button-tab/ButtonTab";
@@ -160,7 +161,7 @@ export const ButtonTabs: React.FC<Props> = ({
 						className={generateTriggerClassName(metaData)}
 						onKeyDown={(event) => handleKeyDown(event, index)}
 						onClick={() => updateActiveTab(metaData)}>
-						{metaData.icon && <i className={metaData.icon + " blue-orange-button-tabs-trigger-icon"}></i>}
+						{metaData.icon && <IconFromClass icon={metaData.icon} className="blue-orange-button-tabs-trigger-icon"></IconFromClass>}
 						<span>{metaData.name}</span>
 					</div>
 				))}

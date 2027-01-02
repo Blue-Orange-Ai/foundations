@@ -8,7 +8,7 @@ interface Props {
 	/** The name of the stage, shown on the stepper. */
 	title: string;
 	description?: string;
-	/** A remixicon class, used by the icon indicator variant. */
+	/** An icon name, used by the icon indicator variant. */
 	icon?: string;
 	/** Short label shown next to the title, e.g. "Optional". */
 	badge?: string;

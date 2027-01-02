@@ -17,7 +17,7 @@ const DEFAULT_ALERT_PROPS: Array<PropSpec> = [
 		type: "string",
 		default: "\"ri-lightbulb-fill\"",
 		control: "text",
-		description: "A remixicon class shown on the left."
+		description: "An icon name shown on the left."
 	},
 	{
 		name: "className",

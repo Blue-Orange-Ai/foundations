@@ -1,4 +1,5 @@
 import React, {ReactEventHandler, useRef} from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 import {ButtonSize} from "../button/Button";
 
 import './FileUploadBtn.css';
@@ -77,14 +78,14 @@ export const FileUploadBtn: React.FC<Props> = ({
 			/>
 			{isLoading &&
 				<div className={btnClassName} style={style}>
-					<i className="ri-loader-4-line rotate-spinner"></i>
+					<Icon icon="loader-4-line" className="rotate-spinner"></Icon>
 				</div>
 			}
 			{!isLoading &&
 				<button className={btnClassName}
 						style={style}
 						onClick={handleButtonClick}>
-					{icon && <i className="ri-upload-2-line file-upload-margin-right"></i>}
+					{icon && <Icon icon="upload-2-line" className="file-upload-margin-right"></Icon>}
 					{label}
 				</button>
 			}

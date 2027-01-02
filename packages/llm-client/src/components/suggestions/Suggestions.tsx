@@ -1,4 +1,5 @@
 import React from 'react';
+import { IconFromClass } from '@blue-orange-ai/foundations-icons';
 
 import { Suggestion } from '../../interfaces/ChatInterfaces';
 import './Suggestions.css';
@@ -24,7 +25,7 @@ export const Suggestions: React.FC<Props> = ({ suggestions, onSelect, variant = 
                     className="blue-orange-llm-suggestion"
                     onClick={() => onSelect(suggestion)}
                 >
-                    {suggestion.icon && <i className={`${suggestion.icon} blue-orange-llm-suggestion-icon`} />}
+                    {suggestion.icon && <IconFromClass icon={suggestion.icon} className="blue-orange-llm-suggestion-icon" />}
                     <span className="blue-orange-llm-suggestion-label">{suggestion.label}</span>
                 </button>
             ))}

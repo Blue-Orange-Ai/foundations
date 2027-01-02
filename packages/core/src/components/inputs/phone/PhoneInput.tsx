@@ -1,4 +1,5 @@
 import React, {ChangeEvent, useRef, useState} from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 
 import './PhoneInput.css';
 import {Telephone} from "@blue-orange-ai/foundations-clients";
@@ -1609,7 +1610,7 @@ export const PhoneInput: React.FC<Props> = ({
 							<option key={country.code} value={country.code}>{country.emoji} {country.name}</option>
 						))}
 					</select>
-					<span>{countryEmoji}</span><span><i className="ri-arrow-drop-down-line"></i></span>
+					<span>{countryEmoji}</span><span><Icon icon="arrow-drop-down-line"></Icon></span>
 				</div>
 				<div className="phone-input-text-group">
 					<div className="phone-input-text-extension">{countryCode}</div>

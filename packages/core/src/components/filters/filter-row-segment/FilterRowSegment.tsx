@@ -1,4 +1,5 @@
 import React from "react";
+import {IconFromClass} from "@blue-orange-ai/foundations-icons";
 
 import './FilterRowSegment.css'
 
@@ -6,7 +7,7 @@ interface Props {
 	children?: React.ReactNode;
 	/** Convenience for a plain text segment. */
 	label?: string;
-	/** A remixicon class rendered before the label. */
+	/** An icon name rendered before the label. */
 	icon?: string;
 	/** Reads as supporting text rather than as a control. */
 	muted?: boolean;
@@ -77,7 +78,7 @@ export const FilterRowSegment: React.FC<Props> = ({
 				}
 			}}
 			style={segmentStyle}>
-			{icon && <i className={icon + " blue-orange-filter-row-segment-icon"}></i>}
+			{icon && <IconFromClass icon={icon} className="blue-orange-filter-row-segment-icon"></IconFromClass>}
 			{label && <span className="blue-orange-filter-row-segment-label">{label}</span>}
 			{children}
 		</div>

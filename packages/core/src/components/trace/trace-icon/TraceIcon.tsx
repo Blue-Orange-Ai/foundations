@@ -1,10 +1,11 @@
 import React from "react";
+import {IconFromClass} from "@blue-orange-ai/foundations-icons";
 
 import './TraceIcon.css'
 import {Spinner} from "../../loading/spinner/Spinner";
 
 interface Props {
-	/** A remixicon class, e.g. "ri-terminal-line". */
+	/** An icon name, e.g. "ri-terminal-line". */
 	icon?: string;
 	/** Spins the icon — for a step that is running. Falls back to the loader when no icon is given. */
 	spin?: boolean;
@@ -25,7 +26,7 @@ export const TraceIcon: React.FC<Props> = ({icon, spin = false, children, classe
 			return <Spinner icon={icon} fontSize="1rem"></Spinner>;
 		}
 		if (icon) {
-			return <i className={icon}></i>;
+			return <IconFromClass icon={icon}></IconFromClass>;
 		}
 		return children;
 	}

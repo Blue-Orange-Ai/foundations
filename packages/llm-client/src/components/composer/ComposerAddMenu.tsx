@@ -8,6 +8,7 @@
 // ---------------------------------------------------------------------------
 
 import React from 'react';
+import { IconFromClass } from '@blue-orange-ai/foundations-icons';
 import {
     ContextMenu,
     IContextMenuItem,
@@ -90,7 +91,7 @@ export const ComposerAddMenu: React.FC<Props> = ({
                     disabled={disabled}
                     aria-label={tooltip}
                 >
-                    <i className={icon} />
+                    <IconFromClass icon={icon} />
                 </button>
             </SimpleTooltip>
         </ContextMenu>

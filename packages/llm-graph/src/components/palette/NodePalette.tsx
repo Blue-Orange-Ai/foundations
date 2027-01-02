@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Icon, IconFromClass } from '@blue-orange-ai/foundations-icons';
 import { WorkflowNodeType } from '../../interfaces/WorkflowGraph';
 import { NODE_CATALOG_LIST, NODE_CATEGORIES } from '../../interfaces/NodeCatalog';
 import './NodePalette.css';
@@ -34,7 +35,7 @@ export const NodePalette: React.FC<Props> = ({ onSelect, onClose, allowNested, p
         <div className="bo-llm-graph-palette-backdrop" onClick={onClose}>
             <div className="bo-llm-graph-palette" onClick={(event) => event.stopPropagation()}>
                 <div className="bo-llm-graph-palette-header">
-                    <i className="ri-search-line"></i>
+                    <Icon icon="search-line"></Icon>
                     <input
                         className="bo-llm-graph-palette-search"
                         placeholder={'Search nodes…'}
@@ -42,7 +43,7 @@ export const NodePalette: React.FC<Props> = ({ onSelect, onClose, allowNested, p
                         value={query}
                         onChange={(event) => setQuery(event.target.value)}
                     />
-                    <i className="ri-close-line bo-llm-graph-palette-close" onClick={onClose}></i>
+                    <Icon icon="close-line" className="bo-llm-graph-palette-close" onClick={onClose}></Icon>
                 </div>
                 <div className="bo-llm-graph-palette-body">
                     {NODE_CATEGORIES.map((category) => {
@@ -64,7 +65,7 @@ export const NodePalette: React.FC<Props> = ({ onSelect, onClose, allowNested, p
                                             className="bo-llm-graph-palette-item-icon"
                                             style={{ backgroundColor: entry.color }}
                                         >
-                                            <i className={entry.icon}></i>
+                                            <IconFromClass icon={entry.icon}></IconFromClass>
                                         </div>
                                         <div className="bo-llm-graph-palette-item-text">
                                             <div className="bo-llm-graph-palette-item-label">{entry.label}</div>

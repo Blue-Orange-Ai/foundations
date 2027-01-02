@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { IconFromClass } from '@blue-orange-ai/foundations-icons';
 import {
     Questionnaire,
     QuestionnaireAnswers,
@@ -123,7 +124,7 @@ export const RequestBlock: React.FC<Props> = ({ part, onRespond }) => {
             data-testid="llm-request"
         >
             <div className="blue-orange-llm-request-header">
-                <i className={`${statusIcon} blue-orange-llm-request-icon`} />
+                <IconFromClass icon={statusIcon} className="blue-orange-llm-request-icon" />
                 <span className="blue-orange-llm-request-title">{title}</span>
                 {!interactive && <span className="blue-orange-llm-request-summary">{describeRequestAnswer(request)}</span>}
             </div>

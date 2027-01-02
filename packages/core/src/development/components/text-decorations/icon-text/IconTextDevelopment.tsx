@@ -25,7 +25,7 @@ const ICON_TEXT_PROPS: Array<PropSpec> = [
 		type: "string",
 		control: "text",
 		value: "ri-server-line",
-		description: "A remixicon class — the icon shown beside the text."
+		description: "An icon name — the icon shown beside the text."
 	},
 	{
 		name: "iconElement",

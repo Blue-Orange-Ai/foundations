@@ -13,6 +13,7 @@
 // ---------------------------------------------------------------------------
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Icon, IconFromClass } from '@blue-orange-ai/foundations-icons';
 import { v4 as uuidv4 } from 'uuid';
 import { SimpleTooltip } from '@blue-orange-ai/foundations-core';
 
@@ -436,7 +437,7 @@ export const Composer: React.FC<ComposerProps> = ({
                 onClick={onStop}
                 aria-label="Stop"
             >
-                <i className="ri-stop-fill" />
+                <Icon icon="stop-fill" />
             </button>
         </SimpleTooltip>
     ) : (
@@ -449,7 +450,7 @@ export const Composer: React.FC<ComposerProps> = ({
             disabled={!canSend}
             aria-label="Send"
         >
-            <i className="ri-arrow-up-line" />
+            <Icon icon="arrow-up-line" />
         </button>
     );
 
@@ -474,7 +475,7 @@ export const Composer: React.FC<ComposerProps> = ({
                         disabled={disabled}
                         aria-label={menu?.attachLabel || 'Add photos and files'}
                     >
-                        <i className="ri-attachment-2" />
+                        <Icon icon="attachment-2" />
                     </button>
                 </SimpleTooltip>
             )}
@@ -489,7 +490,7 @@ export const Composer: React.FC<ComposerProps> = ({
                         disabled={disabled}
                         aria-pressed={isModeActive(action)}
                     >
-                        {action.icon && <i className={action.icon} />}
+                        {action.icon && <IconFromClass icon={action.icon} />}
                         <span>{action.label}</span>
                     </button>
                 </SimpleTooltip>
@@ -546,7 +547,7 @@ export const Composer: React.FC<ComposerProps> = ({
                         aria-label="Dictate a message"
                         aria-pressed={speech.listening}
                     >
-                        <i className={speech.listening ? 'ri-mic-fill' : 'ri-mic-line'} />
+                        <Icon icon={speech.listening ? 'mic-fill' : 'mic-line'} />
                     </button>
                 </SimpleTooltip>
             )}
@@ -580,7 +581,7 @@ export const Composer: React.FC<ComposerProps> = ({
         >
             {dropping && (
                 <div className="blue-orange-llm-composer-drop">
-                    <i className="ri-attachment-2" /> Drop to attach
+                    <Icon icon="attachment-2" /> Drop to attach
                 </div>
             )}
             {commandsOpen && (

@@ -18,8 +18,8 @@ describe('WarningBlockAlert', () => {
 
     it('uses the ri-alarm-warning-fill icon', () => {
         const {container} = render(<WarningBlockAlert title="Warning"/>);
-        const iconEl = container.querySelector('.blue-orange-default-alert-icon i');
-        expect(iconEl!.className).toBe('ri-alarm-warning-fill');
+        const iconEl = container.querySelector('.blue-orange-default-alert-icon svg');
+        expect(iconEl).toHaveAttribute('data-icon', 'alarm-warning-fill');
     });
 
     it('renders the title', () => {

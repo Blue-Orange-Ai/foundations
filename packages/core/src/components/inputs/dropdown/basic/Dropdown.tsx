@@ -1,4 +1,5 @@
 import React, {useEffect, useLayoutEffect, useRef, useState} from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 import {createPortal} from "react-dom";
 import './Dropdown.css'
 import {DropdownItemObj, DropdownItemType} from "../../../interfaces/AppInterfaces";
@@ -593,7 +594,7 @@ export const Dropdown: React.FC<Props> = ({
 							<DropdownItem item={selectedValue} displayedValue={true}></DropdownItem>
 						</div>
 						<div className="blue-orange-dropdown-icon">
-							<i className="ri-arrow-down-s-line"></i>
+							<Icon icon="arrow-down-s-line"></Icon>
 						</div>
 					</>
 				}
@@ -604,13 +605,13 @@ export const Dropdown: React.FC<Props> = ({
 								<div key={index + "-" + item.label} className="blue-orange-dropdown-selection-multiple-selection-tag">
 									<DropdownItem item={item} displayedValue={true}></DropdownItem>
 									<div className="blue-orange-dropdown-remove-selection" onClick={(ev) => {removeSelectedItem(ev, item)}}>
-										<i className="ri-close-line"></i>
+										<Icon icon="close-line"></Icon>
 									</div>
 								</div>
 							))}
 						</div>
 						<div className="blue-orange-dropdown-icon">
-							<i className="ri-arrow-down-s-line"></i>
+							<Icon icon="arrow-down-s-line"></Icon>
 						</div>
 					</>
 				}
@@ -641,7 +642,7 @@ export const Dropdown: React.FC<Props> = ({
 								</div>
 								{item.selected &&
 									<div className="blue-orange-dropdown-item-selected-cont">
-										<i className="ri-check-line"></i>
+										<Icon icon="check-line"></Icon>
 									</div>
 								}
 							</DropdownItemStyle>

@@ -35,7 +35,7 @@ describe('NodeHtml', () => {
         expect(NodeHtml.accent(node({ color: 'url(https://attacker.example/x)' }))).toBe(fallback);
     });
 
-    it('only takes remixicon classes from the node', () => {
+    it('only takes icon classes from the node', () => {
         const fallback = NodeHtml.iconClass(node({}));
         expect(NodeHtml.iconClass(node({ icon: 'ri-robot-2-line ri-lg' }))).toBe('ri-robot-2-line ri-lg');
         expect(NodeHtml.iconClass(node({ icon: 'blue-orange-modal-window blue-orange-modal-window-open' }))).toBe(fallback);

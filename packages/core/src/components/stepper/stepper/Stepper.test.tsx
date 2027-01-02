@@ -78,7 +78,7 @@ describe('Stepper', () => {
 
 	it('shows a check on a completed step in place of its number', () => {
 		const {container} = renderStepper();
-		expect(indicators(container)[0].querySelector('.ri-check-line')).toBeInTheDocument();
+		expect(indicators(container)[0].querySelector('[data-icon="check-line"]')).toBeInTheDocument();
 	});
 
 	it('fills the separator behind a completed step', () => {
@@ -128,7 +128,7 @@ describe('Stepper', () => {
 			</Stepper>
 		);
 		expect(indicators(container)[1].classList.contains('blue-orange-stepper-indicator-error')).toBe(true);
-		expect(indicators(container)[1].querySelector('.ri-close-line')).toBeInTheDocument();
+		expect(indicators(container)[1].querySelector('[data-icon="close-line"]')).toBeInTheDocument();
 	});
 
 	it('shows a spinner on a loading step', () => {

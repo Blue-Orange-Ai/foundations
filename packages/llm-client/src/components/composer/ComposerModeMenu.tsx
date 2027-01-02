@@ -5,6 +5,7 @@
 // ---------------------------------------------------------------------------
 
 import React from 'react';
+import { Icon } from '@blue-orange-ai/foundations-icons';
 import { ContextMenu, IContextMenuItem, IContextMenuType, SimpleTooltip } from '@blue-orange-ai/foundations-core';
 
 import { AgentMode } from '../../interfaces/AgentProtocol';
@@ -44,9 +45,9 @@ export const ComposerModeMenu: React.FC<Props> = ({ modes, value, onChange, disa
                     disabled={disabled}
                     aria-label={`Mode: ${selected?.name ?? 'none'}`}
                 >
-                    <i className="ri-compass-3-line" />
+                    <Icon icon="compass-3-line" />
                     <span className="blue-orange-llm-composer-chip-label">{selected?.name}</span>
-                    <i className="ri-arrow-down-s-line blue-orange-llm-composer-chip-caret" />
+                    <Icon icon="arrow-down-s-line" className="blue-orange-llm-composer-chip-caret" />
                 </button>
             </SimpleTooltip>
         </ContextMenu>

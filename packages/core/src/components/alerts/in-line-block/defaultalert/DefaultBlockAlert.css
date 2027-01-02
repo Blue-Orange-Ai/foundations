@@ -70,6 +70,11 @@
     line-height: 1.4;
 }
 
+/* One line of text tall, so that it is centred on the first line beside it. */
+.blue-orange-default-alert-icon svg {
+    height: 1lh;
+}
+
 .blue-orange-default-alert-main-body {
     display: flex;
     flex-direction: column;

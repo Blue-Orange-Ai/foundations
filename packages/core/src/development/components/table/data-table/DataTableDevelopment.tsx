@@ -1,4 +1,5 @@
 import React, {useEffect, useMemo, useRef, useState} from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 
 import './DataTableDevelopment.css'
 import {Checkbox} from "../../../../components/inputs/checkbox/Checkbox";
@@ -655,7 +656,7 @@ export const DataTableDevelopment: React.FC<Props> = ({}) => {
 						? (field, colIdx) => (
 							<div className="blue-orange-data-table-header-cell-group">
 								<span className="blue-orange-data-table-header-cell-primary-text">
-									<i className="ri-price-tag-3-line" style={{marginRight: 4}}></i>
+									<Icon icon="price-tag-3-line" style={{marginRight: 4}}></Icon>
 									{field.label.toUpperCase()}
 								</span>
 								<span className="blue-orange-data-table-header-cell-column-type">column {colIdx + 1}</span>

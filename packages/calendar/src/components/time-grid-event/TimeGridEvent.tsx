@@ -1,4 +1,5 @@
 import React from 'react';
+import { Icon } from '@blue-orange-ai/foundations-icons';
 import { ICalendarEvent, ICalendarSource } from '../../interfaces/CalendarInterfaces';
 import {
     EVENT_RIGHT_GUTTER,
@@ -91,8 +92,9 @@ export const TimeGridEvent: React.FC<Props> = ({
                 />
                 <span className="blue-orange-calendar-time-event-title-text">{event.title}</span>
                 {isRecurring(event) && (
-                    <i
-                        className="ri-repeat-line blue-orange-calendar-time-event-repeat"
+                    <Icon
+                        icon="repeat-line"
+                        className="blue-orange-calendar-time-event-repeat"
                         title="Repeating event"
                     />
                 )}

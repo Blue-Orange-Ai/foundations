@@ -1,4 +1,5 @@
 import React, {ReactNode} from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 
 import './DropdownCompoundTag.css'
 import {CompoundTag} from "../compound-tag/CompoundTag";
@@ -56,7 +57,7 @@ export const DropdownCompoundTag: React.FC<Props> = ({
 					rightTextColor={rightTextColor}
 					round={round}
 					fill={fill}
-					trailingContent={chevron ? <i className="ri-arrow-down-s-line"></i> : undefined}
+					trailingContent={chevron ? <Icon icon="arrow-down-s-line"></Icon> : undefined}
 					onRemove={onRemove}>
 					{rightContent}
 				</CompoundTag>

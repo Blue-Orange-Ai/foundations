@@ -1,4 +1,5 @@
 import React from 'react';
+import { Icon } from '@blue-orange-ai/foundations-icons';
 
 import { Suggestion, WelcomeBranding } from '../../interfaces/ChatInterfaces';
 import { Suggestions } from '../suggestions/Suggestions';
@@ -32,7 +33,7 @@ export const ThreadWelcome: React.FC<Props> = ({ branding, suggestions, onSelect
                     <img src={svgLogo ? svgLogo.src : branding.logo} alt="logo" className="blue-orange-llm-welcome-logo-img" />
                 )
             ) : (
-                <i className="ri-sparkling-2-fill" />
+                <Icon icon="sparkling-2-fill" />
             )}
         </div>
         <h1 className="blue-orange-llm-welcome-title">{branding?.title || 'How can I help you today?'}</h1>

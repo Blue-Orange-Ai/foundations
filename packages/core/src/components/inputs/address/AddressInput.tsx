@@ -1,4 +1,5 @@
 import React, {ChangeEvent, useRef, useState} from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 
 import './AddressInput.css';
 import {Input} from "../input/Input";
@@ -1641,8 +1642,8 @@ export const AddressInput: React.FC<Props> = ({
 							<option key={country.code} value={country.code}>{country.emoji} {country.name}</option>
 						))}
 					</select>
-					<span className="address-country-name">{countryEmoji} {country}</span><span><i
-					className="ri-arrow-drop-down-line"></i></span>
+					<span className="address-country-name">{countryEmoji} {country}</span><span><Icon
+					icon="arrow-drop-down-line"></Icon></span>
 				</div>
 			</div>
 			<InputValidationMessage result={validationResult}></InputValidationMessage>

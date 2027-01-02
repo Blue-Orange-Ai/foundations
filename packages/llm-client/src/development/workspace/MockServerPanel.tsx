@@ -7,6 +7,7 @@
 // ---------------------------------------------------------------------------
 
 import React, { useEffect, useState } from 'react';
+import { Icon } from '@blue-orange-ai/foundations-icons';
 
 import {
     clearDemoSessions,
@@ -70,7 +71,7 @@ export const MockServerPanel: React.FC<Props> = ({ sessionNamespace }) => {
                 <span className={`mock-panel-dot${disabled ? ' mock-panel-dot-off' : ''}`} />
                 <span className="mock-panel-title">Mock server</span>
                 <button type="button" className="mock-panel-close" onClick={() => setOpen(false)} aria-label="Close">
-                    <i className="ri-close-line" />
+                    <Icon icon="close-line" />
                 </button>
             </div>
 

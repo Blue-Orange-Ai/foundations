@@ -1,4 +1,5 @@
 import React, {useEffect, useRef} from "react";
+import {IconFromClass} from "@blue-orange-ai/foundations-icons";
 
 import './CommandItem.css'
 import {commandTextFromChildren, useCommand, useCommandGroup} from "../command/CommandContext";
@@ -7,7 +8,7 @@ interface Props {
 	children: React.ReactNode;
 	/** The text the item is filtered on — defaults to its rendered text. */
 	value?: string;
-	/** A remixicon class shown before the label. */
+	/** An icon name shown before the label. */
 	icon?: string;
 	disabled?: boolean;
 	onSelect?: (value: string) => void;
@@ -127,7 +128,7 @@ export const CommandItem: React.FC<Props> = ({
 			}}
 			onClick={() => selectRef.current()}
 			style={style}>
-			{icon && <i className={icon + " blue-orange-command-item-icon"}></i>}
+			{icon && <IconFromClass icon={icon} className="blue-orange-command-item-icon"></IconFromClass>}
 			<div className="blue-orange-command-item-content">{children}</div>
 		</div>
 	)

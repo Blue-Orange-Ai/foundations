@@ -13,7 +13,7 @@ export interface NodeCatalogEntry {
     label: string;
     description: string;
     category: NodeCategory;
-    /** remixicon class, e.g. `ri-robot-2-line`. */
+    /** icon class, e.g. `ri-robot-2-line`. */
     icon: string;
     /** Accent colour for the node card / palette chip. */
     color: string;

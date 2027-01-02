@@ -37,6 +37,7 @@ export default defineConfig({
             external: [
                 // React is externalised by esmExternalRequirePlugin below.
                 "@blue-orange-ai/foundations-clients",
+                "@blue-orange-ai/foundations-icons",
                 "moment",
                 "chartjs-adapter-moment"
             ],

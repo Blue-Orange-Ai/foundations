@@ -1,4 +1,5 @@
 import React from "react";
+import { Icon } from "@blue-orange-ai/foundations-icons";
 import { Avatar, emojiHtmlToText } from "@blue-orange-ai/foundations-core";
 import { IChatUser, ChatUserStatus } from "../../../interfaces/ChatInterfaces";
 import { DEFAULT_STATUS_EMOJI } from "../../user-settings/UserSettingsView";
@@ -66,7 +67,7 @@ export const ChatSidebarFooter: React.FC<Props> = ({
                 onClick={onSettingsClick}
                 type="button"
             >
-                <i className="ri-settings-3-line" />
+                <Icon icon="settings-3-line" />
             </button>
         </div>
     );

@@ -104,7 +104,7 @@ describe('Composer', () => {
     it('toggles a highlighted mode and reports it', () => {
         const onQuickAction = vi.fn();
         renderComposer({
-            quickActions: [{ id: 'research', label: 'Research', icon: 'ri-telescope-line' }],
+            quickActions: [{ id: 'research', label: 'Research', icon: 'ri-search-eye-line' }],
             onQuickAction,
         });
 

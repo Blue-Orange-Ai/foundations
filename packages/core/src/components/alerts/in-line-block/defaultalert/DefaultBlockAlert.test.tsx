@@ -63,23 +63,23 @@ describe('DefaultBlockAlert', () => {
 
     it('renders the default icon (ri-lightbulb-fill) when no icon is provided', () => {
         const {container} = render(<DefaultBlockAlert title="Title"/>);
-        const iconEl = container.querySelector('.blue-orange-default-alert-icon i');
+        const iconEl = container.querySelector('.blue-orange-default-alert-icon svg');
         expect(iconEl).toBeInTheDocument();
-        expect(iconEl!.className).toBe('ri-lightbulb-fill');
+        expect(iconEl).toHaveAttribute('data-icon', 'lightbulb-fill');
     });
 
     it('renders a custom icon when provided', () => {
         const {container} = render(<DefaultBlockAlert title="Title" icon="ri-alert-fill"/>);
-        const iconEl = container.querySelector('.blue-orange-default-alert-icon i');
+        const iconEl = container.querySelector('.blue-orange-default-alert-icon svg');
         expect(iconEl).toBeInTheDocument();
-        expect(iconEl!.className).toBe('ri-alert-fill');
+        expect(iconEl).toHaveAttribute('data-icon', 'alert-fill');
     });
 
     it('renders the icon inside the correct container class', () => {
         const {container} = render(<DefaultBlockAlert title="Title"/>);
         const iconContainer = container.querySelector('.blue-orange-default-alert-icon');
         expect(iconContainer).toBeInTheDocument();
-        expect(iconContainer!.querySelector('i')).toBeInTheDocument();
+        expect(iconContainer!.querySelector('svg')).toBeInTheDocument();
     });
 
     // ── className prop ─────────────────────────────────────────
@@ -151,7 +151,7 @@ describe('DefaultBlockAlert', () => {
 
     it('still renders the icon and body when title is undefined', () => {
         const {container} = render(<DefaultBlockAlert description="Only a description"/>);
-        expect(container.querySelector('.blue-orange-default-alert-icon i')).toBeInTheDocument();
+        expect(container.querySelector('.blue-orange-default-alert-icon svg')).toBeInTheDocument();
         expect(container.querySelector('.blue-orange-default-alert-main-body')).toBeInTheDocument();
     });
 

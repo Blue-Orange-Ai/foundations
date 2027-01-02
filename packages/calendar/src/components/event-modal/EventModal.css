@@ -104,6 +104,8 @@
 }
 
 .blue-orange-calendar-event-detail-row-top .blue-orange-calendar-event-detail-icon {
+    /* One line of text tall, as an icon in a font would be. */
+    height: 1lh;
     margin-top: 2px;
 }
 

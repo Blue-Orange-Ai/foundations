@@ -139,7 +139,7 @@ export interface NodeUiMetadata {
     label?: string;
     /** Short subtitle shown on the node card. */
     description?: string;
-    /** remixicon class, e.g. `ri-robot-2-line`. */
+    /** icon class, e.g. `ri-robot-2-line`. */
     icon?: string;
     /** Accent colour for the node card. */
     color?: string;

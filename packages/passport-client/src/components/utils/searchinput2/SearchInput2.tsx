@@ -1,4 +1,5 @@
 import React, {useCallback, useEffect, useRef, useState} from "react";
+import {IconFromClass} from "@blue-orange-ai/foundations-icons";
 import './SearchInput2.css'
 
 
@@ -70,7 +71,7 @@ export const SearchInput2: React.FC<Props> = ({
 		<div className="passport-search2-group" style={style}>
 			{icon !== undefined &&
 				<div className="passport-search2-group-icon">
-					<i className={icon}></i>
+					<IconFromClass icon={icon}></IconFromClass>
 				</div>
 			}
 			<input

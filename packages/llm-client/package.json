@@ -9,6 +9,7 @@
   "dependencies": {
     "@blue-orange-ai/foundations-clients": "^0.5.0",
     "@blue-orange-ai/foundations-core": "^0.5.0",
+    "@blue-orange-ai/foundations-icons": "^0.5.0",
     "animate.css": "^4.1.1",
     "axios": "^1.21.1",
     "highlight.js": "^11.12.0",
@@ -20,7 +21,6 @@
     "remark-math": "^6.0.0",
     "remark-parse": "^11.0.0",
     "remark-rehype": "^11.1.2",
-    "remixicon": "^4.9.1",
     "tippy.js": "^6.3.7",
     "unified": "^11.0.5",
     "uuid": "^14.0.3"

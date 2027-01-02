@@ -78,7 +78,7 @@ const QUICK_ACTIONS: ComposerQuickAction[] = [
     {
         id: 'research',
         label: 'Research',
-        icon: 'ri-telescope-line',
+        icon: 'ri-search-eye-line',
         tooltip: 'Search sources and cite them before answering',
     },
 ];

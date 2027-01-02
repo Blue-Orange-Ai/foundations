@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react';
+import { Icon } from '@blue-orange-ai/foundations-icons';
 import moment from 'moment';
 import { Avatar, EmojiWrapper, RichText, Button, ButtonType, ButtonSize, RenderRichText, RichTextDocument } from '@blue-orange-ai/foundations-core';
 import { IChatMessage, IChatMessageBlock, IChatUser } from '../../../interfaces/ChatInterfaces';
@@ -311,14 +312,14 @@ export const ChatMessage: React.FC<Props> = ({
                     onClick={handleReply}
                     title="Reply"
                 >
-                    <i className="ri-reply-line" />
+                    <Icon icon="reply-line" />
                 </button>
                 <EmojiWrapper onSelection={handleEmojiSelection}>
                     <button
                         className="blue-orange-chat-message-toolbar-btn"
                         title="React"
                     >
-                        <i className="ri-emoji-sticker-line" />
+                        <Icon icon="emoji-sticker-line" />
                     </button>
                 </EmojiWrapper>
                 {isOwnMessage && onEdit && (
@@ -327,14 +328,14 @@ export const ChatMessage: React.FC<Props> = ({
                         onClick={handleStartEdit}
                         title="Edit"
                     >
-                        <i className="ri-pencil-line" />
+                        <Icon icon="pencil-line" />
                     </button>
                 )}
                 <button
                     className="blue-orange-chat-message-toolbar-btn"
                     title="More options"
                 >
-                    <i className="ri-more-line" />
+                    <Icon icon="more-line" />
                 </button>
             </div>
         );

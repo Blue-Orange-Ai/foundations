@@ -1,4 +1,5 @@
 import React, {useEffect, useRef, useState} from "react";
+import {Icon, IconFromClass} from "@blue-orange-ai/foundations-icons";
 import tippy from "tippy.js";
 import {TippyHTMLElement} from "../../interfaces/AppInterfaces";
 import {ButtonSize} from "../button/Button";
@@ -90,8 +91,8 @@ export const ButtonIcon: React.FC<Props> = ({
 	return (
 		<div ref={btnRef} className={classname} onClick={handleClick} style={setStyle()}>
 			{isLoading
-				? <i className="ri-loader-4-line blue-orange-btn-icon-rotate-spinner"></i>
-				: <i className={icon}></i>
+				? <Icon icon="loader-4-line" className="blue-orange-btn-icon-rotate-spinner"></Icon>
+				: <IconFromClass icon={icon}></IconFromClass>
 			}
 		</div>
 	)

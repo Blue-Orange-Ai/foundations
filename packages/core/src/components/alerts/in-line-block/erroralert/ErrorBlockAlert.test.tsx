@@ -18,8 +18,8 @@ describe('ErrorBlockAlert', () => {
 
     it('uses the ri-alert-fill icon', () => {
         const {container} = render(<ErrorBlockAlert title="Error"/>);
-        const iconEl = container.querySelector('.blue-orange-default-alert-icon i');
-        expect(iconEl!.className).toBe('ri-alert-fill');
+        const iconEl = container.querySelector('.blue-orange-default-alert-icon svg');
+        expect(iconEl).toHaveAttribute('data-icon', 'alert-fill');
     });
 
     it('renders the title', () => {

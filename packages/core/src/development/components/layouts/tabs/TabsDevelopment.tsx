@@ -77,7 +77,7 @@ const TABS_PROPS: Array<PropSpec> = [
 		type: "string",
 		default: "\"ri-arrow-down-s-line\"",
 		control: "text",
-		description: "The remixicon class on the dropdown."
+		description: "The icon name on the dropdown."
 	}
 ];
 
@@ -101,7 +101,7 @@ const TAB_PROPS: Array<PropSpec> = [
 		type: "string",
 		control: "text",
 		value: "ri-dashboard-line",
-		description: "A remixicon class shown before the name."
+		description: "An icon name shown before the name."
 	},
 	{
 		name: "children",

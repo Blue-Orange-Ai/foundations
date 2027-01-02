@@ -1,4 +1,5 @@
 import React, {useEffect, useRef, useState} from "react";
+import {Icon, IconFromClass} from "@blue-orange-ai/foundations-icons";
 import tippy from "tippy.js";
 import './Button.css';
 import {SuccessAnimation} from "../utils/successanimation/SuccessAnimation";
@@ -186,14 +187,14 @@ export const Button: React.FC<Props> = ({
 
 	return (
 		<div ref={btnRef} className={btnClassname + customClasses} onClick={handleClick} style={style}>
-			{isLoading ? <i className="ri-loader-4-line foundations-btn-rotate-spinner"></i> : null}
+			{isLoading ? <Icon icon="loader-4-line" className="foundations-btn-rotate-spinner"></Icon> : null}
 			{successAnimation ? <SuccessAnimation></SuccessAnimation> : null}
 			{errorAnimation ? <ErrorAnimation></ErrorAnimation> : null}
 			{!isLoading && !successAnimation && !errorAnimation ?
 				<span>
-					{icon && iconPos == ButtonIconPos.LEFT ? <i className={icon + " foundations-default-btn-icon-left"}></i> : null}
+					{icon && iconPos == ButtonIconPos.LEFT ? <IconFromClass icon={icon} className="foundations-default-btn-icon-left"></IconFromClass> : null}
 					<span>{text}</span>
-					{icon && iconPos == ButtonIconPos.RIGHT ? <i className={icon + " foundations-default-btn-icon-right"}></i> : null}
+					{icon && iconPos == ButtonIconPos.RIGHT ? <IconFromClass icon={icon} className="foundations-default-btn-icon-right"></IconFromClass> : null}
 				</span> : null
 			}
 		</div>

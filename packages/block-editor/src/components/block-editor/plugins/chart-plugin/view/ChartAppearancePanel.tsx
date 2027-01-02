@@ -1,4 +1,5 @@
 import React from "react";
+import {IconFromClass} from "@blue-orange-ai/foundations-icons";
 
 import {Input, Toggle} from "@blue-orange-ai/foundations-core";
 import {ChartBlockData, ChartKind} from "../ChartBlockTypes";
@@ -49,7 +50,7 @@ export const ChartAppearancePanel: React.FC<Props> = ({data, onChange}) => {
 							}
 							onClick={() => onChange(applyKind(data, option.kind))}
 						>
-							<i className={option.icon}></i>
+							<IconFromClass icon={option.icon}></IconFromClass>
 							<span>{option.label}</span>
 						</button>
 					))}

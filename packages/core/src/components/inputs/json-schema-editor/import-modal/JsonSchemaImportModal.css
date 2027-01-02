@@ -14,6 +14,11 @@
     font-size: 0.8rem;
 }
 
+/* One line of text tall, so that it is centred on the first line beside it. */
+.blue-orange-json-schema-import-error svg {
+    height: 1lh;
+}
+
 .dark .blue-orange-json-schema-import-error {
     color: var(--blue-orange-dark-input-error-color);
 }

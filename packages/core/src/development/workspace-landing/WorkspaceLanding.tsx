@@ -1,5 +1,6 @@
 // @ts-ignore
 import React, {useContext, useEffect, useRef, useState} from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 
 import './WorkspaceLanding.css'
 import {SidebarPage} from "../../components/layouts/pages/sidebar-page/SidebarPage";
@@ -208,12 +209,12 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 						focused={false}
 						defaultStyle={inactiveStyle}
 						activeStyle={activeStyle}
-						icon={<i className="ri-expand-up-down-line"></i>}
+						icon={<Icon icon="expand-up-down-line"></Icon>}
 						onClick={() => navigate("/accordion")}
 					></SideBarBodyItem>
 					<SideBarBodyGroup opened={sidebarGroupState} onOpenedChange={setSidebarGroupState}>
 						<SideBarBodyLabel
-							icon={sidebarGroupState ? <i className={"ri-arrow-down-s-fill"}></i> : <i className={"ri-arrow-right-s-fill"}></i>}
+							icon={sidebarGroupState ? <Icon icon="arrow-down-s-fill"></Icon> : <Icon icon="arrow-right-s-fill"></Icon>}
 							label={"Alerts"}
 							onClick={() => setSidebarGroupState(!sidebarGroupState)}
 						></SideBarBodyLabel>
@@ -223,7 +224,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-bread-fill"></i>}
+							icon={<Icon icon="bread-fill"></Icon>}
 							onClick={() => navigate("/alerts-toaster")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -234,7 +235,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focusedStyle={activeStyle}
 							hoverEffects={true}
 							onClick={() => navigate("/alerts-in-line")}
-							icon={<i className="ri-alarm-warning-fill"></i>}
+							icon={<Icon icon="alarm-warning-fill"></Icon>}
 						></SideBarBodyItem>
 					</SideBarBodyGroup>
 					<SideBarBodyItem
@@ -245,7 +246,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 						focusedStyle={activeStyle}
 						hoverEffects={true}
 						onClick={() => navigate("/avatar")}
-						icon={<i className="ri-user-4-line"></i>}
+						icon={<Icon icon="user-4-line"></Icon>}
 					></SideBarBodyItem>
 					<SideBarBodyItem
 						label={"Breadcrumbs"}
@@ -255,7 +256,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 						focusedStyle={activeStyle}
 						hoverEffects={true}
 						onClick={() => navigate("/breadcrumbs")}
-						icon={<i className="ri-arrow-right-double-fill"></i>}
+						icon={<Icon icon="arrow-right-double-fill"></Icon>}
 					></SideBarBodyItem>
 					<SideBarBodyItem
 						label={"Buttons"}
@@ -265,7 +266,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 						focusedStyle={activeStyle}
 						hoverEffects={true}
 						onClick={() => navigate("/buttons")}
-						icon={<i className="ri-radio-button-line"></i>}
+						icon={<Icon icon="radio-button-line"></Icon>}
 					></SideBarBodyItem>
 					<SideBarBodyItem
 						label={"Card"}
@@ -273,7 +274,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 						focused={false}
 						defaultStyle={inactiveStyle}
 						activeStyle={activeStyle}
-						icon={<i className="ri-square-line"></i>}
+						icon={<Icon icon="square-line"></Icon>}
 						onClick={() => navigate("/card")}
 					></SideBarBodyItem>
 					<SideBarBodyItem
@@ -282,12 +283,12 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 						focused={false}
 						defaultStyle={inactiveStyle}
 						activeStyle={activeStyle}
-						icon={<i className="ri-slideshow-line"></i>}
+						icon={<Icon icon="slideshow-line"></Icon>}
 						onClick={() => navigate("/carousel")}
 					></SideBarBodyItem>
 					<SideBarBodyGroup opened={sidebarChartState} openOnActiveChild={true} onOpenedChange={setSidebarChartState}>
 						<SideBarBodyLabel
-							icon={sidebarChartState ? <i className={"ri-arrow-down-s-fill"}></i> : <i className={"ri-arrow-right-s-fill"}></i>}
+							icon={sidebarChartState ? <Icon icon="arrow-down-s-fill"></Icon> : <Icon icon="arrow-right-s-fill"></Icon>}
 							label={"Charts"}
 							onClick={() => setSidebarChartState(!sidebarChartState)}
 						></SideBarBodyLabel>
@@ -297,7 +298,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-bar-chart-fill"></i>}
+							icon={<Icon icon="bar-chart-fill"></Icon>}
 							onClick={() => navigate("/charts-bar")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -306,7 +307,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-bar-chart-fill"></i>}
+							icon={<Icon icon="bar-chart-fill"></Icon>}
 							onClick={() => navigate("/charts-combo")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -315,7 +316,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-line-chart-line"></i>}
+							icon={<Icon icon="line-chart-line"></Icon>}
 							onClick={() => navigate("/charts-line")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -324,7 +325,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-bubble-chart-fill"></i>}
+							icon={<Icon icon="bubble-chart-fill"></Icon>}
 							onClick={() => navigate("/charts-scatter")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -333,7 +334,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-pulse-line"></i>}
+							icon={<Icon icon="pulse-line"></Icon>}
 							onClick={() => navigate("/charts-uptime")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -342,13 +343,13 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-grid-fill"></i>}
+							icon={<Icon icon="grid-fill"></Icon>}
 							onClick={() => navigate("/charts-contribution")}
 						></SideBarBodyItem>
 					</SideBarBodyGroup>
 					<SideBarBodyGroup opened={sidebarCommentState} openOnActiveChild={true} onOpenedChange={setSidebarCommentState}>
 						<SideBarBodyLabel
-							icon={sidebarCommentState ? <i className={"ri-arrow-down-s-fill"}></i> : <i className={"ri-arrow-right-s-fill"}></i>}
+							icon={sidebarCommentState ? <Icon icon="arrow-down-s-fill"></Icon> : <Icon icon="arrow-right-s-fill"></Icon>}
 							label={"Comments"}
 							onClick={() => setSidebarCommentState(!sidebarCommentState)}
 						></SideBarBodyLabel>
@@ -358,7 +359,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-discuss-line"></i>}
+							icon={<Icon icon="discuss-line"></Icon>}
 							onClick={() => navigate("/comments-full-page")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -369,7 +370,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focusedStyle={activeStyle}
 							hoverEffects={true}
 							onClick={() => navigate("/comments-floating")}
-							icon={<i className="ri-chat-4-fill"></i>}
+							icon={<Icon icon="chat-4-fill"></Icon>}
 						></SideBarBodyItem>
 					</SideBarBodyGroup>
 					<SideBarBodyItem
@@ -378,7 +379,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 						focused={false}
 						defaultStyle={inactiveStyle}
 						activeStyle={activeStyle}
-						icon={<i className="ri-terminal-box-line"></i>}
+						icon={<Icon icon="terminal-box-line"></Icon>}
 						onClick={() => navigate("/command")}
 					></SideBarBodyItem>
 					<SideBarBodyItem
@@ -387,7 +388,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 						focused={false}
 						defaultStyle={inactiveStyle}
 						activeStyle={activeStyle}
-						icon={<i className="ri-menu-line"></i>}
+						icon={<Icon icon="menu-line"></Icon>}
 						onClick={() => navigate("/context-menu")}
 					></SideBarBodyItem>
 					<SideBarBodyItem
@@ -396,7 +397,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 						focused={false}
 						defaultStyle={inactiveStyle}
 						activeStyle={activeStyle}
-						icon={<i className="ri-inbox-line"></i>}
+						icon={<Icon icon="inbox-line"></Icon>}
 						onClick={() => navigate("/empty")}
 					></SideBarBodyItem>
 					<SideBarBodyItem
@@ -405,12 +406,12 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 						focused={false}
 						defaultStyle={inactiveStyle}
 						activeStyle={activeStyle}
-						icon={<i className="ri-folder-6-fill"></i>}
+						icon={<Icon icon="folder-6-fill"></Icon>}
 						onClick={() => navigate("/file-system")}
 					></SideBarBodyItem>
 					<SideBarBodyGroup opened={sidebarInputState} openOnActiveChild={true} onOpenedChange={setSidebarInputState}>
 						<SideBarBodyLabel
-							icon={sidebarInputState ? <i className={"ri-arrow-down-s-fill"}></i> : <i className={"ri-arrow-right-s-fill"}></i>}
+							icon={sidebarInputState ? <Icon icon="arrow-down-s-fill"></Icon> : <Icon icon="arrow-right-s-fill"></Icon>}
 							label={"Inputs"}
 							onClick={() => setSidebarInputState(!sidebarInputState)}
 						></SideBarBodyLabel>
@@ -420,7 +421,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-shield-check-line"></i>}
+							icon={<Icon icon="shield-check-line"></Icon>}
 							onClick={() => navigate("/inputs-validation")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -429,7 +430,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-survey-line"></i>}
+							icon={<Icon icon="survey-line"></Icon>}
 							onClick={() => navigate("/inputs-form-group")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -438,7 +439,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-map-pin-3-line"></i>}
+							icon={<Icon icon="map-pin-3-line"></Icon>}
 							onClick={() => navigate("/inputs-address")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -447,7 +448,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-list-ordered-2"></i>}
+							icon={<Icon icon="list-ordered-2"></Icon>}
 							onClick={() => navigate("/inputs-array")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -456,7 +457,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-list-unordered"></i>}
+							icon={<Icon icon="list-unordered"></Icon>}
 							onClick={() => navigate("/inputs-object-array")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -465,7 +466,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-braces-line"></i>}
+							icon={<Icon icon="braces-line"></Icon>}
 							onClick={() => navigate("/inputs-json-schema")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -474,7 +475,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-checkbox-line"></i>}
+							icon={<Icon icon="checkbox-line"></Icon>}
 							onClick={() => navigate("/inputs-checkbox")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -483,7 +484,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={< i className="ri-palette-line"></i>}
+							icon={<Icon icon="palette-line"></Icon>}
 							onClick={() => navigate("/inputs-color")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -492,7 +493,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={< i className="ri-file-copy-fill"></i>}
+							icon={<Icon icon="file-copy-fill"></Icon>}
 							onClick={() => navigate("/inputs-copy")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -501,7 +502,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-calendar-2-line"></i>}
+							icon={<Icon icon="calendar-2-line"></Icon>}
 							onClick={() => navigate("/inputs-date")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -510,7 +511,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-remixicon-line"></i>}
+							icon={<Icon icon="remixicon-line"></Icon>}
 							onClick={() => navigate("/inputs-icon")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -519,7 +520,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-dropdown-list"></i>}
+							icon={<Icon icon="dropdown-list"></Icon>}
 							onClick={() => navigate("/inputs-dropdown")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -528,7 +529,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-user-smile-line"></i>}
+							icon={<Icon icon="user-smile-line"></Icon>}
 							onClick={() => navigate("/inputs-emoji")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -537,7 +538,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-file-upload-line"></i>}
+							icon={<Icon icon="file-upload-line"></Icon>}
 							onClick={() => navigate("/inputs-file")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -546,7 +547,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-upload-cloud-2-line"></i>}
+							icon={<Icon icon="upload-cloud-2-line"></Icon>}
 							onClick={() => navigate("/inputs-file-upload-table")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -555,7 +556,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-question-line"></i>}
+							icon={<Icon icon="question-line"></Icon>}
 							onClick={() => navigate("/inputs-help")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -564,7 +565,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-keyboard-fill"></i>}
+							icon={<Icon icon="keyboard-fill"></Icon>}
 							onClick={() => navigate("/inputs-general")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -573,7 +574,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-checkbox-multiple-blank-line"></i>}
+							icon={<Icon icon="checkbox-multiple-blank-line"></Icon>}
 							onClick={() => navigate("/inputs-option-cards")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -582,7 +583,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-cellphone-line"></i>}
+							icon={<Icon icon="cellphone-line"></Icon>}
 							onClick={() => navigate("/inputs-phone")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -591,7 +592,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-input-cursor-move"></i>}
+							icon={<Icon icon="input-cursor-move"></Icon>}
 							onClick={() => navigate("/inputs-phrase")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -600,7 +601,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-paragraph"></i>}
+							icon={<Icon icon="paragraph"></Icon>}
 							onClick={() => navigate("/inputs-rich-text")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -609,7 +610,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-terminal-line"></i>}
+							icon={<Icon icon="terminal-line"></Icon>}
 							onClick={() => navigate("/inputs-rich-text-prompt")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -618,7 +619,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-search-line"></i>}
+							icon={<Icon icon="search-line"></Icon>}
 							onClick={() => navigate("/inputs-search")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -627,7 +628,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-price-tag-3-fill"></i>}
+							icon={<Icon icon="price-tag-3-fill"></Icon>}
 							onClick={() => navigate("/inputs-tags")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -636,7 +637,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-user-search-line"></i>}
+							icon={<Icon icon="user-search-line"></Icon>}
 							onClick={() => navigate("/inputs-passport-tags")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -645,7 +646,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-time-line"></i>}
+							icon={<Icon icon="time-line"></Icon>}
 							onClick={() => navigate("/inputs-time")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -654,7 +655,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-mail-line"></i>}
+							icon={<Icon icon="mail-line"></Icon>}
 							onClick={() => navigate("/inputs-email-recipients")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -663,7 +664,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-text-block"></i>}
+							icon={<Icon icon="text-block"></Icon>}
 							onClick={() => navigate("/inputs-text-area")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -672,7 +673,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-toggle-line"></i>}
+							icon={<Icon icon="toggle-line"></Icon>}
 							onClick={() => navigate("/inputs-toggle")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -681,7 +682,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-shield-keyhole-line"></i>}
+							icon={<Icon icon="shield-keyhole-line"></Icon>}
 							onClick={() => navigate("/inputs-otp")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -690,13 +691,13 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-equalizer-line"></i>}
+							icon={<Icon icon="equalizer-line"></Icon>}
 							onClick={() => navigate("/inputs-slider")}
 						></SideBarBodyItem>
 					</SideBarBodyGroup>
 					<SideBarBodyGroup opened={sidebarLayoutState} openOnActiveChild={true} onOpenedChange={setSidebarLayoutState}>
 						<SideBarBodyLabel
-							icon={sidebarLayoutState ? <i className={"ri-arrow-down-s-fill"}></i> : <i className={"ri-arrow-right-s-fill"}></i>}
+							icon={sidebarLayoutState ? <Icon icon="arrow-down-s-fill"></Icon> : <Icon icon="arrow-right-s-fill"></Icon>}
 							label={"Layouts"}
 							onClick={() => setSidebarLayoutState(!sidebarLayoutState)}
 						></SideBarBodyLabel>
@@ -706,7 +707,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-checkbox-multiple-blank-line"></i>}
+							icon={<Icon icon="checkbox-multiple-blank-line"></Icon>}
 							onClick={() => navigate("/layouts-modal")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -715,7 +716,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-side-bar-line"></i>}
+							icon={<Icon icon="side-bar-line"></Icon>}
 							onClick={() => navigate("/layouts-drawer")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -724,7 +725,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-layout-top-line"></i>}
+							icon={<Icon icon="layout-top-line"></Icon>}
 							onClick={() => navigate("/layouts-tabs")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -733,7 +734,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-layout-row-line"></i>}
+							icon={<Icon icon="layout-row-line"></Icon>}
 							onClick={() => navigate("/layouts-button-tabs")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -742,7 +743,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-separator"></i>}
+							icon={<Icon icon="separator"></Icon>}
 							onClick={() => navigate("/layouts-separator")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -751,7 +752,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-layout-grid-line"></i>}
+							icon={<Icon icon="layout-grid-line"></Icon>}
 							onClick={() => navigate("/layouts-pages")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -760,7 +761,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-side-bar-fill"></i>}
+							icon={<Icon icon="side-bar-fill"></Icon>}
 							onClick={() => navigate("/layouts-sidebar")}
 						></SideBarBodyItem>
 					</SideBarBodyGroup>
@@ -770,7 +771,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 						focused={false}
 						defaultStyle={inactiveStyle}
 						activeStyle={activeStyle}
-						icon={<i className="ri-filter-3-line"></i>}
+						icon={<Icon icon="filter-3-line"></Icon>}
 						onClick={() => navigate("/filter-pills")}
 					></SideBarBodyItem>
 					<SideBarBodyItem
@@ -779,7 +780,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 						focused={false}
 						defaultStyle={inactiveStyle}
 						activeStyle={activeStyle}
-						icon={<i className="ri-dashboard-3-line"></i>}
+						icon={<Icon icon="dashboard-3-line"></Icon>}
 						onClick={() => navigate("/metrics-group")}
 					></SideBarBodyItem>
 					<SideBarBodyItem
@@ -788,7 +789,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 						focused={false}
 						defaultStyle={inactiveStyle}
 						activeStyle={activeStyle}
-						icon={<i className="ri-bar-chart-box-line"></i>}
+						icon={<Icon icon="bar-chart-box-line"></Icon>}
 						onClick={() => navigate("/metrics")}
 					></SideBarBodyItem>
 					<SideBarBodyItem
@@ -797,7 +798,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 						focused={false}
 						defaultStyle={inactiveStyle}
 						activeStyle={activeStyle}
-						icon={<i className="ri-loader-4-line"></i>}
+						icon={<Icon icon="loader-4-line"></Icon>}
 						onClick={() => navigate("/loading")}
 					></SideBarBodyItem>
 					<SideBarBodyItem
@@ -806,7 +807,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 						focused={false}
 						defaultStyle={inactiveStyle}
 						activeStyle={activeStyle}
-						icon={<i className="ri-loader-2-line"></i>}
+						icon={<Icon icon="loader-2-line"></Icon>}
 						onClick={() => navigate("/spinner")}
 					></SideBarBodyItem>
 					<SideBarBodyItem
@@ -815,7 +816,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 						focused={false}
 						defaultStyle={inactiveStyle}
 						activeStyle={activeStyle}
-						icon={<i className="ri-list-check-2"></i>}
+						icon={<Icon icon="list-check-2"></Icon>}
 						onClick={() => navigate("/multi-stage-loading")}
 					></SideBarBodyItem>
 					<SideBarBodyItem
@@ -824,7 +825,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 						focused={false}
 						defaultStyle={inactiveStyle}
 						activeStyle={activeStyle}
-						icon={<i className="ri-menu-2-line"></i>}
+						icon={<Icon icon="menu-2-line"></Icon>}
 						onClick={() => navigate("/menubar")}
 					></SideBarBodyItem>
 					<SideBarBodyItem
@@ -833,7 +834,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 						focused={false}
 						defaultStyle={inactiveStyle}
 						activeStyle={activeStyle}
-						icon={<i className="ri-navigation-line"></i>}
+						icon={<Icon icon="navigation-line"></Icon>}
 						onClick={() => navigate("/navigation-menu")}
 					></SideBarBodyItem>
 					<SideBarBodyItem
@@ -842,7 +843,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 						focused={false}
 						defaultStyle={inactiveStyle}
 						activeStyle={activeStyle}
-						icon={<i className="ri-more-line"></i>}
+						icon={<Icon icon="more-line"></Icon>}
 						onClick={() => navigate("/pagination")}
 					></SideBarBodyItem>
 					<SideBarBodyItem
@@ -851,7 +852,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 						focused={false}
 						defaultStyle={inactiveStyle}
 						activeStyle={activeStyle}
-						icon={<i className="ri-layout-right-line"></i>}
+						icon={<Icon icon="layout-right-line"></Icon>}
 						onClick={() => navigate("/panel")}
 					></SideBarBodyItem>
 					<SideBarBodyItem
@@ -860,7 +861,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 						focused={false}
 						defaultStyle={inactiveStyle}
 						activeStyle={activeStyle}
-						icon={<i className="ri-guide-line"></i>}
+						icon={<Icon icon="guide-line"></Icon>}
 						onClick={() => navigate("/stepper")}
 					></SideBarBodyItem>
 					<SideBarBodyItem
@@ -869,7 +870,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 						focused={false}
 						defaultStyle={inactiveStyle}
 						activeStyle={activeStyle}
-						icon={<i className="ri-questionnaire-line"></i>}
+						icon={<Icon icon="questionnaire-line"></Icon>}
 						onClick={() => navigate("/questionnaire")}
 					></SideBarBodyItem>
 					<SideBarBodyItem
@@ -878,7 +879,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 						focused={false}
 						defaultStyle={inactiveStyle}
 						activeStyle={activeStyle}
-						icon={<i className="ri-history-line"></i>}
+						icon={<Icon icon="history-line"></Icon>}
 						onClick={() => navigate("/timeline")}
 					></SideBarBodyItem>
 					<SideBarBodyItem
@@ -887,7 +888,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 						focused={false}
 						defaultStyle={inactiveStyle}
 						activeStyle={activeStyle}
-						icon={<i className="ri-route-line"></i>}
+						icon={<Icon icon="route-line"></Icon>}
 						onClick={() => navigate("/trace")}
 					></SideBarBodyItem>
 					<SideBarBodyItem
@@ -896,7 +897,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 						focused={false}
 						defaultStyle={inactiveStyle}
 						activeStyle={activeStyle}
-						icon={<i className="ri-magic-line"></i>}
+						icon={<Icon icon="magic-line"></Icon>}
 						onClick={() => navigate("/wizard")}
 					></SideBarBodyItem>
 					<SideBarBodyItem
@@ -905,7 +906,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 						focused={false}
 						defaultStyle={inactiveStyle}
 						activeStyle={activeStyle}
-						icon={<i className="ri-image-line"></i>}
+						icon={<Icon icon="image-line"></Icon>}
 						onClick={() => navigate("/media")}
 					></SideBarBodyItem>
 					<SideBarBodyItem
@@ -914,12 +915,12 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 						focused={false}
 						defaultStyle={inactiveStyle}
 						activeStyle={activeStyle}
-						icon={<i className="ri-ruler-fill"></i>}
+						icon={<Icon icon="ruler-fill"></Icon>}
 						onClick={() => navigate("/rules")}
 					></SideBarBodyItem>
                     <SideBarBodyGroup opened={sidebarSearchState} openOnActiveChild={true} onOpenedChange={setSidebarSearchState}>
                         <SideBarBodyLabel
-                            icon={sidebarSearchState ? <i className={"ri-arrow-down-s-fill"}></i> : <i className={"ri-arrow-right-s-fill"}></i>}
+                            icon={sidebarSearchState ? <Icon icon="arrow-down-s-fill"></Icon> : <Icon icon="arrow-right-s-fill"></Icon>}
                             label={"Search"}
                             onClick={() => setSidebarSearchState(!sidebarSearchState)}
                         ></SideBarBodyLabel>
@@ -929,7 +930,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
                             focused={false}
                             defaultStyle={inactiveStyle}
                             activeStyle={activeStyle}
-                            icon={<i className="ri-search-line"></i>}
+                            icon={<Icon icon="search-line"></Icon>}
                             onClick={() => navigate("/search-query")}
 
                         ></SideBarBodyItem>
@@ -939,7 +940,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
                             focused={false}
                             defaultStyle={inactiveStyle}
                             activeStyle={activeStyle}
-                            icon={<i className="ri-search-line"></i>}
+                            icon={<Icon icon="search-line"></Icon>}
                             onClick={() => navigate("/search-query-small")}
 
                         ></SideBarBodyItem>
@@ -949,7 +950,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
                             focused={false}
                             defaultStyle={inactiveStyle}
                             activeStyle={activeStyle}
-                            icon={<i className="ri-braces-fill"></i>}
+                            icon={<Icon icon="braces-fill"></Icon>}
                             onClick={() => navigate("/schema-editor")}
                         ></SideBarBodyItem>
                         <SideBarBodyItem
@@ -958,13 +959,13 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
                             focused={false}
                             defaultStyle={inactiveStyle}
                             activeStyle={activeStyle}
-                            icon={<i className="ri-git-repository-fill"></i>}
+                            icon={<Icon icon="git-repository-fill"></Icon>}
                             onClick={() => navigate("/search-playground")}
                         ></SideBarBodyItem>
                     </SideBarBodyGroup>
 					<SideBarBodyGroup opened={sidebarTooltipState} openOnActiveChild={true} onOpenedChange={setSidebarTooltipState}>
 						<SideBarBodyLabel
-							icon={sidebarTooltipState ? <i className={"ri-arrow-down-s-fill"}></i> : <i className={"ri-arrow-right-s-fill"}></i>}
+							icon={sidebarTooltipState ? <Icon icon="arrow-down-s-fill"></Icon> : <Icon icon="arrow-right-s-fill"></Icon>}
 							label={"Tooltips"}
 							onClick={() => setSidebarTooltipState(!sidebarTooltipState)}
 						></SideBarBodyLabel>
@@ -974,7 +975,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-question-fill"></i>}
+							icon={<Icon icon="question-fill"></Icon>}
 							onClick={() => navigate("/tooltips-advanced")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -983,7 +984,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-profile-line"></i>}
+							icon={<Icon icon="profile-line"></Icon>}
 							onClick={() => navigate("/tooltips-hover-card")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -992,13 +993,13 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-question-line"></i>}
+							icon={<Icon icon="question-line"></Icon>}
 							onClick={() => navigate("/tooltips-simple")}
 						></SideBarBodyItem>
 					</SideBarBodyGroup>
 					<SideBarBodyGroup opened={sidebarTableState} openOnActiveChild={true} onOpenedChange={setSidebarTableState}>
 						<SideBarBodyLabel
-							icon={sidebarTableState ? <i className={"ri-arrow-down-s-fill"}></i> : <i className={"ri-arrow-right-s-fill"}></i>}
+							icon={sidebarTableState ? <Icon icon="arrow-down-s-fill"></Icon> : <Icon icon="arrow-right-s-fill"></Icon>}
 							label={"Tables"}
 							onClick={() => setSidebarTableState(!sidebarTableState)}
 						></SideBarBodyLabel>
@@ -1008,7 +1009,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-grid-fill"></i>}
+							icon={<Icon icon="grid-fill"></Icon>}
 							onClick={() => navigate("/table-data")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -1017,7 +1018,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-square-fill"></i>}
+							icon={<Icon icon="square-fill"></Icon>}
 							onClick={() => navigate("/table-objects")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -1026,7 +1027,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-table-line"></i>}
+							icon={<Icon icon="table-line"></Icon>}
 							onClick={() => navigate("/table-primitives")}
 						></SideBarBodyItem>
 					</SideBarBodyGroup>
@@ -1036,12 +1037,12 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 						focused={false}
 						defaultStyle={inactiveStyle}
 						activeStyle={activeStyle}
-						icon={<i className="ri-link"></i>}
+						icon={<Icon icon="link"></Icon>}
 						onClick={() => navigate("/sockets")}
 					></SideBarBodyItem>
 					<SideBarBodyGroup opened={sidebarTextDecorationState} openOnActiveChild={true} onOpenedChange={setSidebarTextDecorationState}>
 						<SideBarBodyLabel
-							icon={sidebarTextDecorationState ? <i className={"ri-arrow-down-s-fill"}></i> : <i className={"ri-arrow-right-s-fill"}></i>}
+							icon={sidebarTextDecorationState ? <Icon icon="arrow-down-s-fill"></Icon> : <Icon icon="arrow-right-s-fill"></Icon>}
 							label={"Text Decorations"}
 							onClick={() => setSidebarTextDecorationState(!sidebarTextDecorationState)}
 						></SideBarBodyLabel>
@@ -1051,7 +1052,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-price-tag-2-line"></i>}
+							icon={<Icon icon="price-tag-2-line"></Icon>}
 							onClick={() => navigate("/text-decoration-badge")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -1060,7 +1061,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-price-tag-2-line"></i>}
+							icon={<Icon icon="price-tag-2-line"></Icon>}
 							onClick={() => navigate("/text-decoration-compound-badge")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -1069,7 +1070,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-text-block"></i>}
+							icon={<Icon icon="text-block"></Icon>}
 							onClick={() => navigate("/text-decoration-icon-text")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -1078,7 +1079,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-keyboard-box-line"></i>}
+							icon={<Icon icon="keyboard-box-line"></Icon>}
 							onClick={() => navigate("/text-decoration-kbd")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -1087,7 +1088,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-code-box-line"></i>}
+							icon={<Icon icon="code-box-line"></Icon>}
 							onClick={() => navigate("/text-decoration-code-block")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -1096,7 +1097,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-file-copy-line"></i>}
+							icon={<Icon icon="file-copy-line"></Icon>}
 							onClick={() => navigate("/text-decoration-copyable-text")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -1105,7 +1106,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-money-dollar-circle-line"></i>}
+							icon={<Icon icon="money-dollar-circle-line"></Icon>}
 							onClick={() => navigate("/text-decoration-currency")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -1114,7 +1115,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-calendar-line"></i>}
+							icon={<Icon icon="calendar-line"></Icon>}
 							onClick={() => navigate("/text-decoration-dates")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -1123,7 +1124,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-file-text-line"></i>}
+							icon={<Icon icon="file-text-line"></Icon>}
 							onClick={() => navigate("/text-decoration-description")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -1132,7 +1133,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-more-line"></i>}
+							icon={<Icon icon="more-line"></Icon>}
 							onClick={() => navigate("/text-decoration-dotified-text")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -1141,7 +1142,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-mail-line"></i>}
+							icon={<Icon icon="mail-line"></Icon>}
 							onClick={() => navigate("/text-decoration-email-link")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -1150,7 +1151,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-input-field"></i>}
+							icon={<Icon icon="input-field"></Icon>}
 							onClick={() => navigate("/text-decoration-form-heading")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -1159,7 +1160,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-heading"></i>}
+							icon={<Icon icon="heading"></Icon>}
 							onClick={() => navigate("/text-decoration-general-heading")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -1168,7 +1169,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-braces-line"></i>}
+							icon={<Icon icon="braces-line"></Icon>}
 							onClick={() => navigate("/text-decoration-json-object")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -1177,7 +1178,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-hashtag"></i>}
+							icon={<Icon icon="hashtag"></Icon>}
 							onClick={() => navigate("/text-decoration-number-text")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -1186,7 +1187,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-ruler-2-line"></i>}
+							icon={<Icon icon="ruler-2-line"></Icon>}
 							onClick={() => navigate("/text-decoration-number-units")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -1195,7 +1196,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-h-1"></i>}
+							icon={<Icon icon="h-1"></Icon>}
 							onClick={() => navigate("/text-decoration-page-heading")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -1204,7 +1205,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-paragraph"></i>}
+							icon={<Icon icon="paragraph"></Icon>}
 							onClick={() => navigate("/text-decoration-paragraph")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -1213,7 +1214,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-percent-line"></i>}
+							icon={<Icon icon="percent-line"></Icon>}
 							onClick={() => navigate("/text-decoration-percentage")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -1222,7 +1223,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-list-check-2"></i>}
+							icon={<Icon icon="list-check-2"></Icon>}
 							onClick={() => navigate("/text-decoration-properties-display")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -1231,7 +1232,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-bar-chart-grouped-fill"></i>}
+							icon={<Icon icon="bar-chart-grouped-fill"></Icon>}
 							onClick={() => navigate("/text-decoration-property-histogram")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -1240,7 +1241,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-html5-line"></i>}
+							icon={<Icon icon="html5-line"></Icon>}
 							onClick={() => navigate("/text-decoration-render-html")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -1249,7 +1250,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-text-block"></i>}
+							icon={<Icon icon="text-block"></Icon>}
 							onClick={() => navigate("/text-decoration-render-rich-text")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -1258,7 +1259,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-price-tag-3-line"></i>}
+							icon={<Icon icon="price-tag-3-line"></Icon>}
 							onClick={() => navigate("/text-decoration-compound-tag")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -1267,7 +1268,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-price-tag-3-line"></i>}
+							icon={<Icon icon="price-tag-3-line"></Icon>}
 							onClick={() => navigate("/text-decoration-tag")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -1276,7 +1277,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-phone-line"></i>}
+							icon={<Icon icon="phone-line"></Icon>}
 							onClick={() => navigate("/text-decoration-telephone")}
 						></SideBarBodyItem>
 						<SideBarBodyItem
@@ -1285,7 +1286,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-text-wrap"></i>}
+							icon={<Icon icon="text-wrap"></Icon>}
 							onClick={() => navigate("/text-decoration-truncated-text")}
 						></SideBarBodyItem>
 							<SideBarBodyItem
@@ -1294,7 +1295,7 @@ export const WorkspaceLanding: React.FC<Props> = ({}) => {
 							focused={false}
 							defaultStyle={inactiveStyle}
 							activeStyle={activeStyle}
-							icon={<i className="ri-markdown-line"></i>}
+							icon={<Icon icon="markdown-line"></Icon>}
 							onClick={() => navigate("/text-decoration-markdown")}
 						></SideBarBodyItem>
 					</SideBarBodyGroup>

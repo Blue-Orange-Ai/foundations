@@ -1,4 +1,5 @@
 import React, {ReactNode} from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 
 import './DropdownTag.css'
 import {Tag} from "../tag/Tag";
@@ -36,7 +37,7 @@ export const DropdownTag: React.FC<Props> = ({
 			trigger={
 				<Tag backgroundColor={backgroundColor} textColor={textColor} round={round} fill={fill}>
 					{label}
-					{chevron && <i className="ri-arrow-down-s-line blue-orange-dropdown-tag-chevron"></i>}
+					{chevron && <Icon icon="arrow-down-s-line" className="blue-orange-dropdown-tag-chevron"></Icon>}
 				</Tag>
 			}
 			{...dropdown}>

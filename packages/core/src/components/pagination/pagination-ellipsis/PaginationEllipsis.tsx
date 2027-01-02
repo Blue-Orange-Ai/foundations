@@ -1,4 +1,5 @@
 import React from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 
 import './PaginationEllipsis.css'
 
@@ -13,7 +14,7 @@ export const PaginationEllipsis: React.FC<Props> = ({style={}}) => {
 
 	return (
 		<div className="blue-orange-pagination-ellipsis no-select" aria-hidden={true} style={style}>
-			<i className="ri-more-line"></i>
+			<Icon icon="more-line"></Icon>
 		</div>
 	)
 }

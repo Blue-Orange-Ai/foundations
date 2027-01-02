@@ -9,6 +9,7 @@
 // ---------------------------------------------------------------------------
 
 import React from 'react';
+import { IconFromClass } from '@blue-orange-ai/foundations-icons';
 import { SimpleTooltip, Slider, SliderValue, Toggle } from '@blue-orange-ai/foundations-core';
 
 import {
@@ -57,7 +58,7 @@ export const ComposerSettingsMenu: React.FC<Props> = ({
                 aria-label={title}
                 aria-expanded={open}
             >
-                <i className={icon} />
+                <IconFromClass icon={icon} />
                 {label && <span className="blue-orange-llm-composer-chip-label">{label}</span>}
             </button>
         </SimpleTooltip>

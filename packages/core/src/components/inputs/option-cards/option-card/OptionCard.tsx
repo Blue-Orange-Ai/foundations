@@ -9,7 +9,7 @@ export interface OptionCardProps {
 	label: string,
 	/** The sentence underneath the label explaining what picking this means. */
 	hint?: string,
-	/** A remixicon class shown above (or beside) the label. */
+	/** An icon name shown above (or beside) the label. */
 	icon?: string,
 	/** Anything richer than an icon class — an image, a logo, a badge. Takes precedence over icon. */
 	iconElement?: React.ReactNode,

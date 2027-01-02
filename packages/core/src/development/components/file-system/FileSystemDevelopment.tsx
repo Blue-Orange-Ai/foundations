@@ -74,7 +74,7 @@ const FILE_SYSTEM_ITEM_INTERFACE = {
 		{name: "lastModified", type: "Date", required: true, description: "When it last changed."},
 		{name: "fileType", type: "string", required: true, description: "What the type column reads."},
 		{name: "description", type: "string", description: "A second line under the name."},
-		{name: "icon", type: "string", description: "A remixicon class for the row."},
+		{name: "icon", type: "string", description: "An icon name for the row."},
 		{name: "iconColor", type: "string", description: "The colour of that icon."},
 		{name: "iconSize", type: "string", description: "Its size, as a CSS length."},
 		{name: "showDropdown", type: "boolean", description: "Draws the expand chevron, for a folder that can be opened in place."},
@@ -184,7 +184,7 @@ const FILE_SYSTEM_PROPS: Array<PropSpec> = [
 		type: "string",
 		default: "\"ri-corner-left-up-line\"",
 		control: "text",
-		description: "The remixicon class on it."
+		description: "The icon name on it."
 	},
 	{
 		name: "parentDirectoryEvent",

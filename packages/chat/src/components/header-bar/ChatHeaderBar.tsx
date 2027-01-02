@@ -1,4 +1,5 @@
 import React from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 import {
     SearchInput,
     SearchSuggestion,
@@ -43,7 +44,7 @@ export const ChatHeaderBar: React.FC<Props> = ({
                     title="Back"
                     aria-label="Back"
                 >
-                    <i className="ri-arrow-left-s-line" />
+                    <Icon icon="arrow-left-s-line" />
                 </button>
                 <button
                     type="button"
@@ -53,7 +54,7 @@ export const ChatHeaderBar: React.FC<Props> = ({
                     title="Forward"
                     aria-label="Forward"
                 >
-                    <i className="ri-arrow-right-s-line" />
+                    <Icon icon="arrow-right-s-line" />
                 </button>
             </div>
             <div className="blue-orange-chat-header-bar-center">
@@ -75,7 +76,7 @@ export const ChatHeaderBar: React.FC<Props> = ({
                     title="Help"
                     aria-label="Help"
                 >
-                    <i className="ri-question-line" />
+                    <Icon icon="question-line" />
                 </button>
                 <button
                     type="button"
@@ -84,7 +85,7 @@ export const ChatHeaderBar: React.FC<Props> = ({
                     title="Log out"
                     aria-label="Log out"
                 >
-                    <i className="ri-logout-box-r-line" />
+                    <Icon icon="logout-box-r-line" />
                 </button>
             </div>
         </div>

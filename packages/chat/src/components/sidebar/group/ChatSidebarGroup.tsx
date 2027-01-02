@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useContext } from "react";
+import { Icon, IconFromClass } from "@blue-orange-ai/foundations-icons";
 import {
     SideBarBodyLabel,
     SideBarBodyItem,
@@ -80,12 +81,12 @@ export const ChatSidebarGroup: React.FC<Props> = ({
 
     const iconWithChevron = icon ? (
         <span className="blue-orange-chat-sidebar-group-icon-wrapper">
-            <i className={`${icon} blue-orange-chat-sidebar-group-icon`} />
-            <i className={`${caretClass} blue-orange-chat-sidebar-group-caret`} />
+            <IconFromClass icon={icon} className="blue-orange-chat-sidebar-group-icon" />
+            <IconFromClass icon={caretClass} className="blue-orange-chat-sidebar-group-caret" />
         </span>
     ) : (
         <span className="blue-orange-chat-sidebar-group-icon-wrapper">
-            <i className={`${caretClass} blue-orange-chat-sidebar-group-caret blue-orange-chat-sidebar-group-caret-always`} />
+            <IconFromClass icon={caretClass} className="blue-orange-chat-sidebar-group-caret blue-orange-chat-sidebar-group-caret-always" />
         </span>
     );
 
@@ -97,7 +98,7 @@ export const ChatSidebarGroup: React.FC<Props> = ({
             className="blue-orange-chat-sidebar-group-action-btn"
             onClick={(e) => { if (onMoreActions) onMoreActions(e); }}
         >
-            <i className="ri-more-fill" />
+            <Icon icon="more-fill" />
         </span>
     );
 
@@ -113,7 +114,7 @@ export const ChatSidebarGroup: React.FC<Props> = ({
                     className="blue-orange-chat-sidebar-group-action-btn"
                     onClick={(e) => { e.stopPropagation(); onCreateNew(); }}
                 >
-                    <i className="ri-add-line" />
+                    <Icon icon="add-line" />
                 </span>
             )}
             {groupContextMenuItems && groupContextMenuItems.length > 0 ? (

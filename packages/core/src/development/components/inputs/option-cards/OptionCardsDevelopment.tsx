@@ -174,7 +174,7 @@ const OPTION_CARD_PROPS: Array<PropSpec> = [
 		type: "string",
 		control: "text",
 		value: "ri-shield-star-line",
-		description: "A remixicon class shown above (or beside) the label."
+		description: "An icon name shown above (or beside) the label."
 	},
 	{
 		name: "iconElement",

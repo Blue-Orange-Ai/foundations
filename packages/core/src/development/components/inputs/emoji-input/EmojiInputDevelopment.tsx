@@ -1,4 +1,5 @@
 import React, {useState} from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 
 import './EmojiInputDevelopment.css'
 import {SplitPageMajor} from "../../../../components/layouts/pages/split-pages/split-page-major/SplitPageMajor";
@@ -58,7 +59,7 @@ export const EmojiInputDevelopment: React.FC<Props> = ({}) => {
 					preview={values => (
 						<EmojiWrapper onSelection={() => {}}>
 							<div className="workspace-emoji-development">
-								<i className="ri-emotion-happy-line"></i>
+								<Icon icon="emotion-happy-line"></Icon>
 							</div>
 						</EmojiWrapper>
 					)}

@@ -5,7 +5,7 @@ import './NavigationMenuItem.css'
 interface Props {
 	/** The text shown in the bar. */
 	label: string;
-	/** A remixicon class shown before the label. */
+	/** An icon name shown before the label. */
 	icon?: string;
 	/** Turns the item into a plain link — ignored when the item has children. */
 	href?: string;

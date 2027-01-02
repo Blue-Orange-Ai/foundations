@@ -18,7 +18,6 @@
     "js-cookie": "^3.0.8",
     "libphonenumber-js": "^1.13.16",
     "lru-cache": "^11.5.3",
-    "remixicon": "^4.9.1",
     "sockjs": "^0.3.24",
     "sockjs-client": "^1.6.1",
     "tippy.js": "^6.3.7"

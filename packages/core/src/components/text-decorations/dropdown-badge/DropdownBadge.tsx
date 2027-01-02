@@ -1,4 +1,5 @@
 import React, {ReactNode} from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 
 import './DropdownBadge.css'
 import {Badge} from "../badge/Badge";
@@ -29,7 +30,7 @@ export const DropdownBadge: React.FC<Props> = ({
 			trigger={
 				<Badge style={style}>
 					{label}
-					{chevron && <i className="ri-arrow-down-s-line blue-orange-dropdown-badge-chevron"></i>}
+					{chevron && <Icon icon="arrow-down-s-line" className="blue-orange-dropdown-badge-chevron"></Icon>}
 				</Badge>
 			}
 			{...dropdown}>

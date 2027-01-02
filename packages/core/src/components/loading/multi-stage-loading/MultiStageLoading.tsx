@@ -1,4 +1,5 @@
 import React, {ReactNode, useEffect, useRef, useState} from "react";
+import {IconFromClass} from "@blue-orange-ai/foundations-icons";
 
 import './MultiStageLoading.css'
 
@@ -216,8 +217,9 @@ export const MultiStageLoading: React.FC<Props> = ({
 						};
 						const icon = stage.icon !== undefined
 							? stage.icon
-							: <i className={LOADING_STAGE_ICONS[status]
-								+ (status === LoadingStageStatus.ACTIVE && spinner ? " blue-orange-multi-stage-loading-spin" : "")}></i>;
+							: <IconFromClass
+								icon={LOADING_STAGE_ICONS[status]}
+								className={status === LoadingStageStatus.ACTIVE && spinner ? "blue-orange-multi-stage-loading-spin" : undefined}></IconFromClass>;
 
 						return (
 							<div

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Icon } from '@blue-orange-ai/foundations-icons';
 import {
     Button,
     ButtonSize,
@@ -59,7 +60,7 @@ export const EventCreateModal: React.FC<Props> = ({
             <ModalBody>
                 <Input label="Title" value={title} focus={true} onChange={setTitle} enterEvent={submit} />
                 <div className="blue-orange-calendar-event-create-modal-when">
-                    <i className="ri-time-line blue-orange-calendar-event-create-modal-icon" />
+                    <Icon icon="time-line" className="blue-orange-calendar-event-create-modal-icon" />
                     <span>
                         {zoned(start, timezone).format('dddd, MMMM D')} ·{' '}
                         {formatTimeRange(start, end, timezone)}

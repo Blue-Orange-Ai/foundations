@@ -86,12 +86,12 @@ body.bo-llm-graph-resizing {
     border-bottom: 1px solid var(--bo-llm-graph-border, #e0e1e2);
 }
 
-.bo-llm-graph-issues-header i {
+.bo-llm-graph-issues-header svg {
     cursor: pointer;
     opacity: 0.5;
 }
 
-.bo-llm-graph-issues-header i:hover {
+.bo-llm-graph-issues-header svg:hover {
     opacity: 1;
 }
 
@@ -102,6 +102,12 @@ body.bo-llm-graph-resizing {
     padding: 10px 14px;
     font-size: 0.82rem;
     border-bottom: 1px solid var(--bo-llm-graph-subtle, #f2f3f6);
+}
+
+/* One line of text tall, so that it is centred on the first line beside it. */
+.bo-llm-graph-issue svg {
+    flex-shrink: 0;
+    height: 1lh;
 }
 
 .bo-llm-graph-issue:last-child {

@@ -61,6 +61,7 @@ All packages live under `packages/`. There is no root-level source code.
 ### Dependency graph (internal)
 
 `core` is the base UI package. `clients` is the base utility package. Higher-level packages depend on one or both:
+- `core` and every UI package that draws icons or bundles `core` → `icons`, kept external in `vite.config.mjs` so that the icon set ships once
 - `blocks` → `core`
 - `block-editor` → `core`
 - `llm-client` → `core`
@@ -90,7 +91,7 @@ All packages live under `packages/`. There is no root-level source code.
 
 ### Key libraries used across packages
 
-- **remixicon** for icons
+- **foundations-icons** for icons: `<Icon icon="home-line"/>` for a fixed name, `<IconFromClass icon={icon}/>` for a string prop or saved data, and `<i class="ri-home-line">` with `dist/icons.css` only in HTML strings. Do not add `remixicon`: its current licence rules out use here
 - **tippy.js** for tooltips/popovers
 - **chart.js** for charts
 - **tiptap** for rich text editing (core)

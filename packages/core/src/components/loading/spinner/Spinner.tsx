@@ -1,4 +1,5 @@
 import React from "react";
+import {IconFromClass} from "@blue-orange-ai/foundations-icons";
 
 import './Spinner.css'
 
@@ -14,7 +15,7 @@ interface Props {
 	fontSize?: string;
 	/** Defaults to the themed spinner colour. */
 	color?: string;
-	/** Any remixicon class can be spun — defaults to the loader used elsewhere. */
+	/** Any icon name can be spun — defaults to the loader used elsewhere. */
 	icon?: string;
 	/** Rendered next to the spinner and used as its accessible label. */
 	label?: string;
@@ -57,7 +58,7 @@ export const Spinner: React.FC<Props> = ({
 			role="status"
 			aria-label={label ?? "Loading"}
 			style={spinnerStyle}>
-			<i className={icon + " blue-orange-spinner-icon"}></i>
+			<IconFromClass icon={icon} className="blue-orange-spinner-icon"></IconFromClass>
 			{label && <span className="blue-orange-spinner-label">{label}</span>}
 		</div>
 	)

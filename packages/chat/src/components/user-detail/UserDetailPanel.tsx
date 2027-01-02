@@ -1,4 +1,5 @@
 import React from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 import {Avatar} from "@blue-orange-ai/foundations-core";
 import {ChatUserStatus, IChatUser} from "../../interfaces/ChatInterfaces";
 
@@ -48,7 +49,7 @@ export const UserDetailPanel: React.FC<Props> = ({chatUser, onClose, children}) 
             <div className="blue-orange-chat-user-detail-header">
                 <span className="blue-orange-chat-user-detail-header-title">Profile</span>
                 <div className="blue-orange-chat-user-detail-close-btn" onClick={onClose}>
-                    <i className="ri-close-line"></i>
+                    <Icon icon="close-line"></Icon>
                 </div>
             </div>
 
@@ -87,7 +88,7 @@ export const UserDetailPanel: React.FC<Props> = ({chatUser, onClose, children}) 
 
                 {isSnoozed && chatUser.snoozeUntil && (
                     <div className="blue-orange-chat-user-detail-snooze">
-                        <i className="ri-notification-off-line"></i>
+                        <Icon icon="notification-off-line"></Icon>
                         <span>Notifications snoozed until {formatSnoozeTime(chatUser.snoozeUntil)}</span>
                     </div>
                 )}

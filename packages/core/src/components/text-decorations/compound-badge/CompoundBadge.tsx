@@ -1,4 +1,5 @@
 import React, {ReactNode} from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 
 import './CompoundBadge.css'
 import {Spinner} from "../../loading/spinner/Spinner";
@@ -71,7 +72,7 @@ export const CompoundBadge: React.FC<Props> = ({
 					<span className="blue-orange-compound-badge-trailing">{trailingContent}</span>}
 				{onRemove &&
 					<button type="button" className="blue-orange-compound-badge-remove" onClick={removeClicked}>
-						<i className="ri-close-line"></i>
+						<Icon icon="close-line"></Icon>
 					</button>}
 			</div>
 		</div>

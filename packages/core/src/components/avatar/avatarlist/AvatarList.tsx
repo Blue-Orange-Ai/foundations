@@ -1,4 +1,5 @@
 import React, {ReactNode} from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 
 import './AvatarList.css'
 import {User} from "@blue-orange-ai/foundations-clients";
@@ -92,7 +93,7 @@ export const AvatarList: React.FC<Props> = ({
 				<div key={index} className='blue-orange-avatar-item' style={filteredUser.style}>
 					{filteredUser.overflow &&
 						<div className='blue-orange-avatar-overflow' style={overflowStyle}>
-							<i className="ri-add-line"></i>
+							<Icon icon="add-line"></Icon>
 							{filteredUser.overflowNum}
 						</div>
 					}

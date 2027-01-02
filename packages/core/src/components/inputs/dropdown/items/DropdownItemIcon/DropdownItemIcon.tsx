@@ -1,4 +1,5 @@
 import React, {ReactNode, useState} from "react";
+import {IconFromClass} from "@blue-orange-ai/foundations-icons";
 
 import './DropdownItemIcon.css'
 
@@ -18,7 +19,7 @@ export const DropdownItemIcon: React.FC<Props> = ({src, label, value, selected, 
 	return (
 		<div className="blue-orange-dropdown-item-icon no-select">
 			<div className="blue-orange-dropdown-item-icon-src">
-				<i className={src}></i>
+				<IconFromClass icon={src}></IconFromClass>
 			</div>
 			<div className="blue-orange-dropdown-item-icon-text" style={textStyle}>{label}</div>
 		</div>

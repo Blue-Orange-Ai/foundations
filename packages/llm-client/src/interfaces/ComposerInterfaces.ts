@@ -24,7 +24,7 @@ import { Attachment } from './ChatInterfaces';
 export interface ComposerMenuItem {
     id: string;
     label: string;
-    /** remixicon class, e.g. "ri-attachment-2". */
+    /** icon name, e.g. "ri-attachment-2". */
     icon?: string;
     /** Nested rows — rendered as a submenu. */
     items?: ComposerMenuItem[];

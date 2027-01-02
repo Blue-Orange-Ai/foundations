@@ -75,7 +75,7 @@ const MENUBAR_MENU_PROPS: Array<PropSpec> = [
 		name: "icon",
 		type: "string",
 		control: "text",
-		description: "A remixicon class shown before the label."
+		description: "An icon name shown before the label."
 	},
 	{
 		name: "disabled",

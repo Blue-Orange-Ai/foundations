@@ -1,4 +1,5 @@
 import React from 'react';
+import { Icon } from '@blue-orange-ai/foundations-icons';
 import {
     Dropdown,
     DropdownItemText,
@@ -108,7 +109,7 @@ export const MemoryConnectionEditor: React.FC<Props> = ({ memory, defaultNamespa
                     onChange={(value) => setConnection({ password_secret: value || undefined })}
                 ></Input>
                 <div className="bo-llm-graph-memory-note">
-                    <i className="ri-shield-keyhole-line"></i>
+                    <Icon icon="shield-keyhole-line"></Icon>
                     <span>
                         The workflow definition is saved and exported as plain JSON, so it holds
                         the name of the secret rather than the password itself.

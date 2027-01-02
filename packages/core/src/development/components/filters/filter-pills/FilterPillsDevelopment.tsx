@@ -82,7 +82,7 @@ const FILTER_PILL_PROPS: Array<PropSpec> = [
 		name: "icon",
 		type: "string",
 		control: "text",
-		description: "A remixicon class rendered before the label."
+		description: "An icon name rendered before the label."
 	},
 	{
 		name: "active",

@@ -1,4 +1,5 @@
 import React from "react";
+import {Icon, IconFromClass} from "@blue-orange-ai/foundations-icons";
 
 import './StepperIndicator.css'
 import {StepperIndicatorVariant, StepperStepState} from "../stepper/StepperTypes";
@@ -8,7 +9,7 @@ interface Props {
 	state: StepperStepState;
 	/** The position of the step, counted from 1. */
 	number?: number;
-	/** A remixicon class used by the ICON variant. */
+	/** An icon name used by the ICON variant. */
 	icon?: string;
 	variant?: StepperIndicatorVariant;
 	style?: React.CSSProperties;
@@ -46,16 +47,16 @@ export const StepperIndicator: React.FC<Props> = ({
 			return <Spinner size={SpinnerSize.SMALL}></Spinner>;
 		}
 		if (state === StepperStepState.ERROR) {
-			return <i className="ri-close-line"></i>;
+			return <Icon icon="close-line"></Icon>;
 		}
 		if (state === StepperStepState.COMPLETED) {
-			return <i className="ri-check-line"></i>;
+			return <Icon icon="check-line"></Icon>;
 		}
 		if (variant === StepperIndicatorVariant.DOT) {
 			return null;
 		}
 		if (variant === StepperIndicatorVariant.ICON && icon) {
-			return <i className={icon}></i>;
+			return <IconFromClass icon={icon}></IconFromClass>;
 		}
 		return <span>{number}</span>;
 	}

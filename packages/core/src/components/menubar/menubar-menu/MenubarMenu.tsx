@@ -8,7 +8,7 @@ interface Props {
 	label: string;
 	/** Rows of the drop down — the same shape the ContextMenu takes. */
 	items: Array<IContextMenuItem>;
-	/** A remixicon class shown before the label. */
+	/** An icon name shown before the label. */
 	icon?: string;
 	disabled?: boolean;
 	/** Fires when one of this menu's rows is clicked. */

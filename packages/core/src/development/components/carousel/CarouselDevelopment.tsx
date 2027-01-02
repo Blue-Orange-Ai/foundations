@@ -124,7 +124,7 @@ const CAROUSEL_CONTROL_PROPS: Array<PropSpec> = [
 		name: "icon",
 		type: "string",
 		control: "text",
-		description: "Any remixicon class. Left off, an arrow matching the orientation is used."
+		description: "Any icon name. Left off, an arrow matching the orientation is used."
 	},
 	{
 		name: "ariaLabel",
@@ -146,7 +146,7 @@ const CAROUSEL_NEXT_PROPS: Array<PropSpec> = [
 		name: "icon",
 		type: "string",
 		control: "text",
-		description: "Any remixicon class. Left off, an arrow matching the orientation is used."
+		description: "Any icon name. Left off, an arrow matching the orientation is used."
 	},
 	{
 		name: "ariaLabel",

@@ -1,4 +1,5 @@
 import React, {useEffect, useMemo, useRef, useState} from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 
 import {ChartBlockData, chartIsRenderable} from "../ChartBlockTypes";
 import {fetchRemoteTable} from "../data/remote";
@@ -119,7 +120,7 @@ export const ChartBlockView: React.FC<Props> = ({data, editable, onChange, onDel
 						title={"Refresh data"}
 						onClick={() => load.current?.()}
 					>
-						<i className="ri-refresh-line"></i>
+						<Icon icon="refresh-line"></Icon>
 					</div>
 				}
 				{editable &&
@@ -128,17 +129,17 @@ export const ChartBlockView: React.FC<Props> = ({data, editable, onChange, onDel
 						title={"Chart settings"}
 						onClick={() => setConfigOpen(true)}
 					>
-						<i className="ri-equalizer-line"></i>
+						<Icon icon="equalizer-line"></Icon>
 					</div>
 				}
 				{editable &&
 					<div className="blue-orange-chart-block-tool" title={"Add block below"} onClick={onAddBelow}>
-						<i className="ri-insert-row-bottom"></i>
+						<Icon icon="insert-row-bottom"></Icon>
 					</div>
 				}
 				{editable &&
 					<div className="blue-orange-chart-block-tool" title={"Delete chart"} onClick={onDelete}>
-						<i className="ri-delete-bin-7-line"></i>
+						<Icon icon="delete-bin-7-line"></Icon>
 					</div>
 				}
 			</div>
@@ -163,7 +164,7 @@ export const ChartBlockView: React.FC<Props> = ({data, editable, onChange, onDel
 						}
 					}}
 				>
-					<i className="ri-line-chart-line"></i>
+					<Icon icon="line-chart-line"></Icon>
 					<div className="blue-orange-chart-block-empty-title">
 						{data.source.columns.length === 0 ? "No data yet" : "No series selected"}
 					</div>
@@ -177,7 +178,7 @@ export const ChartBlockView: React.FC<Props> = ({data, editable, onChange, onDel
 
 			{refreshError !== "" &&
 				<div className="blue-orange-chart-block-error">
-					<i className="ri-error-warning-line"></i> {refreshError}
+					<Icon icon="error-warning-line"></Icon> {refreshError}
 				</div>
 			}
 

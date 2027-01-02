@@ -1,4 +1,5 @@
 import React, {useEffect, useRef, useState} from "react";
+import {IconFromClass} from "@blue-orange-ai/foundations-icons";
 
 import './Questionnaire.css'
 import {QuestionnaireItem, QuestionnaireItemProps} from "../questionnaire-item/QuestionnaireItem";
@@ -475,7 +476,7 @@ export const Questionnaire: React.FC<Props> = ({
 									className={generateRowClassName(row)}
 									onClick={() => selectChoice(row)}>
 									<span className={"blue-orange-questionnaire-indicator" + (item.multiple ? " blue-orange-questionnaire-indicator-box" : "")}></span>
-									{row.icon && <i className={row.icon + " blue-orange-questionnaire-choice-icon"}></i>}
+									{row.icon && <IconFromClass icon={row.icon} className="blue-orange-questionnaire-choice-icon"></IconFromClass>}
 									<span className="blue-orange-questionnaire-choice-body">
 										<span className="blue-orange-questionnaire-choice-label">{row.label}</span>
 										{row.hint && <span className="blue-orange-questionnaire-choice-hint">{row.hint}</span>}

@@ -1,4 +1,5 @@
 import React, {useState} from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 
 import './PanelDevelopment.css'
 import {GeneralHeading} from "../../../components/text-decorations/general-heading/GeneralHeading";
@@ -108,7 +109,7 @@ const PANEL_TAB_INTERFACE = {
 	props: [
 		{name: "uuid", type: "string", required: true, description: "Identifies the tab, and is what onTabClick reports."},
 		{name: "label", type: "string", description: "What the tab reads."},
-		{name: "icon", type: "string", description: "A remixicon class shown before the label."},
+		{name: "icon", type: "string", description: "An icon name shown before the label."},
 		{name: "disabled", type: "boolean", description: "Greys the tab out and stops it being selected."},
 		{name: "content", type: "React.ReactNode", description: "What the body shows while this tab is selected."}
 	] as Array<PropSpec>
@@ -132,7 +133,7 @@ const PANEL_PROPS: Array<PropSpec> = [
 		type: "string",
 		control: "text",
 		value: "ri-close-line",
-		description: "The remixicon class of the single header button. Left off, the header carries no action."
+		description: "The icon name of the single header button. Left off, the header carries no action."
 	},
 	{
 		name: "iconPos",
@@ -326,7 +327,7 @@ export const PanelDevelopment: React.FC<Props> = ({}) => {
 				<Panel
 					header={
 						<>
-							<i className="ri-map-pin-2-line"></i>
+							<Icon icon="map-pin-2-line"></Icon>
 							<span>A header node — an icon, a title and a badge of its own</span>
 						</>
 					}

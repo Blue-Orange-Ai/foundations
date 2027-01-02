@@ -4,6 +4,7 @@
  * search, Enter steps through the results, and clicking a result jumps to it.
  */
 import React, { useEffect, useRef, useState } from 'react';
+import { Icon } from '@blue-orange-ai/foundations-icons';
 import { Input } from '@blue-orange-ai/foundations-core';
 
 import { useSearch } from '@embedpdf/plugin-search/react';
@@ -93,13 +94,13 @@ export const PdfSearchPanel: React.FC = () => {
 							? `${activeIndex + 1} / ${results.length}`
 							: 'No results'}
 					</span>
-					<i
-						className="ri-arrow-up-s-line"
+					<Icon
+						icon="arrow-up-s-line"
 						style={{ cursor: 'pointer' }}
 						onClick={() => search.provides?.previousResult()}
 					/>
-					<i
-						className="ri-arrow-down-s-line"
+					<Icon
+						icon="arrow-down-s-line"
 						style={{ cursor: 'pointer' }}
 						onClick={() => search.provides?.nextResult()}
 					/>

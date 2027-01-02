@@ -1,4 +1,5 @@
 import React, {useEffect, useRef, useState} from "react";
+import {Icon, IconFromClass} from "@blue-orange-ai/foundations-icons";
 import tippy from "tippy.js";
 import './ButtonDropdown.css';
 import {SuccessAnimation} from "../utils/successanimation/SuccessAnimation";
@@ -185,15 +186,15 @@ export const ButtonDropdown: React.FC<Props> = ({
 					{children}
 				</Dropdown>
 			</div>
-			{isLoading ? <i className="ri-loader-4-line blue-orange-button-dropdown-rotate-spinner"></i> : null}
+			{isLoading ? <Icon icon="loader-4-line" className="blue-orange-button-dropdown-rotate-spinner"></Icon> : null}
 			{successAnimation ? <SuccessAnimation></SuccessAnimation> : null}
 			{errorAnimation ? <ErrorAnimation></ErrorAnimation> : null}
 			{!isLoading && !successAnimation && !errorAnimation ?
 				<span>
-					{icon && iconPos == ButtonIconPos.LEFT ? <i className={icon + " blue-orange-button-dropdown-default-btn-icon-left"}></i> : null}
+					{icon && iconPos == ButtonIconPos.LEFT ? <IconFromClass icon={icon} className="blue-orange-button-dropdown-default-btn-icon-left"></IconFromClass> : null}
 					<span>{text}</span>
-					{icon && iconPos == ButtonIconPos.RIGHT ? <i className={icon + " blue-orange-button-dropdown-default-btn-icon-right"}></i> : null}
-					<span className="blue-orange-button-dropdown-down-chevron"><i className="ri-arrow-down-s-line"></i></span>
+					{icon && iconPos == ButtonIconPos.RIGHT ? <IconFromClass icon={icon} className="blue-orange-button-dropdown-default-btn-icon-right"></IconFromClass> : null}
+					<span className="blue-orange-button-dropdown-down-chevron"><Icon icon="arrow-down-s-line"></Icon></span>
 				</span> : null
 			}
 		</div>

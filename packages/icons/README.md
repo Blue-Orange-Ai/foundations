@@ -41,6 +41,48 @@ website shows the latest Remix Icon release, so about 40 of the newest icons the
 not in this package. To find one that is, run `npm start` and use the
 [icon browser](#icon-browser).
 
+### Names only known at run time
+
+`<Icon>` takes checked names. For a string prop or saved data use `<IconFromClass>`, which
+also accepts Remix Icon class names and keeps any other classes:
+
+```tsx
+<IconFromClass icon={props.icon} />          // "home-line" or "ri-home-line"
+<IconFromClass icon="ri-loader-4-line spin" />
+```
+
+The string `icon` props of the foundations components go through it, so both forms work there.
+
+## Without React
+
+`dist/icons.css` draws every icon as a CSS class, with the names the Remix font uses:
+
+```ts
+import '@blue-orange-ai/foundations-icons/dist/icons.css';
+```
+
+```html
+<i class="ri-home-line"></i>
+```
+
+Size and colour follow `font-size` and `color`. It replaces `remixicon/fonts/remixicon.css`,
+and the two can be loaded together while an app moves over. Load it where icons are written as
+HTML: markup passed to the graph, map or block editor, values saved by core's `IconSelector`,
+and React rendered to static HTML, where `<Icon>` has no chance to fetch its drawing.
+
+The file is 2.2 MB (about 500 KB gzipped). For a library, or any fixed set of icons, write a
+stylesheet with only those the source mentions as `ri-` classes:
+
+```bash
+npx --package @blue-orange-ai/foundations-icons foundations-icons css --out icons.css src
+```
+
+`--icon <name>` adds one that is not in the source. Names have to appear there in full; one
+that does not exist fails the command.
+
+The `primitives` packages are built this way and commit the result. That is deliberate:
+foundations depends on primitives, so primitives must not depend on a foundations package.
+
 ## Loading
 
 As in Blueprint, icons are not part of your main bundle. The set is split by first letter

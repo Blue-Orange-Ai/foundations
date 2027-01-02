@@ -1,4 +1,5 @@
 import React from 'react';
+import { Icon } from '@blue-orange-ai/foundations-icons';
 import { SimpleTooltip } from '@blue-orange-ai/foundations-core';
 
 import { AgentRequestAnswer } from '../../interfaces/AgentProtocol';
@@ -59,7 +60,7 @@ export const Thread: React.FC<Props> = ({
                 className="blue-orange-llm-floating-open"
                 onClick={onToggleSidebar}
             >
-                <i className="ri-side-bar-line" />
+                <Icon icon="side-bar-line" />
             </button>
         </SimpleTooltip>
     );

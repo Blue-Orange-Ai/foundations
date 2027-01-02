@@ -1,4 +1,5 @@
 import React, {useRef, useState} from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 
 import './AvatarEmpty.css';
 
@@ -14,7 +15,7 @@ export const AvatarEmpty: React.FC<Props> = ({height}) => {
 
 	return (
 		<div className="blue-orange-default-avatar-empty">
-			<i className="ri-user-4-line" style={fontSizeStyle}></i>
+			<Icon icon="user-4-line" style={fontSizeStyle}></Icon>
 		</div>
 	);
 };

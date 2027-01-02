@@ -1,4 +1,5 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 
 import './FileSystem.css'
 import {ButtonIcon} from "../../buttons/button-icon/ButtonIcon";
@@ -340,7 +341,7 @@ export const FileSystem: React.FC<Props> = ({
 					<div
 						className="blue-orange-file-system-drag-over-state">
 						<div className="blue-orange-file-system-drop-file-icon-cont">
-							<i className="ri-drop-fill"></i>
+							<Icon icon="drop-fill"></Icon>
 						</div>
 						<div className="blue-orange-file-system-drop-file-text">Drop Files</div>
 					</div>

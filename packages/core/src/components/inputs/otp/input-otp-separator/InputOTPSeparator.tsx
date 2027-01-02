@@ -1,9 +1,10 @@
 import React from "react";
+import {IconFromClass} from "@blue-orange-ai/foundations-icons";
 
 import './InputOTPSeparator.css'
 
 interface Props {
-	/** Any remixicon class — defaults to a dash. */
+	/** Any icon name — defaults to a dash. */
 	icon?: string;
 	style?: React.CSSProperties;
 }
@@ -15,7 +16,7 @@ export const InputOTPSeparator: React.FC<Props> = ({icon="ri-subtract-line", sty
 
 	return (
 		<div className="blue-orange-input-otp-separator no-select" aria-hidden={true} style={style}>
-			<i className={icon}></i>
+			<IconFromClass icon={icon}></IconFromClass>
 		</div>
 	)
 }

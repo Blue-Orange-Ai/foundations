@@ -32,7 +32,7 @@
     transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
 }
 
-.dark .blue-orange-llm-suggestion i{
+.dark .blue-orange-llm-suggestion svg{
     color: white;
 }
 

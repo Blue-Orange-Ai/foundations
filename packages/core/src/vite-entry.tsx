@@ -2,6 +2,9 @@
 // of the library build's CSS rather than only the dev app's.
 import './theme.css';
 
+// The <Icon> stylesheet, so an app that loads core's CSS need not load the icon package's as well.
+import '@blue-orange-ai/foundations-icons/dist/style.css';
+
 // Accordion
 export * from './components/accordion/accordion/Accordion';
 export * from './components/accordion/accordion-body/AccordionBody';

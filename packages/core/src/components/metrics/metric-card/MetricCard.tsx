@@ -1,4 +1,5 @@
 import React, {useEffect, useRef, useState} from "react";
+import {IconFromClass} from "@blue-orange-ai/foundations-icons";
 
 import './MetricCard.css'
 
@@ -49,7 +50,7 @@ export const MetricCard: React.FC<Props> = ({
 		<div className="blue-orange-metrics-card" style={style} onClick={metricCardClicked}>
 			{icon &&
 				<div className="blue-orange-metrics-card-icon" style={iconStyle}>
-					<i className={icon}></i>
+					<IconFromClass icon={icon}></IconFromClass>
 				</div>
 			}
 			<div className="blue-orange-metrics-card-body">

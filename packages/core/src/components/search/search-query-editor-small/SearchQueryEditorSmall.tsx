@@ -1,4 +1,5 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 import './SearchQueryEditorSmall.css'
 import {
 	BlueOrangeSearchQuery,
@@ -417,7 +418,7 @@ export const SearchQueryEditorSmall: React.FC<Props> = ({
 				onClick={handleClick}
 			>
 				<div className="sqes-input-icon">
-					<i className="ri-search-line"></i>
+					<Icon icon="search-line"></Icon>
 				</div>
 				<div className="sqes-input-content">
 					{hasQuery ? (
@@ -429,7 +430,7 @@ export const SearchQueryEditorSmall: React.FC<Props> = ({
 					)}
 				</div>
 				<div className="sqes-input-chevron">
-					<i className={isOpen ? "ri-arrow-up-s-line" : "ri-arrow-down-s-line"}></i>
+					<Icon icon={isOpen ? "arrow-up-s-line" : "arrow-down-s-line"}></Icon>
 				</div>
 			</div>
 
@@ -442,7 +443,7 @@ export const SearchQueryEditorSmall: React.FC<Props> = ({
 					<div className="sqes-popup-header">
 						<span className="sqes-popup-title">Edit Search Query</span>
 						<button className="sqes-popup-close" onClick={handleClose}>
-							<i className="ri-close-line"></i>
+							<Icon icon="close-line"></Icon>
 						</button>
 					</div>
 					<div className="sqes-popup-content">

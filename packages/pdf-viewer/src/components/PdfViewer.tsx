@@ -19,6 +19,7 @@
  * ```
  */
 import React, { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
+import { Icon } from '@blue-orange-ai/foundations-icons';
 
 import { usePdfiumEngine } from '@embedpdf/engines/react';
 import { EmbedPDF } from '@embedpdf/core/react';
@@ -115,12 +116,12 @@ export const PdfViewer = forwardRef<PdfViewerApi, PdfViewerProps>((props, ref) =
 		<div ref={rootRef} className={rootClass} style={rootStyle}>
 			{error ? (
 				<div className="blue-orange-pdf-status blue-orange-pdf-status-error">
-					<i className="ri-error-warning-line" style={{ fontSize: 32 }} />
+					<Icon icon="error-warning-line" style={{ fontSize: 32 }} />
 					<span>Failed to initialise the PDF engine: {error.message}</span>
 				</div>
 			) : isLoading || !engine ? (
 				<div className="blue-orange-pdf-status">
-					<i className="ri-loader-4-line" style={{ fontSize: 28 }} />
+					<Icon icon="loader-4-line" style={{ fontSize: 28 }} />
 					<span>Loading PDF engine…</span>
 				</div>
 			) : (

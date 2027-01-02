@@ -1,4 +1,5 @@
 import React, {useEffect, useRef, useState} from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 
 import "./AddUserToGroupModal.css"
 
@@ -296,7 +297,7 @@ export const AddUserToGroupModal: React.FC<Props> = ({user, onClose}) => {
 		<div className="default-modal-backdrop" onClick={closeModal}>
 			<div ref={modalElem} className="passport-add-user-group-modal shadow">
 				<div className="default-modal-close-btn" onClick={forceCloseModal}>
-					<i className="ri-close-line"></i>
+					<Icon icon="close-line"></Icon>
 				</div>
 				<h1>Add User to Group</h1>
 				<p className="default-modal-description">Once added to the group the user will have all of the privileges associated with this group.</p>
@@ -324,9 +325,9 @@ export const AddUserToGroupModal: React.FC<Props> = ({user, onClose}) => {
 						<div className="default-sml-table-container">
 							<div className="default-sml-table-empty">
 								<div className="default-sml-table-empty-avatar">
-									<i className="ri-folders-line"></i>
+									<Icon icon="folders-line"></Icon>
 								</div>
-								<div className="default-sml-table-empty-avatar-text no-select">Loading<i className="ri-loader-4-line rotate-spinner" style={{marginLeft: "15px"}}></i></div>
+								<div className="default-sml-table-empty-avatar-text no-select">Loading<Icon icon="loader-4-line" className="rotate-spinner" style={{marginLeft: "15px"}}></Icon></div>
 							</div>
 						</div>
 						<div className="passport-user-group-footer" style={{height: "50px"}}></div>
@@ -337,7 +338,7 @@ export const AddUserToGroupModal: React.FC<Props> = ({user, onClose}) => {
 						<div className="default-sml-table-container">
 							<div className="default-sml-table-empty">
 								<div className="default-sml-table-empty-avatar">
-									<i className="ri-folders-line"></i>
+									<Icon icon="folders-line"></Icon>
 								</div>
 								<div className="default-sml-table-empty-avatar-text no-select">No groups found</div>
 							</div>
@@ -378,7 +379,7 @@ export const AddUserToGroupModal: React.FC<Props> = ({user, onClose}) => {
 									<div className="passport-user-group-table-footer-general-btn passport-user-group-table-footer-batch-size-select no-select">
 										<span className="passport-user-group-table-footer-select-info">Items per page:</span>
 										{workingSize}
-										<span className="passport-user-group-table-footer-select-control"><i className="ri-expand-up-down-fill"></i></span>
+										<span className="passport-user-group-table-footer-select-control"><Icon icon="expand-up-down-fill"></Icon></span>
 									</div>
 								</ContextMenu>
 								<div className="passport-user-group-table-footer-user-info">{workingPage * workingSize}-{Math.min(count, workingPage * workingSize + workingSize)} of {count} items</div>
@@ -392,7 +393,7 @@ export const AddUserToGroupModal: React.FC<Props> = ({user, onClose}) => {
 								>
 									<div className="passport-user-group-table-footer-general-btn passport-user-group-table-footer-page-select no-select">
 										<span className="passport-user-group-table-footer-select-info">Page number:</span> {workingPage + 1}
-										<span className="passport-user-group-table-footer-select-control"><i className="ri-expand-up-down-fill"></i></span>
+										<span className="passport-user-group-table-footer-select-control"><Icon icon="expand-up-down-fill"></Icon></span>
 									</div>
 								</ContextMenu>
 								<div className="passport-user-group-table-footer-prev-next-btn">

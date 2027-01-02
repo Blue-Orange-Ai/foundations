@@ -1,4 +1,5 @@
 import React, {useState} from "react";
+import {Icon, IconFromClass} from "@blue-orange-ai/foundations-icons";
 
 import './SideBarDevelopment.css'
 import {FormHeading} from "../../../../components/text-decorations/form-heading/FormHeading";
@@ -317,14 +318,14 @@ const USAGE = `const [state, setState] = useState(SideBarState.OPEN);
             <SideBarBodyLabel label="Workspace"></SideBarBodyLabel>
             <SideBarBodyItem
                 label="Overview"
-                icon={<i className="ri-dashboard-line"></i>}
+                icon={<Icon icon="dashboard-line"></Icon>}
                 active={true}
                 focused={false}
                 onClick={() => navigate("/overview")}></SideBarBodyItem>
             <SideBarBodyItemLink
                 label="Docs"
                 href="https://example.com"
-                icon={<i className="ri-book-2-line"></i>}
+                icon={<Icon icon="book-2-line"></Icon>}
                 active={false}
                 focused={false}></SideBarBodyItemLink>
         </SideBarBodyGroup>
@@ -346,7 +347,7 @@ export const SideBarDevelopment: React.FC<Props> = ({}) => {
 
 	const label = (short: string, long: string) => longLabels ? long : short;
 
-	const icon = (name: string) => <i className={name}></i>;
+	const icon = (name: string) => <IconFromClass icon={name}></IconFromClass>;
 
 	return (
 		<ComponentDoc
@@ -357,7 +358,7 @@ export const SideBarDevelopment: React.FC<Props> = ({}) => {
 			previewCentered={false}
 			imports={["SideBarState", "SideBarHeader", "SideBarHeaderItem", "SideBarBody", "SideBarBodyItem", "SideBarFooter"]}
 			props={SIDEBAR_PROPS}
-			snippetChildren={() => "<SideBarHeader>\n\t<SideBarHeaderItem label={\"Foundations\"} state={state} changeState={setState}></SideBarHeaderItem>\n</SideBarHeader>\n<SideBarBody>\n\t<SideBarBodyItem label={\"Overview\"} active={true} focused={false} icon={<i className={\"ri-dashboard-line\"}></i>}></SideBarBodyItem>\n\t<SideBarBodyItem label={\"Runs\"} active={false} focused={false} icon={<i className={\"ri-play-list-line\"}></i>}></SideBarBodyItem>\n</SideBarBody>"}
+			snippetChildren={() => "<SideBarHeader>\n\t<SideBarHeaderItem label={\"Foundations\"} state={state} changeState={setState}></SideBarHeaderItem>\n</SideBarHeader>\n<SideBarBody>\n\t<SideBarBodyItem label={\"Overview\"} active={true} focused={false} icon={<Icon icon={\"dashboard-line\"}></Icon>}></SideBarBodyItem>\n\t<SideBarBodyItem label={\"Runs\"} active={false} focused={false} icon={<Icon icon={\"play-list-line\"}></Icon>}></SideBarBodyItem>\n</SideBarBody>"}
 			preview={values => (
 				<div className="sidebar-dev-frame" style={{height: "300px"}}>
 					<SideBar
@@ -376,17 +377,17 @@ export const SideBarDevelopment: React.FC<Props> = ({}) => {
 								label="Overview"
 								active={true}
 								focused={false}
-								icon={<i className="ri-dashboard-line"></i>}></SideBarBodyItem>
+								icon={<Icon icon="dashboard-line"></Icon>}></SideBarBodyItem>
 							<SideBarBodyItem
 								label="Runs"
 								active={false}
 								focused={false}
-								icon={<i className="ri-play-list-line"></i>}></SideBarBodyItem>
+								icon={<Icon icon="play-list-line"></Icon>}></SideBarBodyItem>
 							<SideBarBodyItem
 								label="Settings"
 								active={false}
 								focused={false}
-								icon={<i className="ri-settings-3-line"></i>}></SideBarBodyItem>
+								icon={<Icon icon="settings-3-line"></Icon>}></SideBarBodyItem>
 						</SideBarBody>
 					</SideBar>
 				</div>
@@ -408,7 +409,7 @@ export const SideBarDevelopment: React.FC<Props> = ({}) => {
 										active={values.active}
 										focused={values.focused}
 										hoverEffects={values.hoverEffects}
-										icon={<i className="ri-dashboard-line"></i>}
+										icon={<Icon icon="dashboard-line"></Icon>}
 										badge={values.badge ? <Badge>{values.badge}</Badge> : undefined}></SideBarBodyItem>
 								</SideBarBody>
 							</SideBar>
@@ -431,7 +432,7 @@ export const SideBarDevelopment: React.FC<Props> = ({}) => {
 										href={values.href}
 										active={values.active}
 										focused={values.focused}
-										icon={<i className="ri-external-link-line"></i>}></SideBarBodyItemLink>
+										icon={<Icon icon="external-link-line"></Icon>}></SideBarBodyItemLink>
 								</SideBarBody>
 							</SideBar>
 						</div>
@@ -450,7 +451,7 @@ export const SideBarDevelopment: React.FC<Props> = ({}) => {
 							<SideBar state={SideBarState.OPEN} filter={false} resizable={false}>
 								<SideBarBody>
 									<SideBarBodyGroup opened={values.opened} openOnActiveChild={values.openOnActiveChild}>
-										<SideBarBodyLabel label="Reports" icon={<i className="ri-arrow-down-s-fill"></i>}></SideBarBodyLabel>
+										<SideBarBodyLabel label="Reports" icon={<Icon icon="arrow-down-s-fill"></Icon>}></SideBarBodyLabel>
 										<SideBarBodyItem label="Daily" active={false} focused={false}></SideBarBodyItem>
 										<SideBarBodyItem label="Weekly" active={false} focused={false}></SideBarBodyItem>
 									</SideBarBodyGroup>
@@ -473,7 +474,7 @@ export const SideBarDevelopment: React.FC<Props> = ({}) => {
 									<SideBarBodyLabel
 										label={values.label}
 										hoverEffects={values.hoverEffects}
-										icon={<i className="ri-arrow-right-s-fill"></i>}></SideBarBodyLabel>
+										icon={<Icon icon="arrow-right-s-fill"></Icon>}></SideBarBodyLabel>
 								</SideBarBody>
 							</SideBar>
 						</div>

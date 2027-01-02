@@ -1,4 +1,5 @@
 import React from "react";
+import {Icon} from "@blue-orange-ai/foundations-icons";
 
 import './ApplicationAvatar.css';
 
@@ -27,7 +28,7 @@ export const ApplicationAvatar: React.FC<Props> = ({uri, alt, width=80, height=8
 			{uri !== undefined && <img className="passport-application-avatar" src={uri} alt={alt}/>}
 			{uri === undefined &&
 				<div className="passport-application-avatar-empty" style={emptyAvatarStyle}>
-					<i className="ri-user-4-line"></i>
+					<Icon icon="user-4-line"></Icon>
 				</div>
 			}
 		</div>

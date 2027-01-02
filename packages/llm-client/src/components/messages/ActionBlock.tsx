@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { Icon, IconFromClass } from '@blue-orange-ai/foundations-icons';
 
 import { DisplayActionType } from '../../interfaces/AgentProtocol';
 import { ActionPart } from '../../interfaces/ChatInterfaces';
@@ -10,12 +11,12 @@ interface Props {
     part: ActionPart;
 }
 
-/** remixicon class per display-action type (matches the server's action taxonomy). */
+/** icon name per display-action type (matches the server's action taxonomy). */
 const ACTION_ICON: Record<DisplayActionType, string> = {
     READ_FILE: 'ri-file-text-line',
     WRITE_FILE: 'ri-file-edit-line',
     GREP: 'ri-search-line',
-    GLOB: 'ri-folder-search-line',
+    GLOB: 'ri-folders-line',
     WEB_SEARCH: 'ri-global-line',
     WEB_FETCH: 'ri-download-cloud-2-line',
     RUN_COMMAND: 'ri-terminal-box-line',
@@ -65,7 +66,7 @@ export const ActionBlock: React.FC<Props> = ({ part }) => {
                 onClick={() => expandable && setOpen((o) => !o)}
                 style={{ cursor: expandable ? 'pointer' : 'default' }}
             >
-                <i className={`${icon} blue-orange-llm-action-icon`} />
+                <IconFromClass icon={icon} className="blue-orange-llm-action-icon" />
                 <span className="blue-orange-llm-action-title">{part.title}</span>
                 {stats && (
                     <span className="blue-orange-llm-action-diffstat">
@@ -73,10 +74,11 @@ export const ActionBlock: React.FC<Props> = ({ part }) => {
                         <span className="blue-orange-llm-diff-removed">−{stats.removed}</span>
                     </span>
                 )}
-                <i className={statusIcon} />
+                <IconFromClass icon={statusIcon} />
                 {expandable && (
-                    <i
-                        className={`ri-arrow-down-s-line blue-orange-llm-action-chevron${
+                    <Icon
+                        icon="arrow-down-s-line"
+                        className={`blue-orange-llm-action-chevron${
                             open ? ' blue-orange-llm-action-chevron-open' : ''
                         }`}
                     />

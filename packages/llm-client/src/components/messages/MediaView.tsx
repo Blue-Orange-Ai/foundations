@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Icon, IconFromClass } from '@blue-orange-ai/foundations-icons';
 import { Image, Pdf, sanitizeMediaUrl, sanitizeUrl } from '@blue-orange-ai/foundations-core';
 
 import { useAttachmentStore, useMediaClient } from '../providers/LlmAgentProvider';
@@ -182,14 +183,14 @@ export const MediaView: React.FC<Props> = ({ media, height = 240, compact }) => 
 
     const chip = (
         <div className="blue-orange-llm-media-chip">
-            <i className={`${icon} blue-orange-llm-media-chip-icon`} />
+            <IconFromClass icon={icon} className="blue-orange-llm-media-chip-icon" />
             <div className="blue-orange-llm-media-chip-meta">
                 <span className="blue-orange-llm-media-chip-name">{name}</span>
                 {media.size ? (
                     <span className="blue-orange-llm-media-chip-size">{humanSize(media.size)}</span>
                 ) : null}
             </div>
-            {url && !open && <i className="ri-download-line blue-orange-llm-media-chip-dl" />}
+            {url && !open && <Icon icon="download-line" className="blue-orange-llm-media-chip-dl" />}
         </div>
     );
 

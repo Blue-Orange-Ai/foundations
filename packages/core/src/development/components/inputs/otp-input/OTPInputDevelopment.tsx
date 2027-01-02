@@ -147,7 +147,7 @@ const OTP_SEPARATOR_PROPS: Array<PropSpec> = [
 		type: "string",
 		default: "\"ri-subtract-line\"",
 		control: "text",
-		description: "Any remixicon class."
+		description: "Any icon name."
 	},
 	{
 		name: "style",

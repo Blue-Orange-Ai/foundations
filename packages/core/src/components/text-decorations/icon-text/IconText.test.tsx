@@ -11,7 +11,7 @@ describe('IconText', () => {
 
 	it('renders the icon class it is given', () => {
 		const {container} = render(<IconText icon="ri-server-line">agent-demo-10</IconText>);
-		expect(container.querySelector('i.ri-server-line')).not.toBeNull();
+		expect(container.querySelector('svg.ri-server-line')).not.toBeNull();
 	});
 
 	it('renders nothing in place of the icon when none is given', () => {
@@ -24,7 +24,7 @@ describe('IconText', () => {
 			<IconText icon="ri-server-line" iconElement={<span>Dot</span>}>agent-demo-10</IconText>
 		);
 		expect(screen.getByText('Dot')).not.toBeNull();
-		expect(container.querySelector('i.ri-server-line')).toBeNull();
+		expect(container.querySelector('svg.ri-server-line')).toBeNull();
 	});
 
 	it('puts the icon before the text by default', () => {

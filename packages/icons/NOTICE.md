@@ -6,8 +6,8 @@ The icons in `icons/remix/`, the path data generated from them, and the search k
 License 2.0. The full licence text is in [LICENSE-remixicon](LICENSE-remixicon).
 
 Changes made in this fork: the SVG files and keywords are unmodified; the icon fonts and the
-stylesheets that go with them are left out; the icons are delivered as a React component
-instead. Icons in `icons/custom/` are not part of Remix Icon.
+stylesheets that go with them are left out; the icons are delivered as a React component and
+as a stylesheet of our own, which keeps the `ri-` class names and size helpers. Icons in `icons/custom/` are not part of Remix Icon.
 
 Version 4.8.0 was the last release under the Apache License. Remix Icon 4.9.0 and later
 are under the Remix Icon License v1.0, which does not allow the icons to be used in
