@@ -50,6 +50,7 @@ The library covers a wide range of UI needs: core components (buttons, inputs, t
 | **[pipelines-client](packages/pipelines-client)** | Pipeline graph editor | UI |
 | **[passport-client](packages/passport-client)** | Authentication and user management UI | UI |
 | **[deployment-manager](packages/deployment-manager)** | Deployment management UI | UI |
+| **[icons](packages/icons)** | Icon set forked from Remix Icon, drawn with a single `<Icon>` component, plus a Claude skill for designing new icons | UI |
 | **[clients](packages/clients)** | Shared API client utilities — STOMP/WebSocket, cookies, phone parsing, LRU cache | Non-UI |
 
 ---
@@ -162,6 +163,7 @@ foundations/
     ├── core/               # Core component library
     ├── deployment-manager/ # Deployment management UI
     ├── graph/              # Graph visualization
+    ├── icons/              # Icon set and <Icon> component
     ├── llm-client/         # LLM interaction UI
     ├── map/                # Map components
     ├── passport-client/    # Auth/user management UI

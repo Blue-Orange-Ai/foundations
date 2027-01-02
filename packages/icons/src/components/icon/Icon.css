@@ -1,0 +1,6 @@
+.blue-orange-icon {
+    display: inline-block;
+    flex-shrink: 0;
+    /* Centres a 1em icon on the line of text it sits in. */
+    vertical-align: -0.125em;
+}

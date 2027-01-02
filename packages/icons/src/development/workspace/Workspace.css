@@ -1,0 +1,308 @@
+.icons-workspace {
+    --icons-header-height: 72px;
+    min-height: 100vh;
+}
+
+.icons-workspace-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    box-sizing: border-box;
+    min-height: var(--icons-header-height);
+    padding: 12px 24px;
+    background-color: var(--icons-background);
+    border-bottom: 1px solid var(--icons-border);
+}
+
+.icons-workspace-header h1 {
+    width: 156px;
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.icons-workspace-search {
+    position: relative;
+    flex: 1 1 260px;
+    min-width: 0;
+}
+
+.icons-workspace-search .blue-orange-icon {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    color: var(--icons-muted);
+    pointer-events: none;
+}
+
+.icons-workspace-search input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 48px;
+    padding: 0 12px 0 44px;
+    font: inherit;
+    font-size: 17px;
+    color: inherit;
+    background-color: var(--icons-raised);
+    border: 1px solid transparent;
+    border-radius: 8px;
+}
+
+.icons-workspace-search input::placeholder,
+.icons-workspace-color input::placeholder {
+    color: var(--icons-muted);
+    opacity: 1;
+}
+
+.icons-workspace-size {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+}
+
+.icons-workspace-size input {
+    width: 110px;
+    accent-color: var(--icons-accent);
+}
+
+.icons-workspace-size output {
+    width: 36px;
+    font-variant-numeric: tabular-nums;
+}
+
+.icons-workspace-color {
+    display: flex;
+    align-items: center;
+    height: 40px;
+    border: 1px solid var(--icons-border);
+    border-radius: 8px;
+}
+
+.icons-workspace-color input[type="color"] {
+    width: 40px;
+    height: 100%;
+    padding: 8px 4px 8px 8px;
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+.icons-workspace-color input[type="text"] {
+    width: 92px;
+    height: 100%;
+    padding: 0 8px;
+    font: inherit;
+    font-size: 14px;
+    color: inherit;
+    background: none;
+    border: 0;
+}
+
+.icons-workspace-color:has([aria-invalid="true"]) {
+    border-color: #c0392b;
+}
+
+.icons-workspace-body {
+    display: grid;
+    grid-template-columns: 204px minmax(0, 1fr);
+}
+
+.icons-workspace-body-detailed {
+    grid-template-columns: 204px minmax(0, 1fr) 320px;
+}
+
+.icons-workspace-categories {
+    position: sticky;
+    top: var(--icons-header-height);
+    align-self: start;
+    box-sizing: border-box;
+    max-height: calc(100vh - var(--icons-header-height));
+    padding: 20px 12px;
+    overflow-y: auto;
+}
+
+.icons-workspace-categories button {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 7px 12px;
+    font: inherit;
+    font-size: 14px;
+    text-align: left;
+    white-space: nowrap;
+    color: inherit;
+    background: none;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.icons-workspace-categories button span {
+    color: var(--icons-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.icons-workspace-categories button:hover {
+    background-color: var(--icons-raised);
+}
+
+.icons-workspace-categories button[data-empty="true"]:not([aria-pressed="true"]) {
+    color: var(--icons-muted);
+}
+
+.icons-workspace-categories button[aria-pressed="true"] {
+    font-weight: 600;
+    background-color: var(--icons-raised);
+}
+
+.icons-workspace main {
+    min-width: 0;
+    padding: 24px;
+}
+
+.icons-workspace-count {
+    margin: 0 0 20px;
+    font-size: 14px;
+    color: var(--icons-muted);
+}
+
+.icons-workspace-empty {
+    max-width: 460px;
+    line-height: 1.5;
+}
+
+/* Shared controls */
+
+.icons-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 12px;
+    font: inherit;
+    font-size: 14px;
+    color: inherit;
+    background: none;
+    border: 1px solid var(--icons-border);
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.icons-button:hover {
+    background-color: var(--icons-raised);
+}
+
+.icons-button-quiet {
+    flex: none;
+    width: 40px;
+    padding: 0;
+    border-color: transparent;
+}
+
+.icons-button-primary {
+    font-weight: 600;
+    color: var(--icons-background);
+    background-color: var(--icons-text);
+    border-color: var(--icons-text);
+}
+
+.icons-button-primary:hover {
+    background-color: var(--icons-text);
+    opacity: 0.85;
+}
+
+.icons-segments {
+    display: flex;
+    padding: 3px;
+    background-color: var(--icons-raised);
+    border-radius: 8px;
+}
+
+.icons-segments button {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 0 14px;
+    font: inherit;
+    font-size: 14px;
+    color: inherit;
+    background: none;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.icons-segments button[aria-pressed="true"] {
+    background-color: var(--icons-background);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.icons-workspace :is(button, input):focus-visible {
+    outline: 2px solid var(--icons-accent);
+    outline-offset: 1px;
+}
+
+@media (max-width: 1100px) {
+    .icons-workspace {
+        --icons-header-height: 128px;
+    }
+
+    .icons-workspace-header {
+        flex-wrap: wrap;
+        gap: 8px 16px;
+    }
+
+    .icons-workspace-header h1 {
+        width: auto;
+    }
+
+    .icons-workspace-search {
+        flex-basis: calc(100% - 120px);
+    }
+
+    .icons-workspace-body-detailed {
+        grid-template-columns: 204px minmax(0, 1fr);
+        padding-bottom: 60vh;
+    }
+}
+
+/* Categories turn into a row that scrolls sideways. */
+@media (max-width: 760px) {
+    .icons-workspace-header {
+        position: static;
+        padding: 12px 16px;
+    }
+
+    .icons-workspace-body,
+    .icons-workspace-body-detailed {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .icons-workspace-categories {
+        top: 0;
+        z-index: 2;
+        display: flex;
+        gap: 4px;
+        padding: 8px 16px;
+        overflow-x: auto;
+        background-color: var(--icons-background);
+        border-bottom: 1px solid var(--icons-border);
+    }
+
+    .icons-workspace-categories button {
+        width: auto;
+    }
+
+    .icons-workspace main {
+        padding: 16px;
+    }
+}
