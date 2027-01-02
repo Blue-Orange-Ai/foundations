@@ -43,6 +43,7 @@ All packages live under `packages/`. There is no root-level source code.
 - **core** — The main component library: accordion, alerts, avatar, breadcrumbs, buttons, charts, comments, context menus, dropdowns, emoji, file system, inputs, layouts (modal, drawer, sidebar, tabs, pages), loading, media, metrics, rules, search, tables, text decorations, tooltips
 - **blocks** — Whole views assembled from core components (e.g. the Appearance settings page). Depends on core
 - **block-editor** — Block-based editor (depends on core, uses primitives-block-editor)
+- **icons** — Icon set forked from Remix Icon 4.8.0, drawn with `<Icon icon="home-line" />`. No internal dependencies. SVGs live in `icons/`; `src/generated/` is built from them and not committed. To design a new icon use the package's `create-icon` skill. Never copy icons from Remix Icon 4.9+ (its licence forbids it)
 - **graph** — Graph visualization (uses ELK layout, depends on primitives-graph)
 - **map** — Map components (depends on primitives-map)
 - **code-editors** — Monaco-based code editors
